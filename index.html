@@ -94,7 +94,7 @@
       .pill-panel { background: var(--cafetal); color: var(--masa) !important; border-radius: 999px; padding: 0.5rem 1rem !important; font-weight: 700; text-decoration: none; }
       .burger { display: flex; height: 2.5rem; width: 2.5rem; align-items: center; justify-content: center; border-radius: 999px; border: 2px solid var(--cacao); background: none; font-size: 1.25rem; font-weight: 700; color: var(--cacao); cursor: pointer; }
 
-      /* Vista activa (Principal / Eventos / Mi cuenta) marcada en el menú principal */
+      /* Vista activa (Inicio / Eventos / Mi cuenta) marcada en el menú principal */
       a.tab-link-on { text-decoration: underline !important; text-decoration-color: var(--cempasuchil); text-decoration-thickness: 3px; text-underline-offset: 6px; font-weight: 700; }
 
       /* Botones y formularios */
@@ -200,12 +200,29 @@
       .menu-card h3 { font-family: var(--font-display); font-size: 1.625rem; font-weight: 800; letter-spacing: -0.01em; margin: 0; }
       .menu-draw { width: 4.5rem; height: 4.5rem; margin-bottom: 1rem; border-radius: 1rem; background: var(--masa); display: flex; align-items: center; justify-content: center; }
       .menu-draw svg { width: 3.5rem; height: 3.5rem; display: block; }
+      .menu-foto { width: 4.5rem; height: 4.5rem; margin-bottom: 1rem; border-radius: 1rem; overflow: hidden; background: var(--masa); flex-shrink: 0; }
+      .menu-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .menu-mini .mm-foto { width: 3.25rem; height: 3.25rem; border-radius: 0.75rem; object-fit: cover; flex-shrink: 0; display: block; }
+      .menu-mini > div { flex: 1; }
+      .panel-menu-foto { width: 3.5rem; height: 3.5rem; border-radius: 0.75rem; object-fit: cover; display: block; margin-bottom: 0.5rem; }
       .menu-card .desc { margin: 0.5rem 0 2rem; font-size: 1.05rem; line-height: 1.55; color: rgba(59,34,24,0.72); }
       .menu-card .foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
       .menu-price { font-size: 1.25rem; font-weight: 800; white-space: nowrap; }
       .btn-agregar { border-radius: 999px; border: none; background: var(--chile); color: #fff; padding: 0.8rem 1.6rem; font-size: 1rem; font-weight: 700; cursor: pointer; font-family: var(--font-body); }
       .btn-agregar:active { transform: scale(0.97); }
       .menu-en-pedido { position: absolute; top: 1.25rem; right: 1.25rem; border-radius: 999px; background: rgba(242,168,29,0.4); padding: 0.25rem 0.75rem; font-size: 0.8rem; font-weight: 700; }
+      /* Menú básico de la página principal: tarjetas compactas, solo cafés */
+      .menu-basico-cat { font-family: var(--font-display); font-size: 1.25rem; font-weight: 800; letter-spacing: -0.01em; margin: 1.75rem 0 0; }
+      .menu-basico-cat:first-child { margin-top: 1.5rem; }
+      .menu-basico-grid { margin-top: 0.75rem; display: grid; gap: 0.75rem; }
+      @media (min-width: 640px) { .menu-basico-grid { grid-template-columns: repeat(2, 1fr); } }
+      @media (min-width: 1024px) { .menu-basico-grid { grid-template-columns: repeat(3, 1fr); } }
+      .menu-mini { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-radius: 1rem; border: 2px solid var(--cacao); background: #fff; padding: 1rem 1.25rem; }
+      .menu-mini h3 { font-family: var(--font-display); font-size: 1.3rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.15; margin: 0; }
+      .menu-mini .mm-meta { margin-top: 0.25rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.625rem; }
+      .menu-mini .mm-price { font-size: 1.05rem; font-weight: 800; white-space: nowrap; }
+      .menu-mini .mm-en-pedido { border-radius: 999px; background: rgba(242,168,29,0.4); padding: 0.15rem 0.6rem; font-size: 0.75rem; font-weight: 700; }
+      .menu-mini .btn-agregar { padding: 0.6rem 1.1rem; white-space: nowrap; flex-shrink: 0; }
       .cart-bar { margin-top: 1.5rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.25rem; border-radius: 1.25rem; background: var(--cacao); color: var(--masa); padding: 1rem 1.25rem; }
       .cart-bar .cb-txt { font-size: 1.05rem; }
       .cart-bar .cb-txt strong { color: var(--cempasuchil); }
@@ -459,6 +476,44 @@
       .logo-thumb img { width: 6.5rem; height: 6.5rem; object-fit: contain; background: #fff; border: 2px solid rgba(59,34,24,0.15); border-radius: 0.75rem; padding: 0.375rem; display: block; }
       .logo-thumb a.meta-link { font-size: 0.875rem; font-weight: 700; color: var(--cafetal); text-decoration: underline; text-underline-offset: 3px; }
 
+      /* Canje de código de plataforma, dentro del panel de la cuponera */
+      .canje-box { width: 100%; max-width: 52rem; margin: 0 auto; border: 1.5px solid rgba(255,244,220,0.28); background: rgba(255,244,220,0.08); border-radius: 1.25rem; padding: 1.25rem; }
+      @media (min-width: 640px) { .canje-box { padding: 1.5rem; } }
+      .canje-box h3 { font-family: var(--font-display); font-size: 1.375rem; font-weight: 800; margin: 0; }
+      .canje-txt { margin: 0.5rem 0 0; line-height: 1.55; color: rgba(255,244,220,0.9); }
+      .canje-box .label { color: var(--masa); }
+      .canje-row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: stretch; }
+      .canje-row .input { flex: 1 1 12rem; text-transform: uppercase; letter-spacing: 0.14em; font-weight: 700; }
+      #canje-msg:empty { display: none; }
+
+      /* Códigos de plataforma en el panel de dueño */
+      .codigo-grid { margin-top: 1rem; display: grid; gap: 1rem; }
+      @media (min-width: 640px) { .codigo-grid { grid-template-columns: repeat(2, 1fr); } }
+      @media (min-width: 1024px) { .codigo-grid { grid-template-columns: repeat(3, 1fr); } }
+      .codigo-card { border: 2px solid rgba(59,34,24,0.15); border-radius: 1rem; padding: 1rem 1.25rem; display: flex; gap: 1rem; align-items: center; }
+      .codigo-card .qr-box { flex-shrink: 0; }
+      .codigo-txt { font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; letter-spacing: 0.08em; line-height: 1.1; }
+      .codigo-card .meta { font-size: 0.875rem; color: rgba(59,34,24,0.65); margin-top: 0.25rem; }
+      .qr-box svg { width: 84px; height: 84px; display: block; }
+      .qr-url { font-size: 0.68rem; line-height: 1.35; word-break: break-all; color: rgba(59,34,24,0.55); margin-top: 0.25rem; }
+
+      /* Vista para imprimir las tarjetitas de códigos */
+      #vista-imprimir { position: fixed; inset: 0; z-index: 90; background: #fff; color: var(--cacao); overflow-y: auto; padding: 1.5rem 1rem 3rem; }
+      .vi-bar { max-width: 60rem; margin: 0 auto 1.5rem; display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between; }
+      .vi-bar h2 { font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; margin: 0; }
+      .vi-grid { max-width: 60rem; margin: 0 auto; display: grid; gap: 1rem; }
+      @media (min-width: 640px) { .vi-grid { grid-template-columns: repeat(2, 1fr); } }
+      .tarjeta-codigo { border: 2px dashed rgba(59,34,24,0.45); border-radius: 1rem; padding: 1.25rem; text-align: center; break-inside: avoid; }
+      .tarjeta-codigo .codigo-txt { font-size: 2rem; }
+      .tarjeta-codigo .qr-box svg { width: 150px; height: 150px; margin: 0.75rem auto 0; }
+      .tarjeta-inst { margin: 0.75rem 0 0; font-weight: 700; }
+      @media print {
+        body.imprimiendo-codigos * { visibility: hidden; }
+        body.imprimiendo-codigos #vista-imprimir, body.imprimiendo-codigos #vista-imprimir * { visibility: visible; }
+        body.imprimiendo-codigos #vista-imprimir { position: absolute; inset: 0; overflow: visible; padding: 0; }
+        body.imprimiendo-codigos #vista-imprimir .no-print { display: none !important; }
+      }
+
       footer.site { background: var(--cacao); color: var(--masa); }
       .footer-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 2rem; padding-bottom: 2rem; }
       footer.site nav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; font-size: 0.875rem; font-weight: 500; }
@@ -468,6 +523,27 @@
       .mt-4 { margin-top: 1rem; } .mt-6 { margin-top: 1.5rem; }
       .lead { margin-top: 0.75rem; max-width: 36rem; font-size: 1.125rem; line-height: 1.6; }
       .muted { color: rgba(59,34,24,0.7); }
+
+      /* Secciones nuevas con espacios por llenar (cafés de temporada, galería, ubicación) */
+      .slot-vacio { border: 2px dashed rgba(59,34,24,0.35); border-radius: 1.5rem; background: rgba(255,255,255,0.45); display: flex; align-items: center; justify-content: center; text-align: center; padding: 2rem 1.5rem; }
+      .proximamente { color: rgba(59,34,24,0.55); font-weight: 600; }
+      .cafe-dia-slot { margin-top: 1.5rem; min-height: 10rem; }
+      .galeria-grid { margin-top: 1.5rem; display: grid; gap: 1rem; grid-template-columns: repeat(2, 1fr); }
+      @media (min-width: 1024px) { .galeria-grid { grid-template-columns: repeat(3, 1fr); } }
+      .galeria-slot { aspect-ratio: 4/3; border: 2px dashed rgba(59,34,24,0.35); border-radius: 1.25rem; background: rgba(255,255,255,0.45); }
+      .ubicacion-grid { margin-top: 1.5rem; display: grid; gap: 1.5rem; }
+      @media (min-width: 1024px) { .ubicacion-grid { grid-template-columns: 1fr 1.4fr; } }
+      .ubicacion-mapa { min-height: 16rem; height: 100%; }
+
+      /* Preguntas frecuentes */
+      .faq-list { margin-top: 1.5rem; display: grid; gap: 0.75rem; max-width: 52rem; }
+      .faq-item { border: 2px solid rgba(59,34,24,0.15); border-radius: 1.25rem; background: #fff; padding: 0 1.25rem; }
+      .faq-item summary { font-family: var(--font-display); font-size: 1.125rem; font-weight: 800; cursor: pointer; padding: 1rem 0; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+      .faq-item summary::-webkit-details-marker { display: none; }
+      .faq-item summary::after { content: "+"; font-size: 1.5rem; line-height: 1; font-weight: 800; color: var(--chile); flex-shrink: 0; }
+      .faq-item[open] summary::after { content: "−"; }
+      .faq-a { padding-bottom: 1.25rem; line-height: 1.6; color: rgba(59,34,24,0.85); }
+      .faq-a p { margin: 0; }
     </style>
   </head>
   <body>
@@ -529,6 +605,15 @@
         <p class="lead">Pídelo a domicilio.</p>
         <span class="menu-badge">Carta y precios</span>
         <div id="menu-body"><p class="mt-6 muted">Cargando el menú…</p></div>
+        <p style="margin-top:1.5rem"><a href="#menu-completo" class="link-cafetal">Ver el menú completo →</a></p>
+      </section>
+
+      <!-- Cafés de temporada -->
+      <section id="cafes-temporada" class="section" style="padding-top:0" aria-label="Cafés de temporada">
+        <h2 class="title">Cafés de temporada</h2>
+        <div id="temporada-body">
+          <div class="slot-vacio cafe-dia-slot"><span class="proximamente">Próximamente</span></div>
+        </div>
       </section>
 
       <!-- Pedir -->
@@ -557,6 +642,38 @@
         <div id="regalar-body" style="margin-top:1.5rem;max-width:44rem"></div>
       </section>
 
+      <!-- Cuponera -->
+      <section id="cuponera" class="section" style="padding-top:0">
+        <div class="cuponera-panel">
+          <div class="cuponera-head-text">
+            <h2 class="title">Tu cuponera Cualli</h2>
+            <p class="cuponera-slogan">Contando cosas buenas pasan cosas más buenas</p>
+            <p class="cuponera-desc">Junta 10 cafés y el 11 va por nuestra cuenta.</p>
+          </div>
+          <div class="espresso-deco" aria-hidden="true">
+              <svg viewBox="0 0 200 160" focusable="false"><defs><clipPath id="esp-cup-clip"><path d="M75.5 107.5 H124.5 L121 132 a5 5 0 0 1-5 4.5 H84 a5 5 0 0 1-5-4.5 Z"/></clipPath></defs><rect x="28" y="8" width="144" height="50" rx="10" fill="#fff4dc" stroke="#3b2218" stroke-width="3.5"/><circle cx="52" cy="24" r="6" fill="#f2a81d" stroke="#3b2218" stroke-width="3"/><circle cx="148" cy="24" r="6" fill="#c8472b" stroke="#3b2218" stroke-width="3"/><circle cx="100" cy="25" r="9" fill="#ffffff" stroke="#3b2218" stroke-width="3"/><path d="M100 25 L105 19" stroke="#c8472b" stroke-width="2.5" stroke-linecap="round"/><rect x="40" y="42" width="120" height="7" rx="3.5" fill="#2f6b4f"/><rect x="48" y="66" width="38" height="7" rx="3.5" fill="#3b2218"/><rect x="84" y="58" width="32" height="9" rx="2" fill="#3b2218"/><path d="M86 67 h28 l-4 9 h-20 z" fill="#3b2218"/><rect class="esp-stream" x="95.5" y="77" width="3" height="26" rx="1.5" fill="#3b2218"/><rect class="esp-stream" x="102" y="77" width="3" height="26" rx="1.5" fill="#3b2218"/><g class="esp-steam" fill="none" stroke="#fff4dc" stroke-width="3" stroke-linecap="round"><path class="s1" d="M87 101 c-3.5-5 3.5-7.5 0-12 c-3.5-4.5 3.5-7 0-11"/><path class="s2" d="M113 101 c-3.5-5 3.5-7.5 0-12 c-3.5-4.5 3.5-7 0-11"/></g><path d="M72 104 H128 L124 133 a7 7 0 0 1-7 6 H83 a7 7 0 0 1-7-6 Z" fill="#fff4dc"/><g clip-path="url(#esp-cup-clip)"><g class="esp-coffee"><rect x="73" y="104" width="54" height="37" fill="#3b2218"/></g></g><g transform="rotate(-18 100 121)"><ellipse cx="100" cy="121" rx="5" ry="7.5" fill="#f2a81d"/><path d="M100 115.5 c-1.8 2 1.8 3.2 0 5.2 c-1.6 1.9-.9 4 0 6" fill="none" stroke="#3b2218" stroke-width="1.4" stroke-linecap="round"/></g><path d="M72 104 H128 L124 133 a7 7 0 0 1-7 6 H83 a7 7 0 0 1-7-6 Z" fill="none" stroke="#3b2218" stroke-width="3.5"/><path d="M128 111 q15 3 0 17" fill="none" stroke="#3b2218" stroke-width="4" stroke-linecap="round"/><rect x="52" y="144" width="96" height="6" rx="3" fill="#3b2218"/></svg>
+            </div>
+          <div class="cuponera-demo">
+            <button type="button" class="btn btn-sol btn-sm" id="btn-demo-cuponera" aria-controls="cuponera-body">Mira cómo se llena</button>
+            <span id="demo-cuponera-txt">Así se llena tu cuponera.</span>
+          </div>
+          <div id="cuponera-body"></div>
+          <div id="canje-box" class="canje-box hidden">
+            <h3>¿Pediste por plataforma? Canjea tu código</h3>
+            <p class="canje-txt">Escribe el código de la tarjetita que venía en tu pedido y suma un sello a tu cuponera. Cada código vale un sello y solo sirve una vez.</p>
+            <form id="form-canje" style="margin-top:1rem">
+              <label class="label" for="canje-codigo">Tu código</label>
+              <div class="canje-row">
+                <input id="canje-codigo" class="input" type="text" placeholder="Ej. K7M2QX9A" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" />
+                <button type="submit" class="btn btn-sol" id="btn-canje">Canjear</button>
+              </div>
+            </form>
+            <div id="canje-msg" style="margin-top:1rem"></div>
+          </div>
+          <p class="cuponera-legal">Solo los cafés dan sellos. Por plataforma, suma con el código de tu tarjetita.</p>
+        </div>
+      </section>
+
       <!-- Buenas noticias -->
       <section id="noticias" class="section" style="padding-top:0">
         <h2 class="title">Una buena noticia, un 10% menos</h2>
@@ -578,23 +695,63 @@
         </div>
       </section>
 
-      <!-- Cuponera -->
-      <section id="cuponera" class="section" style="padding-top:0">
-        <div class="cuponera-panel">
-          <div class="cuponera-head-text">
-            <h2 class="title">Tu cuponera Cualli</h2>
-            <p class="cuponera-slogan">Contando cosas buenas pasan cosas más buenas</p>
-            <p class="cuponera-desc">Junta 10 cafés y el 11 va por nuestra cuenta.</p>
+      <!-- Galería de fotos del café -->
+      <section id="galeria" class="section" style="padding-top:0" aria-label="Galería de fotos del café">
+        <h2 class="title">Galería del café</h2>
+        <div class="galeria-grid">
+          <div class="galeria-slot"></div>
+          <div class="galeria-slot"></div>
+          <div class="galeria-slot"></div>
+          <div class="galeria-slot"></div>
+          <div class="galeria-slot"></div>
+          <div class="galeria-slot"></div>
+        </div>
+      </section>
+
+      <!-- Ubicación de Cualli -->
+      <section id="ubicacion" class="section" style="padding-top:0" aria-label="Ubicación de Cualli">
+        <h2 class="title">Visítanos</h2>
+        <div class="ubicacion-grid">
+          <div>
+            <span class="label">Dirección</span>
+            <p class="proximamente" style="margin:0">Próximamente</p>
           </div>
-          <div class="espresso-deco" aria-hidden="true">
-              <svg viewBox="0 0 200 160" focusable="false"><defs><clipPath id="esp-cup-clip"><path d="M75.5 107.5 H124.5 L121 132 a5 5 0 0 1-5 4.5 H84 a5 5 0 0 1-5-4.5 Z"/></clipPath></defs><rect x="28" y="8" width="144" height="50" rx="10" fill="#fff4dc" stroke="#3b2218" stroke-width="3.5"/><circle cx="52" cy="24" r="6" fill="#f2a81d" stroke="#3b2218" stroke-width="3"/><circle cx="148" cy="24" r="6" fill="#c8472b" stroke="#3b2218" stroke-width="3"/><circle cx="100" cy="25" r="9" fill="#ffffff" stroke="#3b2218" stroke-width="3"/><path d="M100 25 L105 19" stroke="#c8472b" stroke-width="2.5" stroke-linecap="round"/><rect x="40" y="42" width="120" height="7" rx="3.5" fill="#2f6b4f"/><rect x="48" y="66" width="38" height="7" rx="3.5" fill="#3b2218"/><rect x="84" y="58" width="32" height="9" rx="2" fill="#3b2218"/><path d="M86 67 h28 l-4 9 h-20 z" fill="#3b2218"/><rect class="esp-stream" x="95.5" y="77" width="3" height="26" rx="1.5" fill="#3b2218"/><rect class="esp-stream" x="102" y="77" width="3" height="26" rx="1.5" fill="#3b2218"/><g class="esp-steam" fill="none" stroke="#fff4dc" stroke-width="3" stroke-linecap="round"><path class="s1" d="M87 101 c-3.5-5 3.5-7.5 0-12 c-3.5-4.5 3.5-7 0-11"/><path class="s2" d="M113 101 c-3.5-5 3.5-7.5 0-12 c-3.5-4.5 3.5-7 0-11"/></g><path d="M72 104 H128 L124 133 a7 7 0 0 1-7 6 H83 a7 7 0 0 1-7-6 Z" fill="#fff4dc"/><g clip-path="url(#esp-cup-clip)"><g class="esp-coffee"><rect x="73" y="104" width="54" height="37" fill="#3b2218"/></g></g><g transform="rotate(-18 100 121)"><ellipse cx="100" cy="121" rx="5" ry="7.5" fill="#f2a81d"/><path d="M100 115.5 c-1.8 2 1.8 3.2 0 5.2 c-1.6 1.9-.9 4 0 6" fill="none" stroke="#3b2218" stroke-width="1.4" stroke-linecap="round"/></g><path d="M72 104 H128 L124 133 a7 7 0 0 1-7 6 H83 a7 7 0 0 1-7-6 Z" fill="none" stroke="#3b2218" stroke-width="3.5"/><path d="M128 111 q15 3 0 17" fill="none" stroke="#3b2218" stroke-width="4" stroke-linecap="round"/><rect x="52" y="144" width="96" height="6" rx="3" fill="#3b2218"/></svg>
-            </div>
-          <div class="cuponera-demo">
-            <button type="button" class="btn btn-sol btn-sm" id="btn-demo-cuponera" aria-controls="cuponera-body">Mira cómo se llena</button>
-            <span id="demo-cuponera-txt">Así se llena tu cuponera.</span>
-          </div>
-          <div id="cuponera-body"></div>
-          <p class="cuponera-legal">Solo en pedidos directos.</p>
+          <div class="slot-vacio ubicacion-mapa"><span class="proximamente">Mapa próximamente</span></div>
+        </div>
+      </section>
+
+      <!-- Preguntas frecuentes -->
+      <section id="preguntas" class="section" style="padding-top:0" aria-label="Preguntas frecuentes">
+        <h2 class="title">Preguntas frecuentes</h2>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>¿Cómo pido mi café?</summary>
+            <div class="faq-a"><p>Elige tu café en el menú y cuántos quieres, y confirma tu pedido. Te pedimos tu cuenta para registrarlo.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Entregan a domicilio?</summary>
+            <div class="faq-a"><p>Sí, entregamos a domicilio en Pachuca de Soto. Al confirmar tu pedido elige “Envíalo a mi dirección” o “Envíalo a otra dirección”.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Puedo recoger mi pedido en la cafetería?</summary>
+            <div class="faq-a"><p>Sí. Al confirmar tu pedido elige “Lo recojo en cafetería” y pasa por él, sin dar ninguna dirección.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Cómo consigo el 10% de descuento?</summary>
+            <div class="faq-a"><p>Comparte tu buena noticia de hoy al pedir y tu pedido lleva 10% menos. Solo una por día, pero vale en todo tu pedido.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Cómo funciona la cuponera?</summary>
+            <div class="faq-a"><p>Junta 10 cafés y el 11 va por nuestra cuenta. Solo los cafés dan sellos; si pediste por plataforma, suma tu sello con el código de la tarjetita que viene en tu pedido.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Cuál es el horario de la cafetería?</summary>
+            <div class="faq-a"><p class="proximamente">Próximamente</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Cómo puedo pagar en línea?</summary>
+            <div class="faq-a"><p class="proximamente">Próximamente</p></div>
+          </details>
         </div>
       </section>
 
@@ -630,6 +787,16 @@
       </section>
       </div><!-- /vista-eventos -->
 
+      <div id="vista-menu" class="hidden">
+      <!-- Menú completo -->
+      <section id="menu-completo" class="section" style="padding-top:0" aria-label="Menú completo de Cualli">
+        <h2 class="title">Menú completo</h2>
+        <p class="lead">Pídelo a domicilio.</p>
+        <span class="menu-badge">Carta y precios</span>
+        <div id="menu-completo-body"><p class="mt-6 muted">Cargando el menú…</p></div>
+      </section>
+      </div><!-- /vista-menu -->
+
       <div id="vista-cuenta" class="hidden">
       <!-- Tu cuenta -->
       <section id="cuenta" class="section" style="padding-top:0">
@@ -659,6 +826,17 @@
       </div>
     </footer>
 
+    <!-- Vista para imprimir las tarjetitas con los códigos de plataforma -->
+    <div id="vista-imprimir" class="hidden" role="dialog" aria-modal="true" aria-label="Tarjetas de códigos para imprimir">
+      <div class="vi-bar no-print">
+        <h2>Tarjetas de códigos</h2>
+        <p style="margin:0;color:rgba(59,34,24,0.7)">Imprímelas desde tu navegador (Ctrl+P o ⌘P): en la impresión solo salen las tarjetas.</p>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-vi-volver">Volver al panel</button>
+      </div>
+      <div id="vi-lista" class="vi-grid"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
     <script>
       "use strict";
       var SB_URL = "https://ugujojnogemlbfemkedk.supabase.co";
@@ -706,6 +884,13 @@
       var reaccionesAll = [];      // filas de public.reacciones (lectura pública): noticia_id, cliente_id, tipo
       var misNoticias = [];        // noticias propias (consulta autenticada, solo con sesión)
       var misPedidos = [];         // pedidos del cliente en sesión
+      // Códigos de plataforma ya canjeados por el cliente en sesión
+      // (filas de public.codigos_cuponera con usado_por = su id): cada
+      // uno vale 1 sello en la cuponera, en la fecha en que se canjeó.
+      var misCodigos = [];
+      var codigoDesdeUrl = "";     // código que llega en la dirección (#codigo=XXXXXXXX), del QR de la tarjetita
+      var codigosPanel = [];       // códigos cargados en el panel de dueño (lista y vista para imprimir)
+      var codigosAviso = "";       // aviso tras generar códigos en el panel de dueño
       // Carta incluida en la página: los 9 productos cargados en public.menu
       // (carta tentativa, marcada “de ejemplo”). La sección se pinta con esta
       // lista desde el arranque y cargarMenu() la reemplaza por los datos en
@@ -723,15 +908,44 @@
         { id: "79bb4836-1fec-4956-809e-ea1e56f29e48", nombre: "Oreja", descripcion: "Hojaldre caramelizado.", categoria: "Para acompañar", precio: 30 }
       ];
       var menuItems = MENU_LOCAL.slice(); // arranca con la carta local; Supabase la actualiza si responde
+      // Cafés de temporada vigentes (tabla public.cafes_temporada): los
+      // maneja el Dueño desde su panel. Cada uno se trata como un
+      // producto más, con la categoría “Café de temporada”: se pide con
+      // el mismo carrito y da sellos en la cuponera porque es café.
+      // Empieza vacío: la sección se ve en “Próximamente”.
+      var temporadaItems = [];
+      var temporadaAviso = "";       // aviso tras agregar o quitar un café de temporada en el panel de dueño
+      var menuPanelAviso = "";       // aviso tras agregar, editar o quitar un producto del menú en el panel de dueño
+      var menuEditandoId = "";       // producto del menú en edición en el panel de dueño ("" = ninguno)
+      var menuPanelLista = [];       // productos activos del menú cargados en el panel de dueño
       var hayAdmin = true;
-      var menuCat = "Café caliente"; // categoría visible en la sección “Pide tu café”
+      var menuCompletoCat = "Café caliente"; // categoría visible en la vista “Menú completo”
       var carrito = [];              // lo que se suma con “Agregar”: { id, nombre, precio, cantidad }
+      // El carrito se guarda en el navegador (localStorage) para que siga
+      // ahí aunque se cierre la página o se vuelva mañana. Solo se guardan
+      // el id de cada producto y su cantidad, nunca datos de la cuenta ni
+      // del pedido; nombre y precio siempre salen del menú vigente.
+      // Con sesión, el mismo carrito { id, cantidad } también vive en la
+      // cuenta del cliente (tabla public.carrito de Supabase, un renglón
+      // por cliente): así lo sigue entre dispositivos. Sin sesión — y
+      // para los invitados — queda solo en el teléfono, como siempre.
+      var CARRITO_KEY = "cualli-carrito-v1";
+      var carritoCuentaTimer = null; // espera breve antes de guardar el carrito en la cuenta, para no escribir en cada toque
       var registroOk = "";         // mensaje tras registrarse (confirmar correo)
       var eventoOk = "";           // mensaje tras enviar una solicitud de evento
       var eventoRotulados = null;  // null = sin responder, true = sí, false = no (vasos rotulados en Eventos)
       var pedidoModo = "guardada"; // modo de entrega elegido en el pedido: guardada | otra | recolecto
       var pedidoOtraDireccion = ""; // dirección escrita en “Enviar a otra dirección” (se conserva entre renders)
       var pedidoGuardarNueva = false; // cuadrito “Guardar esta dirección para mis próximos pedidos”
+      // Pedido como invitado (sin cuenta): solo nombre, teléfono y cómo
+      // lo recibe. Se guarda en pedidos con cliente_id NULL y las
+      // columnas invitado_nombre e invitado_telefono, con descuento 0;
+      // no toca la cuponera ni las noticias.
+      var invitadoNombre = "";       // nombre del invitado (se conserva entre renders)
+      var invitadoTelefono = "";     // teléfono del invitado
+      var invitadoModo = "envio";    // cómo lo recibe: envio | recolecto
+      var invitadoDireccion = "";    // dirección escrita, solo si es envío
+      var invitadoOk = null;         // resumen del pedido de invitado ya registrado (confirmación)
       // El café gratis del canje solo puede ser uno de estos dos: al
       // canjear el 11.º, el cliente elige cuál quiere, para él o de regalo.
       var CAFES_GRATIS = ["Espresso", "Americano"];
@@ -930,6 +1144,30 @@
             });
           });
       }
+      // Sube la foto de un producto del menú al bucket público
+      // “fotos-menu” y devuelve su URL pública.
+      function subirFotoMenu(file) {
+        var ext = "";
+        var m = String(file.name || "").match(/\.([a-zA-Z0-9]+)$/);
+        if (m) ext = m[1].toLowerCase().replace(/[^a-z0-9]/g, "");
+        if (!ext) ext = (String(file.type || "").split("/")[1] || "png").toLowerCase().replace(/[^a-z0-9]/g, "");
+        var ruta = "menu-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10) + "." + ext;
+        var headers = { "apikey": SB_KEY, "Content-Type": file.type || "application/octet-stream", "x-upsert": "false" };
+        headers["Authorization"] = "Bearer " + (accessToken || SB_KEY);
+        return fetch(SB_URL + "/storage/v1/object/fotos-menu/" + ruta, { method: "POST", headers: headers, body: file })
+          .then(function (res) {
+            return res.text().then(function (txt) {
+              var data = null;
+              try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = null; }
+              if (!res.ok) {
+                var err = new Error((data && (data.message || data.msg)) || ("HTTP " + res.status));
+                err.data = data; err.status = res.status;
+                throw err;
+              }
+              return SB_URL + "/storage/v1/object/public/fotos-menu/" + ruta;
+            });
+          });
+      }
       function authApi(path, body, method) {
         var headers = { "apikey": SB_KEY, "Content-Type": "application/json" };
         if (accessToken) headers["Authorization"] = "Bearer " + accessToken;
@@ -983,15 +1221,47 @@
           .catch(function () { misNoticias = []; });
       }
       function cargarMenu() {
-        return sb("menu?select=id,nombre,descripcion,categoria,precio&activo=eq.true&order=creado_en.asc")
+        return sb("menu?select=id,nombre,descripcion,categoria,precio,foto_url&activo=eq.true&order=creado_en.asc")
           .then(function (rows) {
             // Solo se reemplaza la carta local si Supabase trae productos;
             // una respuesta vacía o un error nunca dejan la sección sin menú.
             if (rows && rows.length) menuItems = rows;
+            // Se espera también a los cafés de temporada: el carrito
+            // guardado puede traer uno y no debe caerse al reconciliar.
+            return temporadaPromesa;
+          })
+          .then(function () {
+            // Con la carta vigente ya cargada, el carrito guardado se
+            // reconcilia con ella: entra lo que el menú traiga y se cae
+            // lo que ya no exista.
+            reconciliarCarritoConMenu();
             renderMenuSeccion(); renderPedirForm();
           })
-          .catch(function () { renderMenuSeccion(); renderPedirForm(); });
+          .catch(function () {
+            return Promise.resolve(temporadaPromesa).then(function () {
+              reconciliarCarritoConMenu(); renderMenuSeccion(); renderPedirForm();
+            });
+          });
       }
+      // Cafés de temporada: lectura pública de la tabla cafes_temporada.
+      // La promesa queda guardada porque cargarMenu la espera antes de
+      // reconciliar el carrito guardado. Si la lectura falla, la lista
+      // queda vacía y la sección se ve en “Próximamente”.
+      var temporadaPromesa = null;
+      function cargarCafesTemporada() {
+        temporadaPromesa = sb("cafes_temporada?select=id,nombre,descripcion,precio,orden&order=orden.asc,creado_en.asc")
+          .then(function (rows) {
+            temporadaItems = (rows || []).map(function (r) {
+              return { id: r.id, nombre: r.nombre, descripcion: r.descripcion || "", precio: Number(r.precio) || 0, categoria: "Café de temporada", orden: r.orden };
+            });
+            renderTemporada();
+          })
+          .catch(function () { temporadaItems = []; renderTemporada(); });
+        return temporadaPromesa;
+      }
+      // Todo lo que se puede pedir: el menú vigente más los cafés de
+      // temporada. El carrito, su guardado y la cuponera buscan aquí.
+      function catalogoProductos() { return menuItems.concat(temporadaItems); }
       function cargarHayAdmin() {
         return sb("clientes?select=id&rol=eq.dueno&limit=1")
           .then(function (rows) { hayAdmin = (rows || []).length > 0; renderCuenta(); })
@@ -1015,6 +1285,14 @@
         return sb("pedidos?select=id,cafe,cantidad,direccion_envio,modo_entrega,es_regalo,regalo_para,regalo_relacion,regalo_mensaje,descuento,estado,cobrado,noticia_id,creado_en&cliente_id=eq." + cliente.id + "&order=creado_en.desc&limit=50")
           .then(function (rows) { misPedidos = rows || []; renderNav(); renderMisPedidos(); renderPedirForm(); renderCuponera(); })
           .catch(function () { misPedidos = []; });
+      }
+      // Los códigos de plataforma que este cliente ya canjeó: cada uno
+      // vale 1 sello y entra a la cuponera en la fecha de su canje.
+      function cargarMisCodigos() {
+        if (!cliente) { misCodigos = []; return Promise.resolve(); }
+        return sb("codigos_cuponera?select=codigo,usado_en&usado_por=eq." + cliente.id + "&usado=eq.true&order=usado_en.asc&limit=500")
+          .then(function (rows) { misCodigos = rows || []; renderCuponera(); })
+          .catch(function () { /* sin lectura, la cuponera se queda con los pedidos */ });
       }
       function cargarPerfil(userId) {
         return sb("clientes?select=id,nombre,correo,telefono,direccion_envio,apodo,rol,creado_en&id=eq." + userId)
@@ -1051,7 +1329,7 @@
       function categoriaDeProducto(nombre) {
         var n = String(nombre || "").trim().toLowerCase();
         if (!n) return null;
-        var todos = menuItems.concat(MENU_LOCAL);
+        var todos = menuItems.concat(temporadaItems).concat(MENU_LOCAL);
         for (var i = 0; i < todos.length; i++) {
           if (String(todos[i].nombre || "").trim().toLowerCase() === n) return todos[i].categoria || "";
         }
@@ -1096,13 +1374,31 @@
       // los demás cafés pagados que traiga, así que comprar de más nunca
       // borra el gratis. Los pedidos cancelados no cuentan: ni suman
       // sellos ni gastan un café gratis.
-      function estadoCuponeraDe(pedidos) {
-        var lista = (pedidos || []).filter(function (p) { return p.estado !== "cancelado"; }).slice()
-          .sort(function (a, b) { return new Date(a.creado_en) - new Date(b.creado_en); });
+      // Los códigos canjeados entran a la misma cuenta como eventos de
+      // 1 sello en la fecha de su canje (usado_en), intercalados en orden
+      // cronológico con los pedidos directos. Un código nunca gasta un
+      // café gratis: solo suma su sello, como un café pagado más.
+      function estadoCuponeraDe(pedidos, codigos) {
+        var eventos = [];
+        (pedidos || []).filter(function (p) { return p.estado !== "cancelado"; }).forEach(function (p) {
+          eventos.push({ fecha: new Date(p.creado_en), pedido: p });
+        });
+        (codigos || []).forEach(function (c) {
+          if (c && c.usado_en) eventos.push({ fecha: new Date(c.usado_en), codigo: true });
+        });
+        eventos.sort(function (a, b) { return a.fecha - b.fecha; });
         var sellos = 0;  // cafés pagados contados en pedidos no cancelados (para los conteos)
         var ciclo = 0;   // cafés pagados del ciclo actual, de 0 a 9 (al llegar a 10 se gana el gratis)
         var gratis = 0;  // cafés gratis ganados y todavía no canjeados
-        lista.forEach(function (p) {
+        eventos.forEach(function (ev) {
+          if (ev.codigo) {
+            sellos += 1;
+            var avanceC = ciclo + 1;
+            gratis += Math.floor(avanceC / 10);
+            ciclo = avanceC % 10;
+            return;
+          }
+          var p = ev.pedido;
           var d = cafesDePedido(p);
           var n = d.pagados;
           if (d.canjea) {
@@ -1119,7 +1415,7 @@
         });
         return { sellos: sellos, ciclo: ciclo, gratisDisponibles: gratis, siguienteGratis: gratis > 0 };
       }
-      function miCuponera() { return estadoCuponeraDe(misPedidos); }
+      function miCuponera() { return estadoCuponeraDe(misPedidos, misCodigos); }
       // ¿Entre estos dos estados de la cuponera se completó el 5.º café de un ciclo?
       function completoElQuinto(antes, despues) {
         return antes.ciclo < 5 && (despues.ciclo >= 5 || despues.gratisDisponibles > antes.gratisDisponibles);
@@ -1135,11 +1431,11 @@
         else if (soyBarista()) panelLink = '<a href="#equipo" class="pill-panel">Panel barista</a>';
         else if (soyCajero()) panelLink = '<a href="#equipo" class="pill-panel">Panel cajero</a>';
         var cuentaLink = cliente
-          ? '<a href="#cuenta" data-tab-link="cuenta">Hola, ' + esc(cliente.nombre.split(" ")[0]) + '</a>' +
+          ? '<a href="#cuenta" data-tab-link="cuenta" class="pill-link">Hola, ' + esc(cliente.nombre.split(" ")[0]) + '</a>' +
             '<a href="#pedir" class="pill-link" aria-label="Mis pedidos, ' + misPedidos.length + ' pedidos directos registrados">Mis pedidos (' + misPedidos.length + ')</a>'
           : '<a href="#cuenta" data-tab-link="cuenta" class="pill-link">Mi cuenta</a>';
         $("nav-desktop").innerHTML =
-          '<a href="#inicio" data-tab-link="principal" class="tab-link-on">Principal</a><a href="#hoy">Lo bueno de hoy</a><a href="#pedir">Pedir</a><a href="#noticias">Lo bueno de la comunidad</a><a href="#cuponera">Cuponera</a><a href="#evento" data-tab-link="eventos">Eventos</a>' +
+          '<a href="#inicio" data-tab-link="principal" class="tab-link-on">Inicio</a><a href="#menu-completo" data-tab-link="menu">Menú completo</a><a href="#pedir">Pedir</a><a href="#cuponera">Cuponera</a><a href="#noticias">Lo bueno</a><a href="#evento" data-tab-link="eventos">Eventos</a>' +
           panelLink + cuentaLink;
         $("mobile-actions").innerHTML =
           (cliente
@@ -1150,9 +1446,9 @@
         if (soyAdmin()) panelMobile = '<a href="#admin" style="font-weight:700;color:var(--cafetal)">Panel de dueño</a>';
         else if (soyBarista() || soyCajero()) panelMobile = '<a href="#equipo" style="font-weight:700;color:var(--cafetal)">Panel de ' + esc(rolCorto(cliente.rol).toLowerCase()) + '</a>';
         $("nav-mobile").innerHTML =
-          '<a href="#inicio" data-tab-link="principal" class="tab-link-on">Principal</a><a href="#hoy">Lo bueno de hoy</a><a href="#pedir">Pedir</a><a href="#noticias">Lo bueno de la comunidad</a><a href="#cuponera">Cuponera</a><a href="#evento" data-tab-link="eventos">Eventos</a><a href="#cuenta" data-tab-link="cuenta">Mi cuenta</a>' + panelMobile;
+          '<a href="#inicio" data-tab-link="principal" class="tab-link-on">Inicio</a><a href="#menu-completo" data-tab-link="menu">Menú completo</a><a href="#pedir">Pedir</a><a href="#cuponera">Cuponera</a><a href="#noticias">Lo bueno</a><a href="#evento" data-tab-link="eventos">Eventos</a><a href="#cuenta" data-tab-link="cuenta">Mi cuenta</a>' + panelMobile;
         $("nav-footer").innerHTML =
-          '<a href="#inicio" data-tab-link="principal" class="tab-link-on">Principal</a><a href="#hoy">Lo bueno de hoy</a><a href="#pedir">Pedir</a><a href="#noticias">Lo bueno de la comunidad</a><a href="#cuenta" data-tab-link="cuenta">Mi cuenta</a><a href="#cuponera">Cuponera</a><a href="#evento" data-tab-link="eventos">Eventos</a>' +
+          '<a href="#inicio" data-tab-link="principal" class="tab-link-on">Inicio</a><a href="#menu-completo" data-tab-link="menu">Menú completo</a><a href="#pedir">Pedir</a><a href="#cuponera">Cuponera</a><a href="#noticias">Lo bueno</a><a href="#evento" data-tab-link="eventos">Eventos</a><a href="#cuenta" data-tab-link="cuenta">Mi cuenta</a>' +
           (soyAdmin() ? '<a href="#admin" style="font-weight:700;color:var(--cempasuchil)">Panel dueño</a>' : "") +
           ((soyBarista() || soyCajero()) ? '<a href="#equipo" style="font-weight:700;color:var(--cempasuchil)">Panel ' + esc(rolCorto(cliente.rol).toLowerCase()) + '</a>' : "");
         var burger = $("burger");
@@ -1168,24 +1464,25 @@
         });
       }
 
-      /* ---------- Vistas: Principal / Eventos / Mi cuenta ----------
-         Tres vistas dentro de la misma página: se cambia desde los enlaces
-         “Principal”, “Eventos” y “Mi cuenta” del menú principal (y móvil y
+      /* ---------- Vistas: Principal / Eventos / Menú completo / Mi cuenta ----------
+         Cuatro vistas dentro de la misma página: se cambia desde los enlaces
+         “Principal”, “Eventos”, “Menú completo” y “Mi cuenta” del menú principal (y móvil y
          pie); solo muestra una y oculta las demás, sin recargar ni salir de
          la página. La vista de Mi cuenta trae el perfil con la dirección
          guardada y la seguridad, y debajo los paneles del equipo. */
       var vistaActual = "principal";
       function mostrarVista(v, sinScroll) {
-        vistaActual = (v === "eventos" || v === "cuenta") ? v : "principal";
+        vistaActual = (v === "eventos" || v === "cuenta" || v === "menu") ? v : "principal";
         $("vista-principal").classList.toggle("hidden", vistaActual !== "principal");
         $("vista-eventos").classList.toggle("hidden", vistaActual !== "eventos");
+        $("vista-menu").classList.toggle("hidden", vistaActual !== "menu");
         $("vista-cuenta").classList.toggle("hidden", vistaActual !== "cuenta");
         Array.prototype.forEach.call(document.querySelectorAll("[data-tab-link]"), function (a) {
           a.classList.toggle("tab-link-on", a.getAttribute("data-tab-link") === vistaActual);
         });
         if (vistaActual === "principal") { iniciarCarrusel(); iniciarCarruselCom(); } else { detenerCarrusel(); detenerCarruselCom(); }
         if (!sinScroll) window.scrollTo(0, 0);
-        try { history.replaceState(null, "", vistaActual === "eventos" ? "#evento" : vistaActual === "cuenta" ? "#cuenta" : "#inicio"); } catch (e) { /* sin historial disponible */ }
+        try { history.replaceState(null, "", vistaActual === "eventos" ? "#evento" : vistaActual === "cuenta" ? "#cuenta" : vistaActual === "menu" ? "#menu-completo" : "#inicio"); } catch (e) { /* sin historial disponible */ }
       }
       // Todo enlace interno apunta a una de las tres vistas: #evento abre la
       // de eventos; #cuenta abre la de Mi cuenta, y #admin / #equipo también,
@@ -1201,6 +1498,9 @@
         if (href === "#evento") {
           e.preventDefault();
           mostrarVista("eventos");
+        } else if (href === "#menu-completo") {
+          e.preventDefault();
+          mostrarVista("menu");
         } else if (href === "#cuenta") {
           e.preventDefault();
           mostrarVista("cuenta");
@@ -1501,8 +1801,8 @@
       function renderNoticiaForm() {
         var box = $("noticia-form");
         if (!cliente) {
-          box.innerHTML = '<div class="white-panel"><h3>Tu noticia se guarda en tu cuenta</h3>' +
-            '<p class="mt-4" style="margin-top:0.75rem;max-width:32rem;font-size:1.125rem;line-height:1.6">Entra con tu cuenta Cualli y compártela desde ahí.</p>' +
+          box.innerHTML = '<div class="white-panel"><h3>¿Qué te pasó de bueno hoy?</h3>' +
+            '<p class="mt-4" style="margin-top:0.75rem;max-width:32rem;font-size:1.125rem;line-height:1.6">Entra con tu cuenta y cuéntalo.</p>' +
             '<a href="#cuenta" class="btn btn-chile" style="margin-top:1.25rem">Crear mi cuenta o iniciar sesión</a></div>';
           return;
         }
@@ -1553,7 +1853,7 @@
       /* ---------- Menú “Pide tu café” ---------- */
       // La carta se lee de public.menu (la misma tabla que usa Pedir) y se
       // agrupa por su categoría. “Agregar” suma el producto al pedido: el
-      // carrito vive en memoria y el formulario de Pedir lo confirma.
+      // carrito se guarda en el navegador y el formulario de Pedir lo confirma.
       var CATS_MENU = ["Café caliente", "Café frío", "Para acompañar"];
       // Nombre visible de cada categoría; la clave interna (la que guardan
       // los productos y usa el filtro) no cambia.
@@ -1572,6 +1872,131 @@
       }
       function carritoTotales() {
         return carrito.reduce(function (a, x) { return { n: a.n + x.cantidad, total: a.total + x.cantidad * x.precio }; }, { n: 0, total: 0 });
+      }
+      // El carrito en su forma guardada: solo { id, cantidad } por
+      // producto, igual en el teléfono (localStorage) y en la cuenta
+      // (columna items de la tabla carrito).
+      function itemsCarritoDatos() {
+        return carrito.map(function (x) { return { id: String(x.id), cantidad: x.cantidad }; });
+      }
+      // De una lista guardada (teléfono o cuenta) deja solo los pares
+      // { id, cantidad } válidos.
+      function listaCarritoValida(lista) {
+        if (!Array.isArray(lista)) return [];
+        return lista.filter(function (g) {
+          return g && g.id != null && String(g.id) !== "" && isFinite(Number(g.cantidad)) && Number(g.cantidad) > 0;
+        }).map(function (g) { return { id: String(g.id), cantidad: Number(g.cantidad) }; });
+      }
+      // Guarda el carrito en el navegador cada vez que cambia (agregar,
+      // quitar, cambiar cantidad o vaciar). Con el carrito vacío no queda
+      // nada guardado: la clave se borra. Con sesión, el mismo cambio
+      // también se programa para guardarse en la cuenta.
+      function guardarCarrito() {
+        try {
+          if (!carrito.length) { localStorage.removeItem(CARRITO_KEY); }
+          else localStorage.setItem(CARRITO_KEY, JSON.stringify(itemsCarritoDatos()));
+        } catch (e) { /* sin almacenamiento disponible, el carrito vive solo en memoria, como antes */ }
+        programarGuardadoCarritoCuenta();
+      }
+      // Lee lo guardado en el teléfono: solo pares { id, cantidad } válidos.
+      function leerCarritoGuardado() {
+        try {
+          var raw = localStorage.getItem(CARRITO_KEY);
+          if (!raw) return [];
+          return listaCarritoValida(JSON.parse(raw));
+        } catch (e) { return []; }
+      }
+      // Con sesión, cada cambio del carrito se guarda también en la
+      // cuenta (tabla carrito), con una pequeña espera para no escribir
+      // en cada toque: si el carrito vuelve a cambiar, la espera empieza
+      // de nuevo y solo se guarda el estado final. Sin sesión no se toca
+      // la cuenta: el carrito queda solo en el teléfono.
+      function programarGuardadoCarritoCuenta() {
+        if (!cliente || !accessToken) return;
+        if (carritoCuentaTimer) clearTimeout(carritoCuentaTimer);
+        carritoCuentaTimer = setTimeout(function () {
+          carritoCuentaTimer = null;
+          guardarCarritoEnCuenta();
+        }, 800);
+      }
+      // Escribe el carrito actual en la cuenta del cliente en sesión
+      // (upsert por cliente_id: un solo renglón por cliente). Con el
+      // carrito vacío se guarda la lista vacía: así confirmar un pedido
+      // también vacía el carrito de la cuenta. Si la escritura falla, el
+      // carrito sigue en el teléfono y se reintenta con el próximo cambio.
+      function guardarCarritoEnCuenta() {
+        if (!cliente || !accessToken) return Promise.resolve();
+        var idCliente = cliente.id;
+        return sb("carrito?on_conflict=cliente_id", { method: "POST", prefer: "resolution=merge-duplicates", body: {
+          cliente_id: idCliente, items: itemsCarritoDatos(), actualizado_en: new Date().toISOString()
+        } }).catch(function () { /* el carrito del teléfono no se toca */ });
+      }
+      // Si hay un guardado en la cuenta todavía en espera, lo escribe ya
+      // (al cerrar sesión: la cuenta conserva su carrito tal cual y solo
+      // se vacía el del teléfono).
+      function vaciarGuardadoCarritoCuenta() {
+        if (!carritoCuentaTimer) return;
+        clearTimeout(carritoCuentaTimer);
+        carritoCuentaTimer = null;
+        guardarCarritoEnCuenta();
+      }
+      // Al iniciar sesión: se lee el carrito guardado en la cuenta y se
+      // junta con el que hubiera en este teléfono sin sesión — se suman
+      // las cantidades por producto, con el mismo tope por producto que
+      // aplica carritoDesdeGuardado — y el resultado queda en pantalla,
+      // en el teléfono y guardado en la cuenta. Lo que ya no esté en el
+      // menú vigente se ignora, igual que con el carrito del teléfono.
+      function cargarCarritoCuenta() {
+        if (!cliente) return Promise.resolve();
+        var idCliente = cliente.id;
+        return sb("carrito?select=items&cliente_id=eq." + idCliente)
+          .then(function (rows) {
+            if (!cliente || cliente.id !== idCliente) return;
+            var fila = rows && rows[0];
+            var deCuenta = listaCarritoValida(fila && fila.items);
+            var delTelefono = itemsCarritoDatos();
+            if (!deCuenta.length && !delTelefono.length) return;
+            carrito = carritoDesdeGuardado(deCuenta.concat(delTelefono));
+            guardarCarrito();
+            renderMenuSeccion(); renderPedirForm();
+          })
+          .catch(function () { /* si la cuenta no responde, el carrito del teléfono se queda como está */ });
+      }
+      // Arma el carrito en memoria desde una lista { id, cantidad }: el
+      // nombre y el precio salen del menú vigente, y lo que ya no exista
+      // en el menú se ignora.
+      function carritoDesdeGuardado(base) {
+        var nuevo = [];
+        (base || []).forEach(function (g) {
+          var m = catalogoProductos().find(function (x) { return String(x.id) === String(g.id); });
+          if (!m) return;
+          var cant = Math.max(1, Math.min(50, Math.floor(Number(g.cantidad) || 0)));
+          if (!cant) return;
+          var ya = nuevo.find(function (x) { return String(x.id) === String(m.id); });
+          if (ya) ya.cantidad = Math.min(50, ya.cantidad + cant);
+          else nuevo.push({ id: m.id, nombre: m.nombre, precio: Number(m.precio) || 0, cantidad: cant });
+        });
+        return nuevo;
+      }
+      // Al cargar la página: si hay un carrito guardado, se restaura. No
+      // se reescribe lo guardado todavía, porque el menú en vivo de
+      // Supabase aún puede traer un producto que la carta local no trae.
+      function restaurarCarrito() {
+        var guardado = leerCarritoGuardado();
+        if (!guardado.length) return;
+        carrito = carritoDesdeGuardado(guardado);
+      }
+      // Cuando el menú vigente ya cargó (cargarMenu): el carrito se
+      // reconcilia con esa carta — se cae lo que ya no exista, nombre y
+      // precio se actualizan, y lo guardado queda limpio.
+      function reconciliarCarritoConMenu() {
+        var base = leerCarritoGuardado();
+        if (!base.length && carrito.length) {
+          base = carrito.map(function (x) { return { id: String(x.id), cantidad: x.cantidad }; });
+        }
+        if (!base.length) { carrito = []; return; }
+        carrito = carritoDesdeGuardado(base);
+        guardarCarrito();
       }
       // Dibujitos sencillos (SVG en línea, colores Cualli) solo para las
       // tarjetas de la sección “Pide tu café”: uno por producto, elegido por
@@ -1638,50 +2063,135 @@
         if (m.categoria === "Para acompañar") return DIBUJOS["galleta de avena"];
         return DIBUJOS.americano;
       }
+      // Visual de la tarjeta de un producto: su foto si el Dueño subió
+      // una (menu.foto_url, del bucket público fotos-menu); si no, el
+      // dibujo SVG de siempre.
+      function visualMenuHtml(m) {
+        if (m && m.foto_url && esUrl(m.foto_url)) {
+          return '<div class="menu-foto"><img src="' + esc(m.foto_url) + '" alt="" loading="lazy" /></div>';
+        }
+        return '<div class="menu-draw" aria-hidden="true">' + dibujoMenu(m) + '</div>';
+      }
+      // Barra del carrito bajo las tarjetas: la comparten el menú básico de
+      // la página principal y la vista “Menú completo”; ambos alimentan el
+      // mismo carrito guardado y se confirma igual en Pedir.
+      function barraCarritoHtml(vaciarId) {
+        var t = carritoTotales();
+        if (!t.n) return "";
+        return '<div class="cart-bar" role="status"><span class="cb-txt">Tu pedido lleva <strong>' + t.n + (t.n === 1 ? " producto" : " productos") + '</strong> · Total <strong>' + dinero2(t.total) + '</strong></span>' +
+          '<span style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap"><button type="button" class="cart-vaciar" id="' + vaciarId + '">Vaciar</button>' +
+          '<a href="#pedir" class="btn btn-sol btn-sm">Confirmar en Pedir ↓</a></span></div>';
+      }
+      function enlazarBarraCarrito(box, vaciarId) {
+        var vaciar = box.querySelector("#" + vaciarId);
+        if (vaciar) vaciar.addEventListener("click", function () { carrito = []; guardarCarrito(); renderMenuSeccion(); renderPedirForm(); });
+      }
+      // Menú básico de la página principal: solo los cafés (categorías de
+      // café), en tarjetas compactas con nombre, precio y “Lo quiero”,
+      // agrupados por categoría. La carta completa vive en su propia
+      // vista (#vista-menu); agregar desde cualquiera de las dos suma al
+      // mismo carrito.
       function renderMenuSeccion() {
         var box = $("menu-body");
+        if (!box) return;
+        if (!menuItems.length) {
+          box.innerHTML = '<p class="note" style="margin-top:1.5rem;background:rgba(242,168,29,0.25)">El menú está en camino: muy pronto verás aquí la carta con precios.</p>';
+          renderMenuCompleto();
+          renderTemporada();
+          return;
+        }
+        var cats = categoriasMenu().filter(function (c) { return esCategoriaCafe(c); });
+        var grupos = cats.map(function (c) {
+          var cards = menuItems.filter(function (m) { return m.categoria === c; }).map(function (m) {
+            var n = enCarrito(m.id);
+            return '<article class="menu-mini">' +
+              (m.foto_url && esUrl(m.foto_url) ? '<img class="mm-foto" src="' + esc(m.foto_url) + '" alt="" loading="lazy" />' : "") +
+              '<div><h3>' + esc(m.nombre) + '</h3>' +
+              '<div class="mm-meta"><span class="mm-price">' + dinero2(m.precio) + '</span>' +
+              (n ? '<span class="mm-en-pedido" role="status">' + n + ' en tu pedido</span>' : "") + '</div></div>' +
+              '<button type="button" class="btn-agregar" data-agregar="' + esc(m.id) + '" aria-label="Agregar ' + esc(m.nombre) + ' a tu pedido">Lo quiero</button></article>';
+          }).join("");
+          return '<h3 class="menu-basico-cat">' + esc(etiquetaCat(c)) + '</h3><div class="menu-basico-grid">' + cards + '</div>';
+        }).join("");
+        box.innerHTML = grupos + barraCarritoHtml("cart-vaciar");
+        Array.prototype.forEach.call(box.querySelectorAll("[data-agregar]"), function (b) {
+          b.addEventListener("click", function () { agregarAlCarrito(b.getAttribute("data-agregar")); });
+        });
+        enlazarBarraCarrito(box, "cart-vaciar");
+        renderMenuCompleto();
+        renderTemporada();
+      }
+      // Cafés de temporada: una tarjeta como las del menú por cada café
+      // que el Dueño tenga vigente, con el dibujo genérico de café y su
+      // botón “Lo quiero”, que suma al mismo carrito. Sin ningún café,
+      // la sección queda en “Próximamente”.
+      function renderTemporada() {
+        var box = $("temporada-body");
+        if (!box) return;
+        if (!temporadaItems.length) {
+          box.innerHTML = '<div class="slot-vacio cafe-dia-slot"><span class="proximamente">Próximamente</span></div>';
+          return;
+        }
+        var cards = temporadaItems.map(function (m) {
+          var n = enCarrito(m.id);
+          return '<article class="menu-card">' +
+            (n ? '<span class="menu-en-pedido" role="status">' + n + ' en tu pedido</span>' : "") +
+            visualMenuHtml(m) +
+            '<h3' + (n ? ' style="padding-right:6.5rem"' : "") + '>' + esc(m.nombre) + '</h3>' +
+            '<p class="desc">' + esc(m.descripcion || "") + '</p>' +
+            '<div class="foot"><span class="menu-price">' + dinero2(m.precio) + '</span>' +
+            '<button type="button" class="btn-agregar" data-agregar-temp="' + esc(m.id) + '" aria-label="Agregar ' + esc(m.nombre) + ' a tu pedido">Lo quiero</button></div></article>';
+        }).join("");
+        box.innerHTML = '<div class="menu-grid">' + cards + '</div>' + barraCarritoHtml("cart-vaciar-temporada");
+        Array.prototype.forEach.call(box.querySelectorAll("[data-agregar-temp]"), function (b) {
+          b.addEventListener("click", function () { agregarAlCarrito(b.getAttribute("data-agregar-temp")); });
+        });
+        enlazarBarraCarrito(box, "cart-vaciar-temporada");
+      }
+      // Menú completo (vista propia): la carta extensa con todas las
+      // categorías, filtros en píldoras, descripciones y dibujos, tal como
+      // estaba la sección del menú en la página principal. Se pinta desde
+      // la misma lista (menuItems), así que crece sola cuando el menú real
+      // traiga más productos o categorías.
+      function renderMenuCompleto() {
+        var box = $("menu-completo-body");
         if (!box) return;
         if (!menuItems.length) {
           box.innerHTML = '<p class="note" style="margin-top:1.5rem;background:rgba(242,168,29,0.25)">El menú está en camino: muy pronto verás aquí la carta con precios.</p>';
           return;
         }
         var cats = categoriasMenu();
-        if (cats.indexOf(menuCat) === -1) menuCat = cats[0];
+        if (cats.indexOf(menuCompletoCat) === -1) menuCompletoCat = cats[0];
         var pills = cats.map(function (c) {
-          return '<button type="button" class="cat-pill" data-cat="' + esc(c) + '" aria-pressed="' + (c === menuCat) + '">' + esc(etiquetaCat(c)) + '</button>';
+          return '<button type="button" class="cat-pill" data-cat-completo="' + esc(c) + '" aria-pressed="' + (c === menuCompletoCat) + '">' + esc(etiquetaCat(c)) + '</button>';
         }).join("");
-        var cards = menuItems.filter(function (m) { return m.categoria === menuCat; }).map(function (m) {
+        var cards = menuItems.filter(function (m) { return m.categoria === menuCompletoCat; }).map(function (m) {
           var n = enCarrito(m.id);
           return '<article class="menu-card">' +
             (n ? '<span class="menu-en-pedido" role="status">' + n + ' en tu pedido</span>' : "") +
-            '<div class="menu-draw" aria-hidden="true">' + dibujoMenu(m) + '</div>' +
+            visualMenuHtml(m) +
             '<h3' + (n ? ' style="padding-right:6.5rem"' : "") + '>' + esc(m.nombre) + '</h3>' +
             '<p class="desc">' + esc(m.descripcion || "") + '</p>' +
             '<div class="foot"><span class="menu-price">' + dinero2(m.precio) + '</span>' +
             '<button type="button" class="btn-agregar" data-agregar="' + esc(m.id) + '" aria-label="Agregar ' + esc(m.nombre) + ' a tu pedido">Lo quiero</button></div></article>';
         }).join("");
-        var t = carritoTotales();
-        var bar = t.n
-          ? '<div class="cart-bar" role="status"><span class="cb-txt">Tu pedido lleva <strong>' + t.n + (t.n === 1 ? " producto" : " productos") + '</strong> · Total <strong>' + dinero2(t.total) + '</strong></span>' +
-            '<span style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap"><button type="button" class="cart-vaciar" id="cart-vaciar">Vaciar</button>' +
-            '<a href="#pedir" class="btn btn-sol btn-sm">Confirmar en Pedir ↓</a></span></div>' : "";
         box.innerHTML = '<div class="menu-cats" role="group" aria-label="Categorías del menú">' + pills + '</div>' +
-          '<div class="menu-grid">' + cards + '</div>' + bar;
-        Array.prototype.forEach.call(box.querySelectorAll("[data-cat]"), function (b) {
-          b.addEventListener("click", function () { menuCat = b.getAttribute("data-cat"); renderMenuSeccion(); });
+          '<div class="menu-grid">' + cards + '</div>' + barraCarritoHtml("cart-vaciar-completo");
+        Array.prototype.forEach.call(box.querySelectorAll("[data-cat-completo]"), function (b) {
+          b.addEventListener("click", function () { menuCompletoCat = b.getAttribute("data-cat-completo"); renderMenuCompleto(); });
         });
         Array.prototype.forEach.call(box.querySelectorAll("[data-agregar]"), function (b) {
           b.addEventListener("click", function () { agregarAlCarrito(b.getAttribute("data-agregar")); });
         });
-        var vaciar = $("cart-vaciar");
-        if (vaciar) vaciar.addEventListener("click", function () { carrito = []; renderMenuSeccion(); renderPedirForm(); });
+        enlazarBarraCarrito(box, "cart-vaciar-completo");
       }
       function agregarAlCarrito(id) {
-        var m = menuItems.find(function (x) { return String(x.id) === String(id); });
+        var m = catalogoProductos().find(function (x) { return String(x.id) === String(id); });
         if (!m) return;
         var it = carrito.find(function (x) { return x.id === m.id; });
         if (it) it.cantidad = Math.min(50, it.cantidad + 1);
         else carrito.push({ id: m.id, nombre: m.nombre, precio: Number(m.precio) || 0, cantidad: 1 });
+        guardarCarrito();
         renderMenuSeccion();
         renderPedirForm();
       }
@@ -1728,7 +2238,7 @@
         Array.prototype.forEach.call(document.querySelectorAll("[data-cart-inc]"), function (b) {
           b.addEventListener("click", function () {
             var it = buscar(b.getAttribute("data-cart-inc"));
-            if (it) it.cantidad = Math.min(50, it.cantidad + 1);
+            if (it) { it.cantidad = Math.min(50, it.cantidad + 1); guardarCarrito(); }
             renderMenuSeccion(); renderPedirForm();
           });
         });
@@ -1738,12 +2248,14 @@
             if (!it) return;
             it.cantidad -= 1;
             if (it.cantidad <= 0) carrito = carrito.filter(function (x) { return x !== it; });
+            guardarCarrito();
             renderMenuSeccion(); renderPedirForm();
           });
         });
         Array.prototype.forEach.call(document.querySelectorAll("[data-cart-del]"), function (b) {
           b.addEventListener("click", function () {
             carrito = carrito.filter(function (x) { return String(x.id) !== String(b.getAttribute("data-cart-del")); });
+            guardarCarrito();
             renderMenuSeccion(); renderPedirForm();
           });
         });
@@ -1755,6 +2267,24 @@
         if (!box) return;
         renderRegalar();
         if (!cliente) {
+          // Pedido de invitado ya registrado: la confirmación muestra el
+          // resumen completo y la referencia corta del pedido.
+          if (invitadoOk) {
+            var io = invitadoOk;
+            box.innerHTML = '<div class="form-card"><h3>¡Pedido registrado!</h3>' +
+              '<div class="note note-ok" role="status" style="margin-top:1rem">' +
+              '<p style="margin:0">Te lo preparamos en Cualli, ' + esc(io.nombre) + '.</p>' +
+              '<p style="margin-top:0.5rem;color:rgba(255,244,220,0.9)">' + esc(io.cafe) + '</p>' +
+              '<p style="margin-top:0.25rem;color:rgba(255,244,220,0.9)">Total: <strong>' + dinero2(io.total) + '</strong></p>' +
+              '<p style="margin-top:0.25rem;color:rgba(255,244,220,0.9)">' + (io.modo === "recolecto" ? "Lo recoges en cafetería." : "Te lo enviamos a: " + esc(io.direccion)) + '</p>' +
+              '<p style="margin-top:0.5rem;color:rgba(255,244,220,0.9)">Tu referencia de pedido es <strong>' + esc(io.ref) + '</strong>: guárdala para preguntar por él por teléfono.</p>' +
+              '<p style="margin-top:0.25rem;color:rgba(255,244,220,0.9)">Como pediste sin cuenta, este pedido no aparece en “Mis pedidos”.</p>' +
+              '</div>' +
+              '<button type="button" class="btn btn-cacao" style="margin-top:1.25rem" id="btn-inv-otro">Hacer otro pedido</button></div>';
+            var bOtro = $("btn-inv-otro");
+            if (bOtro) bOtro.addEventListener("click", function () { invitadoOk = null; renderPedirForm(); });
+            return;
+          }
           var paso1Invitado = carrito.length
             ? bloqueCarrito()
             : bloquePedidoVacio();
@@ -1762,10 +2292,63 @@
             '<p class="step-head">Paso 1 · Elige tu café</p>' + paso1Invitado +
             '<p class="step-head">Paso 2 · Tu buena noticia de hoy</p>' +
             '<p style="margin-top:0.5rem;line-height:1.6;color:rgba(59,34,24,0.75)">Comparte algo bueno y te damos 10% en tu primer pedido del día.</p>' +
-            '<p class="step-head">Paso 3 · Confirma con tu cuenta</p>' +
-            '<p style="margin-top:0.5rem;line-height:1.6;color:rgba(59,34,24,0.75)">Lo que elegiste en el paso 1 se queda aquí mismo.</p>' +
-            '<a href="#cuenta" class="btn btn-cacao" style="margin-top:1.25rem">Crear mi cuenta o iniciar sesión para confirmar</a></div>';
+            '<p class="step-head">Paso 3 · Confirma tu pedido</p>' +
+            '<p style="margin-top:0.75rem"><strong>Pedir con mi cuenta</strong></p>' +
+            '<p style="margin-top:0.25rem;line-height:1.6;color:rgba(59,34,24,0.75)">Con tu cuenta, tu buena noticia de hoy te da 10% en tu primer pedido del día y cada café suma sellos en tu cuponera. Lo que elegiste en el paso 1 se queda aquí mismo.</p>' +
+            '<a href="#cuenta" class="btn btn-cacao" style="margin-top:0.75rem">Crear mi cuenta o iniciar sesión para confirmar</a>' +
+            '<div style="margin-top:2rem;border-top:2px solid rgba(59,34,24,0.12);padding-top:1.5rem">' +
+            '<p style="margin:0"><strong>Pedir como invitado</strong></p>' +
+            '<p style="margin-top:0.25rem;line-height:1.6;color:rgba(59,34,24,0.75)">Sin contraseña y sin registro: solo tu nombre, tu teléfono y cómo lo recibes. Como invitado no aplica el 10% ni sumas sellos de la cuponera; si quieres esos beneficios, crea tu cuenta aquí mismo.</p>' +
+            '<form id="form-invitado">' +
+            '<div class="field" style="margin-top:1rem"><label class="label" for="inv-nombre">Tu nombre</label>' +
+            '<input id="inv-nombre" class="input" placeholder="¿A nombre de quién va el pedido?" autocomplete="name" value="' + esc(invitadoNombre) + '" /></div>' +
+            '<div class="field"><label class="label" for="inv-telefono">Tu teléfono</label>' +
+            '<input id="inv-telefono" class="input" type="tel" placeholder="Para avisarte de tu pedido" autocomplete="tel" value="' + esc(invitadoTelefono) + '" /></div>' +
+            '<div class="field"><span class="label" id="inv-entrega-label">¿Cómo recibes tu pedido?</span>' +
+            '<div class="entrega-opts" role="radiogroup" aria-labelledby="inv-entrega-label">' +
+            '<button type="button" role="radio" aria-checked="' + (invitadoModo === "envio" ? "true" : "false") + '" class="entrega-opt' + (invitadoModo === "envio" ? " on" : "") + '" data-inv-modo="envio"><span class="dot" aria-hidden="true"></span>Envíalo a una dirección</button>' +
+            '<button type="button" role="radio" aria-checked="' + (invitadoModo === "recolecto" ? "true" : "false") + '" class="entrega-opt' + (invitadoModo === "recolecto" ? " on" : "") + '" data-inv-modo="recolecto"><span class="dot" aria-hidden="true"></span>Lo recojo en cafetería</button>' +
+            '</div>' +
+            '<div id="inv-detalle-envio" class="entrega-detalle' + (invitadoModo === "envio" ? "" : " hidden") + '">' +
+            '<label class="label" for="inv-direccion">Dirección de envío</label>' +
+            '<textarea id="inv-direccion" class="input" rows="2" placeholder="Calle, número, colonia y ciudad">' + esc(invitadoDireccion) + '</textarea>' +
+            '<p id="inv-maps" style="margin-top:0.5rem"' + (invitadoDireccion.trim() ? "" : ' class="hidden"') + '>' + mapsLinkHtml(invitadoDireccion) + '</p>' +
+            '</div>' +
+            '<div id="inv-detalle-recolecto" class="entrega-detalle' + (invitadoModo === "recolecto" ? "" : " hidden") + '">' +
+            '<p class="note note-soft">Pasas por tu café a la cafetería; no necesitas dirección.</p></div>' +
+            '</div>' +
+            '<p class="err hidden" id="err-inv" role="alert"></p>' +
+            '<div id="invitado-msg"></div>' +
+            '<button type="submit" class="btn btn-cafetal" style="margin-top:1.25rem" id="btn-invitado">Confirmar pedido como invitado</button></form></div></div>';
           if (carrito.length) enlazarCarrito();
+          var formInv = $("form-invitado");
+          if (formInv) formInv.addEventListener("submit", onPedirInvitado);
+          Array.prototype.forEach.call(box.querySelectorAll("[data-inv-modo]"), function (b) {
+            b.addEventListener("click", function () {
+              invitadoModo = b.getAttribute("data-inv-modo");
+              Array.prototype.forEach.call(box.querySelectorAll("[data-inv-modo]"), function (x) {
+                var activo = x.getAttribute("data-inv-modo") === invitadoModo;
+                x.classList.toggle("on", activo);
+                x.setAttribute("aria-checked", activo ? "true" : "false");
+              });
+              var de = $("inv-detalle-envio");
+              if (de) de.classList.toggle("hidden", invitadoModo !== "envio");
+              var dr = $("inv-detalle-recolecto");
+              if (dr) dr.classList.toggle("hidden", invitadoModo !== "recolecto");
+              var eI = $("err-inv");
+              if (eI) eI.classList.add("hidden");
+            });
+          });
+          var invNom = $("inv-nombre");
+          if (invNom) invNom.addEventListener("input", function () { invitadoNombre = invNom.value; });
+          var invTel = $("inv-telefono");
+          if (invTel) invTel.addEventListener("input", function () { invitadoTelefono = invTel.value; });
+          var invDir = $("inv-direccion");
+          if (invDir) invDir.addEventListener("input", function () {
+            invitadoDireccion = invDir.value;
+            var im = $("inv-maps");
+            if (im) { im.innerHTML = mapsLinkHtml(invitadoDireccion); im.classList.toggle("hidden", !invitadoDireccion.trim()); }
+          });
           return;
         }
         var activo = descuentoActivoHoy();
@@ -1936,6 +2519,59 @@
         var regaloDirEl = $("p-regalo-direccion");
         if (regaloDirEl) regaloDirEl.addEventListener("input", function () { regaloDireccionTxt = regaloDirEl.value; });
       }
+      // Pedido como invitado: sin cuenta, sin contraseña y sin correo de
+      // confirmación. Se guarda con cliente_id NULL, el nombre y el
+      // teléfono del invitado y descuento 0; no aplica el 10% ni suma
+      // sellos de la cuponera, y no toca las noticias.
+      function onPedirInvitado(ev) {
+        ev.preventDefault();
+        var eI = $("err-inv");
+        function falla(texto) {
+          if (eI) { eI.textContent = texto; eI.classList.remove("hidden"); }
+        }
+        if (!carrito.length) { falla("Aún no hay nada aquí. Elige tu café en el menú."); return; }
+        var nomEl = $("inv-nombre");
+        var nombre = ((nomEl && nomEl.value) || invitadoNombre || "").trim();
+        if (!nombre) { falla("Escribe tu nombre para el pedido."); return; }
+        var telEl = $("inv-telefono");
+        var telefono = ((telEl && telEl.value) || invitadoTelefono || "").trim();
+        if (!telefono) { falla("Escribe tu teléfono para poder avisarte de tu pedido."); return; }
+        var modo = invitadoModo === "recolecto" ? "recolecto" : "otra";
+        var direccion = "";
+        if (modo === "otra") {
+          var dirEl = $("inv-direccion");
+          direccion = ((dirEl && dirEl.value) || invitadoDireccion || "").trim();
+          if (!direccion) { falla("Escribe la dirección a donde te lo enviamos."); return; }
+        }
+        if (eI) eI.classList.add("hidden");
+        var totales = carritoTotales();
+        var cafe = carrito.map(function (x) { return x.cantidad + " × " + x.nombre; }).join(", ");
+        var btn = $("btn-invitado");
+        btn.disabled = true; btn.textContent = "Registrando…";
+        sb("pedidos", { method: "POST", prefer: "return=representation", body: {
+          cliente_id: null, cafe: cafe, cantidad: totales.n, direccion_envio: direccion,
+          modo_entrega: modo, es_regalo: false, regalo_para: null,
+          regalo_relacion: null, regalo_mensaje: null,
+          descuento: 0, noticia_id: null,
+          invitado_nombre: nombre, invitado_telefono: telefono
+        } }).then(function (rows) {
+          var fila = (rows && rows[0]) || {};
+          invitadoOk = {
+            ref: String(fila.id || "").slice(0, 8),
+            nombre: nombre, cafe: cafe, cantidad: totales.n,
+            total: totales.total, modo: modo, direccion: direccion
+          };
+          carrito = [];
+          guardarCarrito();
+          invitadoNombre = ""; invitadoTelefono = ""; invitadoDireccion = ""; invitadoModo = "envio";
+          renderMenuSeccion();
+          renderPedirForm();
+        }).catch(function () {
+          var msg = $("invitado-msg");
+          if (msg) msg.innerHTML = '<p class="note note-err" role="alert" style="margin-top:1rem">No pudimos registrar tu pedido. Inténtalo de nuevo.</p>';
+          btn.disabled = false; btn.textContent = "Confirmar pedido como invitado";
+        });
+      }
       function onPedir(ev) {
         ev.preventDefault();
         // El pedido se arma con lo agregado desde el menú “Pide tu
@@ -2027,7 +2663,7 @@
           regalo_relacion: regaloRelacion, regalo_mensaje: regaloMensaje,
           descuento: activo, noticia_id: noticia ? noticia.id : null
         } }).then(function () {
-          if (usaCarrito) { carrito = []; renderMenuSeccion(); }
+          if (usaCarrito) { carrito = []; guardarCarrito(); renderMenuSeccion(); }
           pedidoOtraDireccion = ""; pedidoGuardarNueva = false;
           regaloEsRegalo = false; regaloParaTxt = ""; regaloRelacionTxt = ""; regaloMensajeTxt = ""; regaloDireccionTxt = ""; regaloModoEntrega = "envio"; regaloCafeGratis = "Espresso";
           // La dirección nueva solo reemplaza a la guardada si el cliente
@@ -2274,6 +2910,85 @@
         if (nuevos.length) activarCaida(box);
         var btnConsegui = $("btn-compartir-consegui");
         if (btnConsegui) btnConsegui.addEventListener("click", compartirLoConsegui);
+      }
+      /* ---------- Canje de código de plataforma ---------- */
+      // El formulario solo se ve con sesión: los invitados no tienen
+      // cuponera. Si la página llegó con #codigo=XXXXXXXX (el QR de la
+      // tarjetita), el código ya viene escrito en el campo.
+      function renderCanjeCodigo() {
+        var box = $("canje-box");
+        if (!box) return;
+        box.classList.toggle("hidden", !cliente);
+        if (cliente && codigoDesdeUrl) {
+          var inp = $("canje-codigo");
+          if (inp && !inp.value) inp.value = codigoDesdeUrl;
+        }
+      }
+      function canjeMsg(html, esError) {
+        var m = $("canje-msg");
+        if (!m) return;
+        if (!html) { m.innerHTML = ""; return; }
+        m.innerHTML = '<p class="note" role="' + (esError ? "alert" : "status") + '" style="' +
+          (esError
+            ? "background:var(--chile);color:#fff"
+            : "background:var(--cempasuchil);color:var(--cacao);font-weight:700") +
+          '">' + html + '</p>';
+      }
+      // Canjea llamando a la función canjear_codigo de Supabase, que marca
+      // el código como usado de forma atómica y responde 'ok',
+      // 'no_existe' o 'usado'. Con 'ok', el sello cae en la cuponera como
+      // cuando se confirma un pedido directo.
+      function onCanjearCodigo(ev) {
+        ev.preventDefault();
+        if (!cliente) return;
+        var inp = $("canje-codigo");
+        var codigo = String(inp ? inp.value : "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+        if (!codigo) { canjeMsg("Escribe el código de tu tarjetita.", true); return; }
+        var btn = $("btn-canje");
+        if (btn) { btn.disabled = true; btn.textContent = "Canjeando…"; }
+        canjeMsg("");
+        var cupAntes = miCuponera();
+        sb("rpc/canjear_codigo", { method: "POST", body: { p_codigo: codigo } })
+          .then(function (data) {
+            var r = typeof data === "string" ? data : (data && typeof data.canjear_codigo === "string" ? data.canjear_codigo : "");
+            r = String(r || "").trim().toLowerCase();
+            if (r === "no_existe") { canjeMsg("Ese código no existe", true); return; }
+            if (r === "usado") { canjeMsg("Ese código ya se usó", true); return; }
+            if (r !== "ok") { canjeMsg("No pudimos canjear tu código. Inténtalo de nuevo.", true); return; }
+            cupCaidaPendiente = { cicloAntes: cupAntes.ciclo, gratisAntes: cupAntes.gratisDisponibles };
+            cargarMisCodigos().then(function () {
+              // Si la relectura no trajo el código recién canjeado, se
+              // suma localmente para que el sello se vea en seguida.
+              if (!misCodigos.some(function (c) { return String(c.codigo || "").toUpperCase() === codigo; })) {
+                misCodigos.push({ codigo: codigo, usado_en: new Date().toISOString() });
+              }
+              renderCuponera();
+              var cup = miCuponera();
+              canjeMsg("¡Listo! Tu código sumó un sello a tu cuponera: llevas " + cup.sellos + (cup.sellos === 1 ? " café acumulado." : " cafés acumulados."), false);
+              if (inp) inp.value = "";
+              codigoDesdeUrl = "";
+              if (!cupAntes.siguienteGratis && cup.siguienteGratis) lanzarCelebracion();
+              else if (completoElQuinto(cupAntes, cup)) lanzarMiniCelebracion();
+            });
+          })
+          .catch(function () { canjeMsg("No pudimos canjear tu código. Inténtalo de nuevo.", true); })
+          .then(function () {
+            if (btn) { btn.disabled = false; btn.textContent = "Canjear"; }
+          });
+      }
+      // QR de una dirección, como SVG. Si la librería de QR no cargó, no
+      // se dibuja nada y la dirección queda escrita junto al código.
+      function qrSvg(texto) {
+        if (typeof window.qrcode !== "function") return "";
+        try {
+          var qr = window.qrcode(0, "M");
+          qr.addData(texto);
+          qr.make();
+          return qr.createSvgTag({ cellSize: 3, margin: 4, scalable: true });
+        } catch (e) { return ""; }
+      }
+      function urlCodigo(codigo) {
+        return "https://okikoyo.github.io/Cualli/#codigo=" + encodeURIComponent(codigo);
       }
       // Compartir un logro de la cuponera en el muro, como una noticia más:
       // se firma con el apodo o las iniciales, nunca con el nombre completo,
@@ -2747,16 +3462,23 @@
       }
       function despuesDeSesion() {
         registroOk = "";
-        renderNav(); renderCuenta(); renderTipos(); renderNoticiaForm(); renderPedirForm(); renderCuponera(); renderPaneles(); renderEventoForm();
+        renderNav(); renderCuenta(); renderTipos(); renderNoticiaForm(); renderPedirForm(); renderCuponera(); renderPaneles(); renderEventoForm(); renderCanjeCodigo();
         cargarMisPedidos();
+        cargarMisCodigos();
+        cargarCarritoCuenta();
         cargarMisNoticias();
         cargarHayAdmin();
         cargarReacciones();
       }
       function cerrarSesion() {
+        // El carrito de la cuenta queda guardado tal cual (si el último
+        // cambio aún estaba en espera, se escribe antes de salir); solo
+        // se vacía el del teléfono, con el guardarCarrito() de abajo ya
+        // sin sesión.
+        vaciarGuardadoCarritoCuenta();
         authApi("logout", null, "POST").catch(function () {});
-        accessToken = ""; cliente = null; misPedidos = []; misNoticias = []; resultadoCajero = null; busquedaCajero = ""; cupCaidaPendiente = null; cupSellosPrevios = null; carrito = []; regaloEsRegalo = false; regaloCafeGratis = "Espresso"; regaloParaTxt = ""; regaloRelacionTxt = ""; regaloMensajeTxt = ""; regaloDireccionTxt = ""; regaloModoEntrega = "envio"; rgCafeId = ""; rgCantidad = 1; rgParaTxt = ""; rgRelacionTxt = ""; rgMensajeTxt = ""; rgDireccionTxt = ""; rgModoEntrega = "envio"; rgOk = "";
-        renderNav(); renderCuenta(); renderNoticiaForm(); renderPedirForm(); renderMisPedidos(); renderCuponera(); renderPaneles(); renderEventoForm(); renderMenuSeccion();
+        accessToken = ""; cliente = null; misPedidos = []; misCodigos = []; misNoticias = []; resultadoCajero = null; busquedaCajero = ""; cupCaidaPendiente = null; cupSellosPrevios = null; carrito = []; guardarCarrito(); regaloEsRegalo = false; regaloCafeGratis = "Espresso"; regaloParaTxt = ""; regaloRelacionTxt = ""; regaloMensajeTxt = ""; regaloDireccionTxt = ""; regaloModoEntrega = "envio"; rgCafeId = ""; rgCantidad = 1; rgParaTxt = ""; rgRelacionTxt = ""; rgMensajeTxt = ""; rgDireccionTxt = ""; rgModoEntrega = "envio"; rgOk = "";
+        renderNav(); renderCuenta(); renderNoticiaForm(); renderPedirForm(); renderMisPedidos(); renderCuponera(); renderPaneles(); renderEventoForm(); renderMenuSeccion(); renderCanjeCodigo(); canjeMsg("");
         cargarReacciones();
       }
 
@@ -2940,16 +3662,83 @@
         else if (soyBarista() || soyCajero()) { secEquipo.classList.remove("hidden"); secAdmin.classList.add("hidden"); cargarPanelEquipo(); }
         else { secAdmin.classList.add("hidden"); secEquipo.classList.add("hidden"); }
       }
+      // Opciones del desplegable de categoría del panel del menú: las
+      // tres categorías de la carta, con su nombre visible.
+      function opcionesCategoriaMenu(sel) {
+        return CATS_MENU.map(function (c) {
+          return '<option value="' + esc(c) + '"' + (c === sel ? " selected" : "") + '>' + esc(etiquetaCat(c)) + '</option>';
+        }).join("");
+      }
+      // Confirmación antes de guardar en los apartados del panel de
+      // dueño que usan formulario (Menú y Cafés de temporada): resume
+      // lo que se va a guardar y solo sigue si el Dueño toca
+      // “Sí, guardar”. Con “Cancelar” no se guarda nada y el
+      // formulario queda como estaba.
+      function mostrarConfirmacion(contId, titulo, lineas, alConfirmar) {
+        var box = $(contId);
+        if (!box) { alConfirmar(); return; }
+        box.innerHTML = '<div class="note" role="alertdialog" aria-label="Confirmar antes de guardar" style="margin-top:1rem;background:rgba(242,168,29,0.25)">' +
+          '<p style="margin:0;font-weight:800">¿Seguro que deseas continuar?</p>' +
+          '<p style="margin:0.5rem 0 0">' + esc(titulo) + '</p>' +
+          '<ul style="margin:0.5rem 0 0;padding-left:1.25rem">' + lineas.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join("") + '</ul>' +
+          '<div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.875rem">' +
+          '<button type="button" class="btn btn-cafetal btn-sm" id="' + contId + '-si">Sí, guardar</button>' +
+          '<button type="button" class="btn btn-outline btn-sm" id="' + contId + '-no">Cancelar</button></div></div>';
+        var si = $(contId + "-si"), no = $(contId + "-no");
+        if (si) si.addEventListener("click", function () { box.innerHTML = ""; alConfirmar(); });
+        if (no) no.addEventListener("click", function () { box.innerHTML = ""; });
+        if (box.scrollIntoView) box.scrollIntoView({ block: "nearest" });
+      }
+      // Renglón de un producto en el apartado “Menú” del panel de
+      // dueño: sus datos con Editar y Quitar; si se está editando, el
+      // renglón se vuelve el formulario de edición.
+      function filaMenuPanelHtml(p) {
+        if (String(menuEditandoId) === String(p.id)) {
+          return '<div class="row-card"><form id="form-menu-editar" style="width:100%;max-width:32rem">' +
+            '<div class="field"><label class="label" for="menu-ed-nombre">Nombre</label>' +
+            '<input id="menu-ed-nombre" class="input" type="text" value="' + esc(p.nombre) + '" /></div>' +
+            '<div class="field"><label class="label" for="menu-ed-precio">Precio</label>' +
+            '<input id="menu-ed-precio" class="input" type="number" min="1" step="1" value="' + esc(p.precio) + '" style="max-width:10rem" /></div>' +
+            '<div class="field"><label class="label" for="menu-ed-descripcion">Descripción</label>' +
+            '<input id="menu-ed-descripcion" class="input" type="text" value="' + esc(p.descripcion || "") + '" /></div>' +
+            '<div class="field"><label class="label" for="menu-ed-categoria">Categoría</label>' +
+            '<select id="menu-ed-categoria" class="input">' + opcionesCategoriaMenu(p.categoria) + '</select></div>' +
+            '<div class="field"><label class="label" for="menu-ed-foto">' + (p.foto_url ? "Cambiar la foto (opcional)" : "Foto (opcional)") + '</label>' +
+            '<input id="menu-ed-foto" class="input" type="file" accept="image/*,.png,.jpg,.jpeg,.gif,.webp" />' +
+            (p.foto_url ? '<div class="meta" style="margin-top:0.375rem">Si no eliges otra, se queda la foto actual.</div>' : "") + '</div>' +
+            '<div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:1rem">' +
+            '<button type="submit" class="btn btn-cafetal btn-sm" id="btn-guardar-menu">Guardar cambios</button>' +
+            '<button type="button" class="btn btn-outline btn-sm" id="btn-cancelar-editar-menu">Cancelar</button></div></form></div>';
+        }
+        return '<div class="row-card"><div>' +
+          (p.foto_url && esUrl(p.foto_url) ? '<img class="panel-menu-foto" src="' + esc(p.foto_url) + '" alt="Foto de ' + esc(p.nombre) + '" loading="lazy" />' : "") +
+          '<strong>' + esc(p.nombre) + '</strong> <span class="chip chip-cafetal">' + dinero2(p.precio) + '</span>' +
+          (p.descripcion ? '<div class="meta">' + esc(p.descripcion) + '</div>' : "") +
+          (p.foto_url ? "" : '<div class="meta">Sin foto: en el menú se ve su dibujo.</div>') +
+          '</div><div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap">' +
+          '<button type="button" class="toggle-btn" data-editar-menu="' + p.id + '">Editar</button>' +
+          '<button type="button" class="toggle-btn" data-quitar-menu="' + p.id + '">Quitar</button></div></div>';
+      }
       function cargarPanelAdmin() {
         var box = $("admin-body");
         box.innerHTML = '<h2 class="font-display" style="font-size:1.875rem;font-weight:800;margin:0">Panel de dueño</h2><p class="mt-4 muted">Cargando el resumen del portal…</p>';
         Promise.all([
-          sb("pedidos?select=id,cafe,cantidad,direccion_envio,modo_entrega,es_regalo,regalo_para,regalo_relacion,regalo_mensaje,descuento,estado,cobrado,creado_en,cliente_id,noticia_id,clientes(nombre,correo),noticias(texto,tipo)&order=creado_en.desc&limit=100"),
+          sb("pedidos?select=id,cafe,cantidad,direccion_envio,modo_entrega,es_regalo,regalo_para,regalo_relacion,regalo_mensaje,descuento,estado,cobrado,creado_en,cliente_id,noticia_id,invitado_nombre,invitado_telefono,clientes(nombre,correo),noticias(texto,tipo)&order=creado_en.desc&limit=100"),
           sb("clientes?select=id,nombre,correo,telefono,apodo,rol,creado_en&order=creado_en.asc&limit=200"),
           sb("noticias?select=id,texto,tipo,descuento,creado_en,cliente_id,clientes(nombre,apodo,iniciales)&order=creado_en.desc&limit=30"),
-          sb("solicitudes_evento?select=id,nombre,contacto,fecha,lugar,personas,tipo_evento,rotulados,tipo_rotulo,logo_url,estado,creado_en&order=creado_en.desc&limit=50").catch(function () { return []; })
+          sb("solicitudes_evento?select=id,nombre,contacto,fecha,lugar,personas,tipo_evento,rotulados,tipo_rotulo,logo_url,estado,creado_en&order=creado_en.desc&limit=50").catch(function () { return []; }),
+          sb("codigos_cuponera?select=id,codigo,usado,usado_por,usado_en,creado_en&order=creado_en.desc&limit=500").catch(function () { return []; }),
+          sb("cafes_temporada?select=id,nombre,descripcion,precio,orden,creado_en&order=orden.asc,creado_en.asc").catch(function () { return []; }),
+          sb("menu?select=id,nombre,descripcion,categoria,precio,foto_url,activo&activo=eq.true&order=creado_en.asc").catch(function () { return []; })
         ]).then(function (res) {
-          var pedidos = res[0] || [], clientes = res[1] || [], noticias = res[2] || [], solicitudes = res[3] || [];
+          var pedidos = res[0] || [], clientes = res[1] || [], noticias = res[2] || [], solicitudes = res[3] || [], codigos = res[4] || [], temporadaPanel = res[5] || [], menuPanel = res[6] || [];
+          codigosPanel = codigos;
+          var nombrePorId = {};
+          clientes.forEach(function (c) { nombrePorId[c.id] = c.nombre; });
+          var codigosPorCliente = {};
+          codigos.forEach(function (cd) {
+            if (cd.usado && cd.usado_por) (codigosPorCliente[cd.usado_por] = codigosPorCliente[cd.usado_por] || []).push(cd);
+          });
           var pedidosHoy = pedidos.filter(function (p) { return esHoy(p.creado_en); }).length;
           var cafes = pedidos.reduce(function (a, p) { return a + (Number(p.cantidad) || 0); }, 0);
           var porCliente = {};
@@ -2963,9 +3752,12 @@
             var not = p.noticias;
             return '<div class="row-card"><div><strong>' + p.cantidad + ' × ' + esc(p.cafe) + '</strong>' +
               (p.es_regalo ? ' <span class="chip chip-sol">Regalo</span>' : "") +
+              (!p.cliente_id ? ' <span class="chip chip-cafetal">Invitado</span>' : "") +
               (p.descuento > 0 ? ' <span class="chip chip-sol">−' + p.descuento + '%</span>' : "") +
               (p.cobrado ? ' <span class="chip">Cobrado</span>' : "") +
-              '<div class="meta">' + esc(cli.nombre || "") + (cli.correo ? ' · ' + esc(cli.correo) : "") + ' · ' + esc(formatFecha(p.creado_en)) + '</div>' +
+              '<div class="meta">' + (p.cliente_id
+                ? esc(cli.nombre || "") + (cli.correo ? ' · ' + esc(cli.correo) : "")
+                : esc(p.invitado_nombre || "") + (p.invitado_telefono ? ' · ' + esc(p.invitado_telefono) : "")) + ' · ' + esc(formatFecha(p.creado_en)) + '</div>' +
               '<div class="meta">Entrega: ' + entregaHtml(p, true) + '</div>' +
               regaloDetalleHtml(p) +
               (not ? '<div class="meta">Buena noticia: “' + esc(not.texto) + '” (' + esc(tipoLabel(not.tipo)) + ')</div>' : "") +
@@ -2973,7 +3765,7 @@
               '<button type="button" class="toggle-btn' + (p.cobrado ? " on" : "") + '" data-cobrado="' + p.id + '" data-val="' + (p.cobrado ? "1" : "0") + '">' + (p.cobrado ? "Cobrado ✓" : "Marcar cobrado") + '</button></div></div>';
           }).join("") + '</div>' : '<p class="mt-4 muted">Todavía no hay pedidos directos.</p>';
           var clientesHtml = clientes.length ? '<div class="rows">' + clientes.map(function (c) {
-            var cup = estadoCuponeraDe(porCliente[c.id] || []);
+            var cup = estadoCuponeraDe(porCliente[c.id] || [], codigosPorCliente[c.id] || []);
             var rolOpts = ROLES.map(function (r) {
               return '<option value="' + r.id + '"' + (c.rol === r.id ? " selected" : "") + '>' + r.label + '</option>';
             }).join("");
@@ -3006,14 +3798,249 @@
               rotHtml + logoHtml + '</div>' +
               selectEstadoEvento(s) + '</div>';
           }).join("") + '</div>' : '<p class="mt-4 muted">Todavía no hay solicitudes de eventos.</p>';
+          var sinUsar = codigos.filter(function (cd) { return !cd.usado; }).length;
+          var codigosHtml = '<div id="codigos-msg">' + (codigosAviso ? '<p class="note note-ok" role="status" style="margin-top:1rem">' + esc(codigosAviso) + '</p>' : "") + '</div>' +
+            '<form id="form-generar-codigos" style="margin-top:1rem;display:flex;flex-wrap:wrap;gap:0.75rem;align-items:flex-end">' +
+            '<div><label class="label" for="cod-cantidad">¿Cuántos códigos?</label>' +
+            '<select id="cod-cantidad" class="input" style="width:auto">' +
+            [10, 25, 50, 100].map(function (n) { return '<option value="' + n + '">' + n + ' códigos</option>'; }).join("") +
+            '</select></div>' +
+            '<button type="submit" class="btn btn-cafetal btn-sm" id="btn-generar-codigos">Generar códigos</button>' +
+            '<button type="button" class="btn btn-outline btn-sm" id="btn-imprimir-codigos" ' + (sinUsar ? "" : "disabled") + '>Imprimir tarjetas (' + sinUsar + ' sin usar)</button></form>' +
+            (codigos.length
+              ? '<div class="codigo-grid">' + codigos.map(function (cd) {
+                  var url = urlCodigo(cd.codigo);
+                  var qr = qrSvg(url);
+                  return '<div class="codigo-card"><div class="qr-box">' + (qr || "") + (qr ? "" : '<div class="qr-url">' + esc(url) + '</div>') + '</div>' +
+                    '<div><div class="codigo-txt">' + esc(cd.codigo) + '</div>' +
+                    (cd.usado
+                      ? '<span class="chip">Usado</span><div class="meta">Lo canjeó ' + esc(nombrePorId[cd.usado_por] || "un cliente") + (cd.usado_en ? ' · ' + esc(formatFecha(cd.usado_en)) : "") + '</div>'
+                      : '<span class="chip chip-cafetal">Sin usar</span><div class="meta">Creado el ' + esc(formatFecha(cd.creado_en)) + '</div>') +
+                    '</div></div>';
+                }).join("") + '</div>'
+              : '<p class="mt-4 muted">Todavía no hay códigos. Genera los primeros para ponerlos en las bolsas de los pedidos por plataforma.</p>');
+          codigosAviso = "";
+          // Cafés de temporada: el Dueño los agrega y los quita aquí;
+          // cada café vigente abre su espacio en la sección pública y,
+          // si no hay ninguno, la sección se ve en “Próximamente”.
+          var temporadaHtml = '<div id="temporada-msg">' + (temporadaAviso ? '<p class="note note-ok" role="status" style="margin-top:1rem">' + esc(temporadaAviso) + '</p>' : "") + '</div>' +
+            '<div id="temporada-confirm"></div>' +
+            '<form id="form-temporada" style="margin-top:1rem;max-width:32rem">' +
+            '<div class="field"><label class="label" for="temp-nombre">Nombre del café</label>' +
+            '<input id="temp-nombre" class="input" type="text" placeholder="Ej. Café de olla con piloncillo" /></div>' +
+            '<div class="field"><label class="label" for="temp-precio">Precio</label>' +
+            '<input id="temp-precio" class="input" type="number" min="1" step="1" placeholder="Ej. 65" style="max-width:10rem" /></div>' +
+            '<div class="field"><label class="label" for="temp-descripcion">Descripción corta</label>' +
+            '<input id="temp-descripcion" class="input" type="text" placeholder="Una línea que lo describa" /></div>' +
+            '<button type="submit" class="btn btn-cafetal btn-sm" id="btn-agregar-temporada" style="margin-top:1.25rem">Agregar café de temporada</button></form>' +
+            (temporadaPanel.length
+              ? '<div class="rows">' + temporadaPanel.map(function (t) {
+                  return '<div class="row-card"><div><strong>' + esc(t.nombre) + '</strong> <span class="chip chip-cafetal">' + dinero2(t.precio) + '</span>' +
+                    (t.descripcion ? '<div class="meta">' + esc(t.descripcion) + '</div>' : "") + '</div>' +
+                    '<button type="button" class="toggle-btn" data-quitar-temporada="' + t.id + '">Quitar</button></div>';
+                }).join("") + '</div>'
+              : '<p class="mt-4 muted">Todavía no hay cafés de temporada: la sección se ve en “Próximamente”.</p>');
+          temporadaAviso = "";
+          // Menú: el Dueño agrega, edita y quita los productos de la
+          // carta (tabla public.menu), igual que maneja los cafés de
+          // temporada. Quitar desactiva el producto (activo = false)
+          // y deja de verse en el menú; la foto, si elige una, se sube
+          // al bucket público fotos-menu y su URL queda en foto_url.
+          menuPanelLista = menuPanel;
+          var catsPanelMenu = CATS_MENU.slice();
+          menuPanel.forEach(function (p) { if (p.categoria && catsPanelMenu.indexOf(p.categoria) === -1) catsPanelMenu.push(p.categoria); });
+          var menuHtml = '<div id="menu-panel-msg">' + (menuPanelAviso ? '<p class="note note-ok" role="status" style="margin-top:1rem">' + esc(menuPanelAviso) + '</p>' : "") + '</div>' +
+            '<div id="menu-confirm"></div>' +
+            '<form id="form-menu-nuevo" style="margin-top:1rem;max-width:32rem">' +
+            '<div class="field"><label class="label" for="menu-nombre">Nombre del producto</label>' +
+            '<input id="menu-nombre" class="input" type="text" placeholder="Ej. Chocolate caliente" /></div>' +
+            '<div class="field"><label class="label" for="menu-precio">Precio</label>' +
+            '<input id="menu-precio" class="input" type="number" min="1" step="1" placeholder="Ej. 55" style="max-width:10rem" /></div>' +
+            '<div class="field"><label class="label" for="menu-descripcion">Descripción</label>' +
+            '<input id="menu-descripcion" class="input" type="text" placeholder="Una línea que lo describa" /></div>' +
+            '<div class="field"><label class="label" for="menu-categoria">Categoría</label>' +
+            '<select id="menu-categoria" class="input">' + opcionesCategoriaMenu("Café caliente") + '</select></div>' +
+            '<div class="field"><label class="label" for="menu-foto">Foto (opcional)</label>' +
+            '<input id="menu-foto" class="input" type="file" accept="image/*,.png,.jpg,.jpeg,.gif,.webp" /></div>' +
+            '<button type="submit" class="btn btn-cafetal btn-sm" id="btn-agregar-menu" style="margin-top:1.25rem">Agregar producto</button></form>' +
+            (menuPanel.length
+              ? catsPanelMenu.map(function (c) {
+                  var prods = menuPanel.filter(function (p) { return p.categoria === c; });
+                  if (!prods.length) return "";
+                  return '<h4 class="font-display" style="margin-top:1.5rem;font-size:1.125rem;font-weight:800">' + esc(etiquetaCat(c)) + '</h4>' +
+                    '<div class="rows">' + prods.map(filaMenuPanelHtml).join("") + '</div>';
+                }).join("")
+              : '<p class="mt-4 muted">Todavía no hay productos activos en el menú.</p>');
+          menuPanelAviso = "";
           box.innerHTML = '<h2 class="font-display" style="font-size:1.875rem;font-weight:800;margin:0">Panel de dueño</h2>' + statsHtml +
             '<h3 class="font-display" style="margin-top:2rem;font-size:1.375rem;font-weight:800">Todos los pedidos</h3>' + pedidosHtml +
             '<h3 class="font-display" style="margin-top:2rem;font-size:1.375rem;font-weight:800">Clientes y su cuponera</h3><div id="rol-msg"></div>' + clientesHtml +
             '<h3 class="font-display" style="margin-top:2rem;font-size:1.375rem;font-weight:800">Moderar el muro de noticias</h3>' + noticiasHtml +
-            '<h3 class="font-display" style="margin-top:2rem;font-size:1.375rem;font-weight:800">Solicitudes de “Cualli en tu evento”</h3>' + eventosHtml;
+            '<h3 class="font-display" style="margin-top:2rem;font-size:1.375rem;font-weight:800">Solicitudes de “Cualli en tu evento”</h3>' + eventosHtml +
+            '<h3 class="font-display" style="margin-top:2rem;font-size:1.375rem;font-weight:800">Códigos para pedidos por plataforma</h3>' + codigosHtml +
+            '<h3 class="font-display" style="margin-top:2rem;font-size:1.375rem;font-weight:800">Menú</h3>' + menuHtml +
+            '<h3 class="font-display" style="margin-top:2rem;font-size:1.375rem;font-weight:800">Cafés de temporada</h3>' + temporadaHtml;
           enlazarEstados(function (id, estado) {
             cambiarEstado(id, estado).then(function () { cargarPanelAdmin(); cargarMisPedidos(); })
               .catch(function () { cargarPanelAdmin(); });
+          });
+          var formGen = $("form-generar-codigos");
+          if (formGen) formGen.addEventListener("submit", function (ev) {
+            ev.preventDefault();
+            var cantidad = Number(($("cod-cantidad") || {}).value) || 10;
+            var btnGen = $("btn-generar-codigos");
+            if (btnGen) { btnGen.disabled = true; btnGen.textContent = "Generando…"; }
+            generarCodigos(cantidad).then(function (n) {
+              codigosAviso = "Se generaron " + n + " códigos nuevos. Ya puedes imprimir sus tarjetas.";
+              cargarPanelAdmin();
+            }).catch(function () {
+              var m = $("codigos-msg");
+              if (m) m.innerHTML = '<p class="note note-err" role="alert" style="margin-top:1rem">No pudimos generar los códigos. Inténtalo de nuevo.</p>';
+              if (btnGen) { btnGen.disabled = false; btnGen.textContent = "Generar códigos"; }
+            });
+          });
+          var btnImp = $("btn-imprimir-codigos");
+          if (btnImp) btnImp.addEventListener("click", abrirVistaImprimir);
+          var formTemp = $("form-temporada");
+          if (formTemp) formTemp.addEventListener("submit", function (ev) {
+            ev.preventDefault();
+            var nombre = (($("temp-nombre") || {}).value || "").trim();
+            var precio = Number((($("temp-precio") || {}).value || "").trim());
+            var descripcion = (($("temp-descripcion") || {}).value || "").trim();
+            var msgT = $("temporada-msg");
+            if (!nombre || !(precio > 0)) {
+              if (msgT) msgT.innerHTML = '<p class="note note-err" role="alert" style="margin-top:1rem">Ponle nombre y un precio mayor a cero.</p>';
+              return;
+            }
+            mostrarConfirmacion("temporada-confirm", "Vas a agregar este café de temporada:", [
+              "Nombre: " + nombre,
+              "Precio: " + dinero2(precio),
+              "Descripción: " + (descripcion || "Sin descripción")
+            ], function () {
+              var btnT = $("btn-agregar-temporada");
+              if (btnT) { btnT.disabled = true; btnT.textContent = "Agregando…"; }
+              var orden = temporadaPanel.reduce(function (a, t) { return Math.max(a, Number(t.orden) || 0); }, 0) + 1;
+              sb("cafes_temporada", { method: "POST", prefer: "return=minimal", body: { nombre: nombre, descripcion: descripcion, precio: precio, orden: orden } })
+                .then(function () {
+                  temporadaAviso = "“" + nombre + "” ya está en Cafés de temporada.";
+                  cargarCafesTemporada();
+                  cargarPanelAdmin();
+                })
+                .catch(function () {
+                  if (msgT) msgT.innerHTML = '<p class="note note-err" role="alert" style="margin-top:1rem">No pudimos agregar el café. Inténtalo de nuevo.</p>';
+                  if (btnT) { btnT.disabled = false; btnT.textContent = "Agregar café de temporada"; }
+                });
+            });
+          });
+          var formMenuNuevo = $("form-menu-nuevo");
+          if (formMenuNuevo) formMenuNuevo.addEventListener("submit", function (ev) {
+            ev.preventDefault();
+            var nombre = (($("menu-nombre") || {}).value || "").trim();
+            var precio = Number((($("menu-precio") || {}).value || "").trim());
+            var descripcion = (($("menu-descripcion") || {}).value || "").trim();
+            var categoria = (($("menu-categoria") || {}).value || "Café caliente");
+            var fotoInputM = $("menu-foto");
+            var fotoFile = fotoInputM && fotoInputM.files ? (fotoInputM.files[0] || null) : null;
+            var msgM = $("menu-panel-msg");
+            if (!nombre || !(precio > 0)) {
+              if (msgM) msgM.innerHTML = '<p class="note note-err" role="alert" style="margin-top:1rem">Ponle nombre y un precio mayor a cero.</p>';
+              return;
+            }
+            mostrarConfirmacion("menu-confirm", "Vas a agregar este producto al menú:", [
+              "Nombre: " + nombre,
+              "Categoría: " + etiquetaCat(categoria),
+              "Precio: " + dinero2(precio),
+              "Descripción: " + (descripcion || "Sin descripción"),
+              fotoFile ? "Foto: sí, la que elegiste (" + fotoFile.name + ")" : "Foto: no, en el menú se verá su dibujo"
+            ], function () {
+              var btnM = $("btn-agregar-menu");
+              if (btnM) { btnM.disabled = true; btnM.textContent = "Agregando…"; }
+              var subirM = fotoFile ? subirFotoMenu(fotoFile) : Promise.resolve(null);
+              subirM.then(function (fotoUrl) {
+                return sb("menu", { method: "POST", prefer: "return=minimal", body: { nombre: nombre, descripcion: descripcion, precio: precio, categoria: categoria, foto_url: fotoUrl, activo: true } });
+              }).then(function () {
+                menuPanelAviso = "“" + nombre + "” ya está en el menú.";
+                cargarMenu();
+                cargarPanelAdmin();
+              }).catch(function (err) {
+                if (msgM) msgM.innerHTML = '<p class="note note-err" role="alert" style="margin-top:1rem">' + (fotoFile
+                  ? "No pudimos subir la foto (" + esc(err.message || "error") + "), así que el producto no se guardó. Inténtalo de nuevo."
+                  : "No pudimos agregar el producto. Inténtalo de nuevo.") + '</p>';
+                if (btnM) { btnM.disabled = false; btnM.textContent = "Agregar producto"; }
+              });
+            });
+          });
+          var formMenuEditar = $("form-menu-editar");
+          if (formMenuEditar) formMenuEditar.addEventListener("submit", function (ev) {
+            ev.preventDefault();
+            var prod = menuPanelLista.find(function (x) { return String(x.id) === String(menuEditandoId); });
+            if (!prod) { menuEditandoId = ""; cargarPanelAdmin(); return; }
+            var nombre = (($("menu-ed-nombre") || {}).value || "").trim();
+            var precio = Number((($("menu-ed-precio") || {}).value || "").trim());
+            var descripcion = (($("menu-ed-descripcion") || {}).value || "").trim();
+            var categoria = (($("menu-ed-categoria") || {}).value || prod.categoria || "Café caliente");
+            var fotoInputE = $("menu-ed-foto");
+            var fotoFile = fotoInputE && fotoInputE.files ? (fotoInputE.files[0] || null) : null;
+            var msgM = $("menu-panel-msg");
+            if (!nombre || !(precio > 0)) {
+              if (msgM) msgM.innerHTML = '<p class="note note-err" role="alert" style="margin-top:1rem">Ponle nombre y un precio mayor a cero.</p>';
+              return;
+            }
+            mostrarConfirmacion("menu-confirm", "Vas a guardar estos cambios en “" + prod.nombre + "”:", [
+              "Nombre: " + nombre,
+              "Categoría: " + etiquetaCat(categoria),
+              Number(prod.precio) !== precio ? "Precio: " + dinero2(prod.precio) + " → " + dinero2(precio) : "Precio: " + dinero2(precio) + " (sin cambio)",
+              "Descripción: " + (descripcion || "Sin descripción"),
+              fotoFile ? "Foto: sí, se cambia por la que elegiste (" + fotoFile.name + ")" : (prod.foto_url ? "Foto: se queda la foto actual" : "Foto: no, en el menú se verá su dibujo")
+            ], function () {
+              var btnE = $("btn-guardar-menu");
+              if (btnE) { btnE.disabled = true; btnE.textContent = "Guardando…"; }
+              var subirE = fotoFile ? subirFotoMenu(fotoFile) : Promise.resolve(prod.foto_url || null);
+              subirE.then(function (fotoUrl) {
+                return sb("menu?id=eq." + prod.id, { method: "PATCH", body: { nombre: nombre, descripcion: descripcion, precio: precio, categoria: categoria, foto_url: fotoUrl } });
+              }).then(function () {
+                menuPanelAviso = "“" + nombre + "” quedó actualizado en el menú.";
+                menuEditandoId = "";
+                cargarMenu();
+                cargarPanelAdmin();
+              }).catch(function (err) {
+                if (msgM) msgM.innerHTML = '<p class="note note-err" role="alert" style="margin-top:1rem">' + (fotoFile
+                  ? "No pudimos subir la foto (" + esc(err.message || "error") + "), así que los cambios no se guardaron. Inténtalo de nuevo."
+                  : "No pudimos guardar los cambios. Inténtalo de nuevo.") + '</p>';
+                if (btnE) { btnE.disabled = false; btnE.textContent = "Guardar cambios"; }
+              });
+            });
+          });
+          var btnCancelarEditar = $("btn-cancelar-editar-menu");
+          if (btnCancelarEditar) btnCancelarEditar.addEventListener("click", function () { menuEditandoId = ""; cargarPanelAdmin(); });
+          Array.prototype.forEach.call(box.querySelectorAll("[data-editar-menu]"), function (b) {
+            b.addEventListener("click", function () { menuEditandoId = b.getAttribute("data-editar-menu"); cargarPanelAdmin(); });
+          });
+          Array.prototype.forEach.call(box.querySelectorAll("[data-quitar-menu]"), function (b) {
+            b.addEventListener("click", function () {
+              b.disabled = true;
+              var idQ = b.getAttribute("data-quitar-menu");
+              sb("menu?id=eq." + idQ, { method: "PATCH", body: { activo: false } })
+                .then(function () {
+                  menuPanelAviso = "Producto quitado del menú.";
+                  if (String(menuEditandoId) === String(idQ)) menuEditandoId = "";
+                  cargarMenu();
+                  cargarPanelAdmin();
+                })
+                .catch(function () { b.disabled = false; cargarPanelAdmin(); });
+            });
+          });
+          Array.prototype.forEach.call(box.querySelectorAll("[data-quitar-temporada]"), function (b) {
+            b.addEventListener("click", function () {
+              b.disabled = true;
+              sb("cafes_temporada?id=eq." + b.getAttribute("data-quitar-temporada"), { method: "DELETE" })
+                .then(function () {
+                  temporadaAviso = "Café quitado de la temporada.";
+                  cargarCafesTemporada();
+                  cargarPanelAdmin();
+                })
+                .catch(function () { b.disabled = false; cargarPanelAdmin(); });
+            });
           });
           Array.prototype.forEach.call(box.querySelectorAll("[data-cobrado]"), function (b) {
             b.addEventListener("click", function () {
@@ -3057,6 +4084,52 @@
           box.innerHTML = '<h2 class="font-display" style="font-size:1.875rem;font-weight:800;margin:0">Panel de dueño</h2><p class="mt-4 muted">No pudimos cargar el panel. <button type="button" class="link-cafetal" style="background:none;border:none;cursor:pointer;font:inherit;padding:0" onclick="cargarPanelAdmin()">Reintentar</button></p>';
         });
       }
+      // Genera códigos únicos de 8 caracteres para las tarjetitas de los
+      // pedidos por plataforma. El alfabeto no trae caracteres que se
+      // confunden al leerlos en papel (sin 0/O, 1/I/L). Antes de guardar,
+      // se releen los códigos existentes: si uno generado choca con uno
+      // que ya existe (o con otro del mismo lote), se genera otro.
+      function generarCodigos(cantidad) {
+        var alfabeto = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+        return sb("codigos_cuponera?select=codigo&limit=2000").catch(function () { return codigosPanel; })
+          .then(function (rows) {
+            var usados = {};
+            (rows || []).forEach(function (r) { if (r && r.codigo) usados[String(r.codigo).toUpperCase()] = true; });
+            codigosPanel.forEach(function (r) { if (r && r.codigo) usados[String(r.codigo).toUpperCase()] = true; });
+            var nuevos = [];
+            while (nuevos.length < cantidad) {
+              var c = "";
+              for (var i = 0; i < 8; i++) c += alfabeto.charAt(Math.floor(Math.random() * alfabeto.length));
+              if (usados[c]) continue;
+              usados[c] = true;
+              nuevos.push({ codigo: c });
+            }
+            return sb("codigos_cuponera", { method: "POST", prefer: "return=minimal", body: nuevos })
+              .then(function () { return nuevos.length; });
+          });
+      }
+      // Vista para imprimir: una tarjeta por código sin usar, con el
+      // código en grande, su QR y la instrucción corta. Al imprimir
+      // desde el navegador solo salen las tarjetas (ver @media print).
+      function abrirVistaImprimir() {
+        var lista = codigosPanel.filter(function (cd) { return !cd.usado; });
+        var box = $("vi-lista");
+        if (!box) return;
+        box.innerHTML = lista.length ? lista.map(function (cd) {
+          var url = urlCodigo(cd.codigo);
+          var qr = qrSvg(url);
+          return '<div class="tarjeta-codigo"><div class="codigo-txt">' + esc(cd.codigo) + '</div>' +
+            '<div class="qr-box">' + (qr || '<div class="qr-url">' + esc(url) + '</div>') + '</div>' +
+            '<p class="tarjeta-inst">Canjea este código en tu cuponera Cualli</p></div>';
+        }).join("") : '<p class="muted">No hay códigos sin usar para imprimir. Genera códigos primero.</p>';
+        $("vista-imprimir").classList.remove("hidden");
+        document.body.classList.add("imprimiendo-codigos");
+        $("vista-imprimir").scrollTop = 0;
+      }
+      function cerrarVistaImprimir() {
+        $("vista-imprimir").classList.add("hidden");
+        document.body.classList.remove("imprimiendo-codigos");
+      }
       function aplicarRol(id, rol, msg) {
         sb("clientes?id=eq." + id, { method: "PATCH", body: { rol: rol } }).then(function () {
           if (id === cliente.id) cliente.rol = rol;
@@ -3071,7 +4144,7 @@
         var box = $("equipo-body");
         var esBarista = soyBarista();
         box.innerHTML = '<h2 class="font-display" style="font-size:1.875rem;font-weight:800;margin:0">Panel de ' + esc(rolCorto(cliente.rol).toLowerCase()) + '</h2><p class="mt-4 muted">Cargando pedidos…</p>';
-        var url = "pedidos?select=id,cafe,cantidad,direccion_envio,modo_entrega,es_regalo,regalo_para,regalo_relacion,regalo_mensaje,descuento,estado,cobrado,creado_en,cliente_id,noticias(texto,tipo),clientes(nombre,correo,telefono)&order=creado_en.desc&limit=100";
+        var url = "pedidos?select=id,cafe,cantidad,direccion_envio,modo_entrega,es_regalo,regalo_para,regalo_relacion,regalo_mensaje,descuento,estado,cobrado,creado_en,cliente_id,invitado_nombre,invitado_telefono,noticias(texto,tipo),clientes(nombre,correo,telefono)&order=creado_en.desc&limit=100";
         sb(url).then(function (pedidos) {
           pedidos = pedidos || [];
           if (esBarista) {
@@ -3080,7 +4153,9 @@
               var not = p.noticias;
               return '<div class="row-card"><div><strong>' + p.cantidad + ' × ' + esc(p.cafe) + '</strong>' +
                 (p.es_regalo ? ' <span class="chip chip-sol">Regalo</span>' : "") +
+                (!p.cliente_id ? ' <span class="chip chip-cafetal">Invitado</span>' : "") +
                 (p.descuento > 0 ? ' <span class="chip chip-sol">−' + p.descuento + '%</span>' : "") +
+                (!p.cliente_id ? '<div class="meta">Invitado: ' + esc(p.invitado_nombre || "") + (p.invitado_telefono ? ' · ' + esc(p.invitado_telefono) : "") + '</div>' : "") +
                 (not ? '<div class="meta">Buena noticia: “' + esc(not.texto) + '” (' + esc(tipoLabel(not.tipo)) + ')</div>' : "") +
                 '<div class="meta">Entrega: ' + entregaHtml(p, false) + '</div>' +
                 regaloDetalleHtml(p) +
@@ -3097,9 +4172,12 @@
             var cli = p.clientes || {};
             return '<div class="row-card"><div><strong>' + p.cantidad + ' × ' + esc(p.cafe) + '</strong>' +
               (p.es_regalo ? ' <span class="chip chip-sol">Regalo</span>' : "") +
+              (!p.cliente_id ? ' <span class="chip chip-cafetal">Invitado</span>' : "") +
               (p.descuento > 0 ? ' <span class="chip chip-sol">−' + p.descuento + '%</span>' : "") +
               (p.cobrado ? ' <span class="chip">Cobrado</span>' : "") +
-              '<div class="meta">' + esc(cli.nombre || "") + (cli.correo ? ' · ' + esc(cli.correo) : "") + (cli.telefono ? ' · ' + esc(cli.telefono) : "") + ' · ' + esc(formatFecha(p.creado_en)) + '</div>' +
+              '<div class="meta">' + (p.cliente_id
+                ? esc(cli.nombre || "") + (cli.correo ? ' · ' + esc(cli.correo) : "") + (cli.telefono ? ' · ' + esc(cli.telefono) : "")
+                : esc(p.invitado_nombre || "") + (p.invitado_telefono ? ' · ' + esc(p.invitado_telefono) : "")) + ' · ' + esc(formatFecha(p.creado_en)) + '</div>' +
               '<div class="meta">Entrega: ' + entregaHtml(p, true) + '</div>' +
               regaloDetalleHtml(p) + '</div>' +
               '<div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap">' + selectEstado(p) +
@@ -3110,7 +4188,7 @@
             if (resultadoCajero.error) resHtml = '<p class="err" role="alert" style="margin-top:1rem">' + esc(resultadoCajero.error) + '</p>';
             else if (!resultadoCajero.lista.length) resHtml = '<p class="mt-4 muted">Ningún cliente coincide con “' + esc(busquedaCajero) + '”.</p>';
             else resHtml = '<div class="rows" style="margin-top:1rem">' + resultadoCajero.lista.map(function (c) {
-              var cup = estadoCuponeraDe(c._pedidos || []);
+              var cup = estadoCuponeraDe(c._pedidos || [], c._codigos || []);
               return '<div class="row-card"><div><strong>' + esc(c.nombre) + '</strong> <span class="chip chip-cafetal">' + esc(rolCorto(c.rol)) + '</span>' +
                 '<div class="meta">' + esc(c.correo) + (c.telefono ? ' · ' + esc(c.telefono) : "") + '</div>' +
                 '<div class="meta">Cuponera: ' + cup.sellos + ' café(s)' + (cup.siguienteGratis ? ' · el siguiente es gratis' : "") + (cup.gratisDisponibles > 0 ? ' · ' + cup.gratisDisponibles + ' gratis ganado(s)' : "") + '</div></div></div>';
@@ -3143,7 +4221,12 @@
             sb(filtro).then(function (lista) {
               lista = lista || [];
               return Promise.all(lista.map(function (c) {
-                return sb("pedidos?select=cantidad&cliente_id=eq." + c.id).then(function (ps) { c._pedidos = ps || []; return c; });
+                return sb("pedidos?select=cantidad&cliente_id=eq." + c.id).then(function (ps) { c._pedidos = ps || []; return c; })
+                  .then(function () {
+                    return sb("codigos_cuponera?select=codigo,usado_en&usado_por=eq." + c.id + "&usado=eq.true&limit=500")
+                      .then(function (cds) { c._codigos = cds || []; return c; })
+                      .catch(function () { c._codigos = []; return c; });
+                  });
               }));
             }).then(function (lista) {
               resultadoCajero = { lista: lista };
@@ -3160,17 +4243,35 @@
 
       /* ---------- Inicio ---------- */
       $("btn-demo-cuponera").addEventListener("click", verComoSeLlena);
+      $("form-canje").addEventListener("submit", onCanjearCodigo);
+      $("btn-vi-volver").addEventListener("click", cerrarVistaImprimir);
+      // El QR de la tarjetita abre el portal con #codigo=XXXXXXXX: el
+      // código queda guardado para prellenar el campo de canje (con
+      // sesión) y la página baja sola hasta la cuponera.
+      var mCodigo = /^#codigo=([A-Za-z0-9]+)/.exec(window.location.hash || "");
+      if (mCodigo) codigoDesdeUrl = mCodigo[1].toUpperCase();
       renderNav();
       if (window.location.hash === "#evento") mostrarVista("eventos", true);
+      else if (window.location.hash === "#menu-completo") mostrarVista("menu", true);
       else if (window.location.hash === "#cuenta" || window.location.hash === "#admin" || window.location.hash === "#equipo") mostrarVista("cuenta", true);
       renderTipos();
       renderNoticiaForm();
+      restaurarCarrito();
       renderMenuSeccion();
+      renderTemporada();
       renderPedirForm();
       renderCuponera();
+      renderCanjeCodigo();
       renderCuenta();
       renderEventoForm();
+      if (codigoDesdeUrl) {
+        setTimeout(function () {
+          var secCup = document.querySelector("#cuponera");
+          if (secCup) secCup.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+        }, 350);
+      }
       cargarNoticias();
+      cargarCafesTemporada();
       cargarMenu();
       cargarHayAdmin();
       cargarMensajesRegalo();
