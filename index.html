@@ -91,7 +91,7 @@
         nav.mobile { display: none !important; }
       }
       .pill-link { border: 2px solid var(--cacao); border-radius: 999px; padding: 0.5rem 1rem !important; font-weight: 700; text-decoration: none; }
-      .pill-panel { background: var(--cafetal); color: var(--masa) !important; border-radius: 999px; padding: 0.5rem 1rem !important; font-weight: 700; text-decoration: none; }
+      .pill-panel { background: var(--cafetal); color: var(--masa) !important; border-radius: 999px; padding: 0.5rem 1rem !important; font-weight: 700; text-decoration: none; margin-left: 1.25rem; }
       .burger { display: flex; height: 2.5rem; width: 2.5rem; align-items: center; justify-content: center; border-radius: 999px; border: 2px solid var(--cacao); background: none; font-size: 1.25rem; font-weight: 700; color: var(--cacao); cursor: pointer; }
 
       /* Vista activa (Inicio / Eventos / Mi cuenta) marcada en el menú principal */
@@ -287,15 +287,8 @@
       .dark-card .err { color: var(--cempasuchil); }
       .grid-2 { display: grid; gap: 1.25rem; }
       @media (min-width: 640px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
-      .role-box { margin-top: 1.5rem; border-radius: 1rem; background: var(--cafetal); color: var(--masa); }
+      .role-box { margin-top: 1.5rem; border-radius: 1rem; background: var(--cafetal); color: var(--masa); padding: 1.25rem; }
       .role-box a { color: var(--cempasuchil); font-weight: 700; }
-      .role-box-toggle { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 1rem; background: transparent; border: 0; color: inherit; font: inherit; text-align: left; padding: 1rem 1.25rem; cursor: pointer; border-radius: 1rem; }
-      .role-box-toggle:focus-visible { outline: 3px solid var(--cempasuchil); outline-offset: -3px; }
-      .role-box-chevron { display: inline-flex; flex: none; align-items: center; justify-content: center; transition: transform 0.3s ease; }
-      .role-box.expanded .role-box-chevron { transform: rotate(180deg); }
-      .role-box-body { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.35s ease, visibility 0s linear 0.35s; }
-      .role-box.expanded .role-box-body { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 0.35s ease, visibility 0s; }
-      .role-box-body-inner { overflow: hidden; min-height: 0; }
       .owner-box { margin-top: 1.5rem; border-radius: 1rem; border: 2px solid rgba(47,107,79,0.5); background: rgba(47,107,79,0.05); padding: 1rem 1.25rem; }
       .sub-block { margin-top: 2rem; border-top: 2px solid rgba(59,34,24,0.1); padding-top: 1.5rem; }
       .sub-block h4 { font-family: var(--font-display); font-size: 1.25rem; font-weight: 800; margin: 0; }
@@ -432,7 +425,6 @@
         .stamps li.cae svg { opacity: 1 !important; transform: none !important; }
         .hoy-track { transition: none; }
         .progress > div { transition: none; }
-        .role-box-body, .role-box-chevron { transition: none; }
       }
 
       /* Cualli en tu evento */
@@ -473,6 +465,24 @@
       .admin-tab:hover { text-decoration: underline; text-underline-offset: 4px; }
       .admin-tab.on { text-decoration: underline; text-decoration-color: var(--cempasuchil); text-decoration-thickness: 3px; text-underline-offset: 6px; font-weight: 700; }
       .admin-module[hidden] { display: none; }
+      /* Estadísticas de ventas, en el panel de dueño */
+      .stats-filtros { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+      .stats-filtro { border-radius: 999px; border: 2px solid var(--cacao); background: #fff; padding: 0.4rem 1rem; font-weight: 700; cursor: pointer; font-family: var(--font-body); color: var(--cacao); }
+      .stats-filtro.on { background: var(--cafetal); border-color: var(--cafetal); color: var(--masa); }
+      .stats-rango { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end; }
+      .stats-rango .input { width: auto; }
+      @media (min-width: 768px) { .stats.stats-4 { grid-template-columns: repeat(4, 1fr); } .stats.stats-2 { grid-template-columns: repeat(2, 1fr); } }
+      .stats-chart { margin-top: 1rem; display: flex; align-items: flex-end; gap: 3px; height: 10rem; border-bottom: 2px solid rgba(59,34,24,0.2); padding: 0 2px; }
+      .stats-bar-wrap { flex: 1 1 0; min-width: 3px; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; }
+      .stats-bar { width: 100%; border-radius: 4px 4px 0 0; background: var(--cafetal); min-height: 0; }
+      .stats-bar.hoy { background: var(--cempasuchil); }
+      .stats-chart-labels { display: flex; gap: 3px; padding: 0.375rem 2px 0; }
+      .stats-chart-labels span { flex: 1 1 0; min-width: 3px; text-align: center; font-size: 0.68rem; color: rgba(59,34,24,0.6); white-space: nowrap; overflow: hidden; }
+      .stats-list { margin-top: 1rem; display: grid; gap: 0.75rem; }
+      .stats-row { border: 2px solid rgba(59,34,24,0.15); border-radius: 1rem; padding: 0.875rem 1.25rem; display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; align-items: center; justify-content: space-between; }
+      .stats-row .meta { font-size: 0.875rem; color: rgba(59,34,24,0.65); }
+      .stats-cat-bar { margin-top: 0.5rem; height: 0.6rem; border-radius: 999px; background: rgba(59,34,24,0.08); overflow: hidden; }
+      .stats-cat-bar > div { height: 100%; border-radius: 999px; background: var(--cempasuchil); }
       /* Palabras del filtro automático del muro, en el panel de dueño */
       .palabra-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
       .palabra-chip { display: inline-flex; align-items: center; gap: 0.5rem; border: 2px solid rgba(59,34,24,0.2); border-radius: 999px; padding: 0.3rem 0.4rem 0.3rem 0.85rem; font-weight: 700; background: #fff; }
@@ -1002,9 +1012,26 @@
         { id: "pedidos", label: "Pedidos" }, { id: "clientes", label: "Clientes" },
         { id: "menu", label: "Menú" }, { id: "temporada", label: "Temporada" },
         { id: "codigos", label: "Códigos" }, { id: "eventos", label: "Eventos" },
-        { id: "muro", label: "Muro" }
+        { id: "muro", label: "Muro" }, { id: "estadisticas", label: "Estadísticas" }
       ];
       var adminTab = "pedidos";      // módulo visible del panel de dueño
+      // Estadísticas de ventas del panel de dueño: se calculan en vivo
+      // de los pedidos y del menú vigente de Supabase cada vez que se
+      // carga el panel, así que un cambio de precio, un producto nuevo
+      // o uno quitado se refleja solo al entrar o recargar el panel.
+      var STATS_PERIODOS = [
+        { id: "hoy", label: "Hoy" }, { id: "7d", label: "Últimos 7 días" },
+        { id: "30d", label: "Últimos 30 días" }, { id: "mes", label: "Este mes" },
+        { id: "trimestre", label: "Trimestre actual" }, { id: "anio", label: "Este año" },
+        { id: "personalizado", label: "Personalizado" }
+      ];
+      var statsPeriodo = "7d";       // periodo elegido en Estadísticas
+      var statsDesde = "";           // rango personalizado: fecha de inicio (aaaa-mm-dd)
+      var statsHasta = "";           // rango personalizado: fecha de fin (aaaa-mm-dd)
+      var statsRangoError = "";      // aviso si el rango personalizado no es válido
+      var statsPedidosCache = [];    // pedidos leídos para las estadísticas (hasta 1000)
+      var statsMenuPanelCache = [];  // menú vigente leído en el panel, para los precios
+      var statsTemporadaCache = [];  // cafés de temporada vigentes, para los precios
       var hayAdmin = true;
       var menuCompletoCat = "Café caliente"; // categoría visible en la vista “Menú completo”
       var carrito = [];              // lo que se suma con “Agregar”: { id, nombre, precio, cantidad }
@@ -1680,7 +1707,7 @@
           : '<a href="#cuenta" data-tab-link="cuenta" class="pill-link">Mi cuenta</a>';
         $("nav-desktop").innerHTML =
           '<a href="#inicio" data-tab-link="principal" class="tab-link-on">Inicio</a><a href="#menu-completo" data-tab-link="menu">Menú completo</a><a href="#pedir">Pedir</a><a href="#cuponera">Cuponera</a><a href="#noticias">Lo bueno</a><a href="#evento" data-tab-link="eventos">Eventos</a>' +
-          panelLink + cuentaLink;
+          cuentaLink + panelLink;
         $("mobile-actions").innerHTML =
           (cliente
             ? '<a href="#pedir" class="pill-link" style="padding:0.375rem 0.75rem !important;font-size:0.875rem" aria-label="Mis pedidos">Mis pedidos (' + misPedidos.length + ')</a>'
@@ -3786,7 +3813,7 @@
             : soyBarista()
               ? 'Tu panel trae solo los pedidos de hoy, con su buena noticia y su descuento. <a href="#equipo">Abrir el panel de barista →</a>'
               : 'En tu panel confirmas y cobras pedidos, marcas la entrega y buscas clientes por correo, teléfono o nombre. <a href="#equipo">Abrir el panel de cajero →</a>';
-          equipoHtml = '<div class="role-box" id="role-box"><button type="button" class="role-box-toggle" id="btn-rol-toggle" aria-expanded="false" aria-controls="role-box-body"><span class="font-display" style="font-size:1.125rem;font-weight:800">Tu rol en Cualli: ' + esc(rolLabel(cliente.rol)) + '</span><span class="role-box-chevron" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" focusable="false"><path d="M5 7.5 10 12.5 15 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button><div class="role-box-body" id="role-box-body"><div class="role-box-body-inner"><p style="margin:0;padding:0 1.25rem 1rem;color:rgba(255,244,220,0.9)">' + desc + '</p></div></div></div>';
+          equipoHtml = '<div class="role-box"><p class="font-display" style="font-size:1.125rem;font-weight:800;margin:0">Tu rol en Cualli: ' + esc(rolLabel(cliente.rol)) + '</p><p style="margin-top:0.25rem;color:rgba(255,244,220,0.9)">' + desc + '</p></div>';
         } else if (!hayAdmin) {
           equipoHtml = '<form class="owner-box" id="form-dueno"><h4 class="font-display" style="font-size:1.125rem;font-weight:800;color:var(--cafetal);margin:0">¿Eres el dueño de Cualli?</h4>' +
             '<p style="margin-top:0.25rem;line-height:1.6">Este portal todavía no tiene dueño. Si esta es tu cuenta, activa tu acceso: solo la primera cuenta puede hacerlo.</p>' +
@@ -3828,18 +3855,6 @@
             '</div></div>' +
         '</div>';
         $("btn-salir").addEventListener("click", cerrarSesion);
-        var btnRol = $("btn-rol-toggle");
-        if (btnRol) {
-          var bodyRol = $("role-box-body");
-          if (bodyRol) bodyRol.inert = true;
-          btnRol.addEventListener("click", function () {
-            var boxRol = $("role-box");
-            var abierto = btnRol.getAttribute("aria-expanded") === "true";
-            btnRol.setAttribute("aria-expanded", abierto ? "false" : "true");
-            if (boxRol) boxRol.classList.toggle("expanded", !abierto);
-            if (bodyRol) bodyRol.inert = abierto;
-          });
-        }
         $("form-envio").addEventListener("submit", onGuardarEnvio);
         $("form-pass").addEventListener("submit", onCambiarPass);
         $("form-correo").addEventListener("submit", onCambiarCorreo);
@@ -4048,6 +4063,273 @@
           else m.setAttribute("hidden", "");
         });
       }
+      /* ---------- Estadísticas de ventas (panel de dueño) ----------
+         Todo se calcula en el momento, con los pedidos leídos de
+         Supabase y los precios VIGENTES del menú (más los cafés de
+         temporada): el total de cada pedido es la suma de sus
+         productos a precio de hoy, menos su descuento (el % guardado
+         en pedidos.descuento). El café marcado “(gratis)” no suma
+         monto: es el canje de la cuponera. Los pedidos cancelados no
+         cuentan en ventas ni en lo más vendido. */
+      function diaKeyStats(fecha) { return DIA_FMT.format(new Date(fecha)); }
+      function hoyKeyStats() { return DIA_FMT.format(new Date()); }
+      function sumarDiasKey(key, n) {
+        var d = new Date(String(key).slice(0, 10) + "T12:00:00");
+        d.setDate(d.getDate() + n);
+        return DIA_FMT.format(d);
+      }
+      function listaDiasStats(desde, hasta) {
+        var dias = [], k = desde, guarda = 0;
+        while (k <= hasta && guarda < 366) { dias.push(k); k = sumarDiasKey(k, 1); guarda++; }
+        return dias;
+      }
+      // Rango del periodo elegido: { desde, hasta } como claves de día
+      // (aaaa-mm-dd, zona America/Mexico_City), ambos inclusive.
+      function rangoStats() {
+        var hoy = hoyKeyStats();
+        var partes = hoy.split("-"), anio = partes[0], mes = Number(partes[1]);
+        if (statsPeriodo === "hoy") return { desde: hoy, hasta: hoy };
+        if (statsPeriodo === "7d") return { desde: sumarDiasKey(hoy, -6), hasta: hoy };
+        if (statsPeriodo === "30d") return { desde: sumarDiasKey(hoy, -29), hasta: hoy };
+        if (statsPeriodo === "mes") return { desde: anio + "-" + partes[1] + "-01", hasta: hoy };
+        if (statsPeriodo === "trimestre") {
+          var mesIni = Math.floor((mes - 1) / 3) * 3 + 1;
+          return { desde: anio + "-" + (mesIni < 10 ? "0" : "") + mesIni + "-01", hasta: hoy };
+        }
+        if (statsPeriodo === "anio") return { desde: anio + "-01-01", hasta: hoy };
+        // Personalizado: las fechas que el Dueño escribió.
+        return { desde: statsDesde || sumarDiasKey(hoy, -29), hasta: statsHasta || hoy };
+      }
+      function etiquetaPeriodoStats() {
+        var p = STATS_PERIODOS.find(function (x) { return x.id === statsPeriodo; });
+        return p ? p.label : statsPeriodo;
+      }
+      // Mapa de precios vigentes por nombre (en minúsculas): la carta
+      // local es el respaldo y el menú y la temporada leídos en vivo
+      // en el panel mandan, así un precio recién cambiado ya vale aquí.
+      function mapaPreciosStats() {
+        var mapa = {};
+        function agregar(lista, esTemporada) {
+          (lista || []).forEach(function (m) {
+            var n = String(m.nombre || "").trim().toLowerCase();
+            if (!n) return;
+            mapa[n] = { nombre: m.nombre, precio: Number(m.precio) || 0, categoria: m.categoria || (esTemporada ? "Café de temporada" : "") };
+          });
+        }
+        agregar(MENU_LOCAL, false);
+        agregar(menuItems, false);
+        agregar(temporadaItems, true);
+        agregar(statsMenuPanelCache, false);
+        agregar(statsTemporadaCache, true);
+        return mapa;
+      }
+      // Productos de un pedido, desde su texto “2 × Espresso, 1 ×
+      // Concha” (o el formato anterior de un solo producto).
+      function itemsPedidoStats(p) {
+        var texto = String(p.cafe || "").trim();
+        var items = [], reconocidos = 0;
+        if (texto) {
+          texto.split(",").forEach(function (parte) {
+            var m = /^\s*(\d+)\s*×\s*(.+?)\s*$/.exec(parte);
+            if (!m) return;
+            reconocidos++;
+            var bruto = m[2].trim();
+            var gratis = /\(gratis\)\s*$/i.test(bruto);
+            items.push({ nombre: bruto.replace(/\(gratis\)\s*$/i, "").trim(), cantidad: parseInt(m[1], 10) || 0, gratis: gratis });
+          });
+        }
+        if (!reconocidos && texto) items.push({ nombre: texto, cantidad: Number(p.cantidad) || 0, gratis: false });
+        return items;
+      }
+      // Totales de un pedido a precios vigentes, menos su descuento.
+      function totalesPedidoStats(p, mapa) {
+        var subtotal = 0, canjea = false;
+        var detalle = itemsPedidoStats(p).map(function (it) {
+          var info = mapa[String(it.nombre || "").trim().toLowerCase()] || null;
+          var precio = info ? info.precio : 0;
+          var importe = it.gratis ? 0 : precio * it.cantidad;
+          if (it.gratis && it.cantidad > 0) canjea = true;
+          subtotal += importe;
+          return { nombre: it.nombre, cantidad: it.cantidad, gratis: it.gratis, precio: precio, categoria: info ? info.categoria : "", importe: importe };
+        });
+        var pct = Number(p.descuento) || 0;
+        var descuentoMonto = subtotal * pct / 100;
+        return { subtotal: subtotal, descuentoMonto: descuentoMonto, total: subtotal - descuentoMonto, detalle: detalle, canjea: canjea };
+      }
+      function calcularStats(rango, mapa) {
+        var pedidos = statsPedidosCache || [];
+        var enPeriodo = pedidos.filter(function (p) {
+          var k = diaKeyStats(p.creado_en);
+          return k >= rango.desde && k <= rango.hasta;
+        });
+        var validos = enPeriodo.filter(function (p) { return p.estado !== "cancelado"; });
+        var porDia = {}, total = 0, descuentoTotal = 0, conDescuento = 0, gratisCanjeados = 0;
+        var porProducto = {}, porCategoria = {}, porEstado = {}, domicilio = 0, recolecto = 0, conCuenta = 0, invitados = 0;
+        ESTADOS.forEach(function (e) { porEstado[e.id] = 0; });
+        enPeriodo.forEach(function (p) { if (porEstado[p.estado] != null) porEstado[p.estado]++; else porEstado[p.estado] = 1; });
+        validos.forEach(function (p) {
+          var t = totalesPedidoStats(p, mapa);
+          total += t.total;
+          descuentoTotal += t.descuentoMonto;
+          if (t.descuentoMonto > 0) conDescuento++;
+          if (t.canjea) gratisCanjeados++;
+          var k = diaKeyStats(p.creado_en);
+          porDia[k] = (porDia[k] || 0) + t.total;
+          if (p.modo_entrega === "recolecto") recolecto++; else domicilio++;
+          if (p.cliente_id) conCuenta++; else invitados++;
+          t.detalle.forEach(function (d) {
+            if (d.gratis || !d.cantidad) return;
+            var clave = d.nombre.toLowerCase();
+            if (!porProducto[clave]) porProducto[clave] = { nombre: d.nombre, cantidad: 0, importe: 0 };
+            porProducto[clave].cantidad += d.cantidad;
+            porProducto[clave].importe += d.importe;
+            if (d.categoria) {
+              if (!porCategoria[d.categoria]) porCategoria[d.categoria] = { cantidad: 0, importe: 0 };
+              porCategoria[d.categoria].cantidad += d.cantidad;
+              porCategoria[d.categoria].importe += d.importe;
+            }
+          });
+        });
+        // Ventas rápidas, sin importar el periodo elegido: hoy, los
+        // últimos 7 días y los últimos 30 días.
+        function totalEntre(desde, hasta) {
+          return pedidos.filter(function (p) {
+            if (p.estado === "cancelado") return false;
+            var k = diaKeyStats(p.creado_en);
+            return k >= desde && k <= hasta;
+          }).reduce(function (a, p) { return a + totalesPedidoStats(p, mapa).total; }, 0);
+        }
+        var hoy = hoyKeyStats();
+        var rapidas = { hoy: totalEntre(hoy, hoy), siete: totalEntre(sumarDiasKey(hoy, -6), hoy), treinta: totalEntre(sumarDiasKey(hoy, -29), hoy) };
+        var top = Object.keys(porProducto).map(function (k) { return porProducto[k]; })
+          .sort(function (a, b) { return b.cantidad - a.cantidad || b.importe - a.importe; }).slice(0, 5);
+        return { enPeriodo: enPeriodo, validos: validos, total: total, porDia: porDia, rapidas: rapidas,
+          ticket: validos.length ? total / validos.length : 0, porEstado: porEstado, top: top,
+          porCategoria: porCategoria, descuentoTotal: descuentoTotal, conDescuento: conDescuento,
+          gratisCanjeados: gratisCanjeados, domicilio: domicilio, recolecto: recolecto,
+          conCuenta: conCuenta, invitados: invitados };
+      }
+      function graficaStatsHtml(rango, porDia) {
+        var dias = listaDiasStats(rango.desde, rango.hasta);
+        if (!dias.length) return "";
+        var max = 0;
+        dias.forEach(function (k) { if ((porDia[k] || 0) > max) max = porDia[k]; });
+        var hoy = hoyKeyStats();
+        var pasoEtiqueta = dias.length <= 31 ? 1 : Math.ceil(dias.length / 12);
+        var barras = dias.map(function (k) {
+          var v = porDia[k] || 0;
+          var h = max > 0 ? Math.max(v > 0 ? 3 : 0, Math.round(v / max * 100)) : 0;
+          return '<div class="stats-bar-wrap" title="' + esc(formatFechaDia(k)) + ': ' + esc(dinero2(v)) + '"><div class="stats-bar' + (k === hoy ? " hoy" : "") + '" style="height:' + h + '%"></div></div>';
+        }).join("");
+        var etiquetas = dias.map(function (k, i) {
+          var partes = k.split("-");
+          var txt = (i % pasoEtiqueta === 0 || i === dias.length - 1) ? (Number(partes[2]) + "/" + Number(partes[1])) : "";
+          return '<span>' + txt + '</span>';
+        }).join("");
+        return '<div class="stats-chart" role="img" aria-label="Gráfica de barras de ventas por día del periodo">' + barras + '</div>' +
+          '<div class="stats-chart-labels" aria-hidden="true">' + etiquetas + '</div>';
+      }
+      // Pinta (o repinta) el módulo de Estadísticas con el periodo
+      // elegido. Los datos ya están en memoria (se leyeron al cargar
+      // el panel), así que cambiar de periodo no vuelve a pedir nada.
+      function pintarEstadisticas() {
+        var cont = $("estadisticas-body");
+        if (!cont) return;
+        var rango = rangoStats();
+        var rangoInvalido = statsPeriodo === "personalizado" && rango.desde > rango.hasta;
+        var filtrosHtml = '<div class="stats-filtros" role="group" aria-label="Periodo de las estadísticas">' +
+          STATS_PERIODOS.map(function (p) {
+            return '<button type="button" class="stats-filtro' + (statsPeriodo === p.id ? " on" : "") + '" data-stats-periodo="' + p.id + '">' + p.label + '</button>';
+          }).join("") + '</div>';
+        var rangoHtml = "";
+        if (statsPeriodo === "personalizado") {
+          rangoHtml = '<div class="stats-rango">' +
+            '<div><label class="label" for="stats-desde">Fecha de inicio</label><input id="stats-desde" class="input" type="date" value="' + esc(statsDesde || rango.desde) + '" /></div>' +
+            '<div><label class="label" for="stats-hasta">Fecha de fin</label><input id="stats-hasta" class="input" type="date" value="' + esc(statsHasta || rango.hasta) + '" /></div>' +
+            '<button type="button" class="btn btn-cafetal btn-sm" id="btn-stats-rango">Aplicar rango</button></div>' +
+            (statsRangoError ? '<p class="err" role="alert">' + esc(statsRangoError) + '</p>' : "");
+        }
+        if (rangoInvalido) {
+          cont.innerHTML = filtrosHtml + rangoHtml +
+            '<p class="mt-4 muted">Ajusta el rango para ver las estadísticas.</p>';
+          enlazarStatsFiltros(cont);
+          return;
+        }
+        var s = calcularStats(rango, mapaPreciosStats());
+        if (!s.validos.length) {
+          cont.innerHTML = filtrosHtml + rangoHtml +
+            '<p class="note note-soft" role="status" style="margin-top:1.5rem">Aún no hay ventas en este periodo</p>';
+          enlazarStatsFiltros(cont);
+          return;
+        }
+        var h3 = ' class="font-display" style="margin-top:2rem;font-size:1.375rem;font-weight:800"';
+        var tarjetasRapidas = [["Hoy", s.rapidas.hoy], ["Últimos 7 días", s.rapidas.siete], ["Últimos 30 días", s.rapidas.treinta], ["Total del periodo", s.total]];
+        var ventasHtml = '<div class="stats stats-4">' + tarjetasRapidas.map(function (x) {
+          return '<div class="stat"><span class="v">' + esc(dinero2(x[1])) + '</span><span class="k">' + x[0] + '</span></div>';
+        }).join("") + '</div>' + graficaStatsHtml(rango, s.porDia) +
+          '<p class="hint">Ventas por día · ' + esc(etiquetaPeriodoStats().toLowerCase()) + ' (' + esc(formatFechaDia(rango.desde)) + ' – ' + esc(formatFechaDia(rango.hasta)) + '). Los pedidos cancelados no cuentan.</p>';
+        var topHtml = s.top.length ? '<div class="stats-list">' + s.top.map(function (p, i) {
+          return '<div class="stats-row"><div><strong>' + (i + 1) + ". " + esc(p.nombre) + '</strong><div class="meta">' + p.cantidad + ' vendido(s)</div></div><strong>' + esc(dinero2(p.importe)) + '</strong></div>';
+        }).join("") + '</div>' : '<p class="mt-4 muted">Aún no hay ventas en este periodo</p>';
+        var catsStats = ["Café caliente", "Café frío", "Para acompañar", "Café de temporada"];
+        Object.keys(s.porCategoria).forEach(function (c) { if (catsStats.indexOf(c) === -1) catsStats.push(c); });
+        var maxCat = 0;
+        catsStats.forEach(function (c) { var v = s.porCategoria[c] ? s.porCategoria[c].importe : 0; if (v > maxCat) maxCat = v; });
+        var catsHtml = '<div class="stats-list">' + catsStats.map(function (c) {
+          var d = s.porCategoria[c] || { cantidad: 0, importe: 0 };
+          var pct = maxCat > 0 ? Math.round(d.importe / maxCat * 100) : 0;
+          return '<div class="stats-row" style="display:block"><div style="display:flex;flex-wrap:wrap;gap:0.5rem 1.25rem;align-items:center;justify-content:space-between"><div><strong>' + esc(etiquetaCat(c)) + '</strong> <span class="meta">' + d.cantidad + ' vendido(s)</span></div><strong>' + esc(dinero2(d.importe)) + '</strong></div>' +
+            '<div class="stats-cat-bar"><div style="width:' + pct + '%"></div></div></div>';
+        }).join("") + '</div>';
+        var etiquetasEstado = { nuevo: "Recibidos", preparando: "Preparando", listo: "Listos", entregado: "Entregados", cancelado: "Cancelados" };
+        var estadosHtml = '<div class="stats">' + ESTADOS.map(function (e) {
+          return '<div class="stat"><span class="v">' + (s.porEstado[e.id] || 0) + '</span><span class="k">' + (etiquetasEstado[e.id] || e.label) + '</span></div>';
+        }).join("") + '</div>';
+        var lealtadHtml = '<div class="stats stats-3">' +
+          '<div class="stat"><span class="v">' + esc(dinero2(s.descuentoTotal)) + '</span><span class="k">En 10% por buenas noticias</span></div>' +
+          '<div class="stat"><span class="v">' + s.conDescuento + '</span><span class="k">Pedidos con el 10%</span></div>' +
+          '<div class="stat"><span class="v">' + s.gratisCanjeados + '</span><span class="k">Cafés gratis canjeados</span></div></div>';
+        function filaComoPiden(etiqueta, n) {
+          var pct = s.validos.length ? Math.round(n / s.validos.length * 100) : 0;
+          return '<div class="stats-row"><div><strong>' + etiqueta + '</strong><div class="meta">' + pct + '% de los pedidos del periodo</div></div><strong>' + n + '</strong></div>';
+        }
+        var comoHtml = '<div class="stats-list">' +
+          filaComoPiden("A domicilio", s.domicilio) + filaComoPiden("Recolectados en cafetería", s.recolecto) +
+          filaComoPiden("Con cuenta", s.conCuenta) + filaComoPiden("Como invitados", s.invitados) + '</div>';
+        cont.innerHTML = filtrosHtml + rangoHtml +
+          '<h4' + h3 + '>Ventas</h4>' + ventasHtml +
+          '<h4' + h3 + '>Ticket promedio</h4><div class="stats stats-2" style="margin-top:1rem"><div class="stat"><span class="v">' + esc(dinero2(s.ticket)) + '</span><span class="k">Por pedido · ' + s.validos.length + ' pedido(s) en el periodo</span></div>' +
+          '<div class="stat"><span class="v">' + esc(dinero2(s.total)) + '</span><span class="k">Total vendido en el periodo</span></div></div>' +
+          '<h4' + h3 + '>Lo más vendido</h4>' + topHtml +
+          '<h4' + h3 + '>Ventas por categoría</h4>' + catsHtml +
+          '<h4' + h3 + '>Pedidos por estado</h4>' + estadosHtml +
+          '<h4' + h3 + '>Lo que cuesta la lealtad</h4>' + lealtadHtml +
+          '<h4' + h3 + '>Cómo piden</h4>' + comoHtml;
+        enlazarStatsFiltros(cont);
+      }
+      function enlazarStatsFiltros(cont) {
+        Array.prototype.forEach.call(cont.querySelectorAll("[data-stats-periodo]"), function (b) {
+          b.addEventListener("click", function () {
+            var nuevo = b.getAttribute("data-stats-periodo");
+            if (nuevo === "personalizado" && !statsDesde && !statsHasta) {
+              var r = rangoStats();
+              statsDesde = r.desde; statsHasta = r.hasta;
+            }
+            statsPeriodo = nuevo;
+            statsRangoError = "";
+            pintarEstadisticas();
+          });
+        });
+        var btnRango = $("btn-stats-rango");
+        if (btnRango) btnRango.addEventListener("click", function () {
+          var desde = (($("stats-desde") || {}).value || "").trim();
+          var hasta = (($("stats-hasta") || {}).value || "").trim();
+          if (!desde || !hasta) { statsRangoError = "Elige la fecha de inicio y la fecha de fin."; pintarEstadisticas(); return; }
+          if (desde > hasta) { statsRangoError = "La fecha de inicio va después de la fecha de fin."; statsDesde = desde; statsHasta = hasta; pintarEstadisticas(); return; }
+          statsDesde = desde; statsHasta = hasta; statsRangoError = "";
+          pintarEstadisticas();
+        });
+      }
       function cargarPanelAdmin() {
         var box = $("admin-body");
         box.innerHTML = '<h2 class="font-display" style="font-size:1.875rem;font-weight:800;margin:0">Panel de dueño</h2><p class="mt-4 muted">Cargando el resumen del portal…</p>';
@@ -4059,9 +4341,18 @@
           sb("codigos_cuponera?select=id,codigo,usado,usado_por,usado_en,creado_en&order=creado_en.desc&limit=500").catch(function () { return []; }),
           sb("cafes_temporada?select=id,nombre,descripcion,precio,orden,creado_en&order=orden.asc,creado_en.asc").catch(function () { return []; }),
           sb("menu?select=id,nombre,descripcion,categoria,precio,foto_url,activo&activo=eq.true&order=creado_en.asc").catch(function () { return []; }),
-          sb("palabras_filtro?select=id,palabra,nivel,creado_en&order=palabra.asc&limit=500").catch(function () { return []; })
+          sb("palabras_filtro?select=id,palabra,nivel,creado_en&order=palabra.asc&limit=500").catch(function () { return []; }),
+          // Pedidos para las estadísticas: una lectura más amplia (hasta
+          // 1000) que la lista de Pedidos, para que Este año o un rango
+          // largo no se corten en 100. Si falla, se usan los de la lista.
+          sb("pedidos?select=id,cafe,cantidad,descuento,estado,modo_entrega,creado_en,cliente_id&order=creado_en.desc&limit=1000").catch(function () { return null; })
         ]).then(function (res) {
           var pedidos = res[0] || [], clientes = res[1] || [], noticias = res[2] || [], solicitudes = res[3] || [], codigos = res[4] || [], temporadaPanel = res[5] || [], menuPanel = res[6] || [], palabrasPanel = res[7] || [];
+          statsPedidosCache = (res[8] && res[8].length) ? res[8] : pedidos;
+          statsMenuPanelCache = menuPanel;
+          statsTemporadaCache = (temporadaPanel || []).map(function (t) {
+            return { nombre: t.nombre, precio: t.precio, categoria: "Café de temporada" };
+          });
           // La lista vigente del filtro queda también en la variable que
           // usa la revisión al publicar, para que un cambio del Dueño
           // aplique sin recargar la página.
@@ -4255,7 +4546,9 @@
             moduloAdminHtml("muro", '<h3' + h3Admin + '>Moderar el muro de noticias</h3>' +
               '<h4' + h4Admin + '>En revisión</h4>' + retenidasHtml +
               '<h4' + h4Admin + '>Publicadas</h4>' + noticiasHtml +
-              '<h4' + h4Admin + '>Palabras no permitidas</h4>' + palabrasHtml);
+              '<h4' + h4Admin + '>Palabras no permitidas</h4>' + palabrasHtml) +
+            moduloAdminHtml("estadisticas", '<h3' + h3Admin + '>Estadísticas de ventas</h3><div id="estadisticas-body"></div>');
+          pintarEstadisticas();
           Array.prototype.forEach.call(box.querySelectorAll("[data-admin-tab]"), function (b) {
             b.addEventListener("click", function () { activarTabAdmin(b.getAttribute("data-admin-tab")); });
           });
