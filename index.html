@@ -874,21 +874,27 @@
       </div><!-- /vista-menu -->
 
       <div id="vista-cuenta" class="hidden">
-      <!-- Tu cuenta -->
+      <!-- Tu cuenta: solo el perfil -->
       <section id="cuenta" class="section" style="padding-top:0">
         <h2 class="title">Mi cuenta</h2>
         <p class="lead">Queda guardada para la próxima.</p>
         <div id="cuenta-body"><p class="mt-6 muted">Cargando tu cuenta…</p></div>
       </section>
+      </div><!-- /vista-cuenta -->
 
-      <!-- Paneles del equipo -->
+      <div id="vista-panel" class="hidden">
+      <!-- Paneles del equipo: vista propia, separada de Mi cuenta. Vive en
+           el mismo contenedor (.wrap de <main>) y sus secciones usan las
+           mismas clases y separaciones (.section, padding-top:0) que la
+           vista de Mi cuenta, para que al cambiar de una vista a otra todo
+           se vea alineado y nada se mueva de lugar. -->
       <section id="admin" class="section hidden" style="padding-top:0" aria-label="Panel de dueño">
         <div class="panel-box" id="admin-body"></div>
       </section>
       <section id="equipo" class="section hidden" style="padding-top:0" aria-label="Panel del equipo">
         <div class="panel-box" id="equipo-body"></div>
       </section>
-      </div><!-- /vista-cuenta -->
+      </div><!-- /vista-panel -->
     </main>
 
     <footer class="site">
@@ -1735,30 +1741,34 @@
         });
       }
 
-      /* ---------- Vistas: Principal / Eventos / Menú completo / Mi cuenta ----------
-         Cuatro vistas dentro de la misma página: se cambia desde los enlaces
+      /* ---------- Vistas: Principal / Eventos / Menú completo / Mi cuenta / Panel ----------
+         Cinco vistas dentro de la misma página: se cambia desde los enlaces
          “Principal”, “Eventos”, “Menú completo” y “Mi cuenta” del menú principal (y móvil y
          pie); solo muestra una y oculta las demás, sin recargar ni salir de
-         la página. La vista de Mi cuenta trae el perfil con la dirección
-         guardada y la seguridad, y debajo los paneles del equipo. */
+         la página. La vista de Mi cuenta trae solo el perfil con la dirección
+         guardada y la seguridad; los paneles del equipo viven en su propia
+         vista (Panel), así que al abrir el panel no se ve el perfil arriba
+         ni hay que deslizar hasta él, y al abrir Mi cuenta no se ve el
+         panel abajo. */
       var vistaActual = "principal";
       function mostrarVista(v, sinScroll) {
-        vistaActual = (v === "eventos" || v === "cuenta" || v === "menu") ? v : "principal";
+        vistaActual = (v === "eventos" || v === "cuenta" || v === "menu" || v === "panel") ? v : "principal";
         $("vista-principal").classList.toggle("hidden", vistaActual !== "principal");
         $("vista-eventos").classList.toggle("hidden", vistaActual !== "eventos");
         $("vista-menu").classList.toggle("hidden", vistaActual !== "menu");
         $("vista-cuenta").classList.toggle("hidden", vistaActual !== "cuenta");
+        $("vista-panel").classList.toggle("hidden", vistaActual !== "panel");
         Array.prototype.forEach.call(document.querySelectorAll("[data-tab-link]"), function (a) {
           a.classList.toggle("tab-link-on", a.getAttribute("data-tab-link") === vistaActual);
         });
         if (vistaActual === "principal") { iniciarCarrusel(); iniciarCarruselCom(); } else { detenerCarrusel(); detenerCarruselCom(); }
         if (!sinScroll) window.scrollTo(0, 0);
-        try { history.replaceState(null, "", vistaActual === "eventos" ? "#evento" : vistaActual === "cuenta" ? "#cuenta" : vistaActual === "menu" ? "#menu-completo" : "#inicio"); } catch (e) { /* sin historial disponible */ }
+        try { history.replaceState(null, "", vistaActual === "eventos" ? "#evento" : vistaActual === "cuenta" ? "#cuenta" : vistaActual === "menu" ? "#menu-completo" : vistaActual === "panel" ? ((soyBarista() || soyCajero()) ? "#equipo" : "#admin") : "#inicio"); } catch (e) { /* sin historial disponible */ }
       }
-      // Todo enlace interno apunta a una de las tres vistas: #evento abre la
-      // de eventos; #cuenta abre la de Mi cuenta, y #admin / #equipo también,
-      // porque los paneles del equipo viven en esa vista (sin preventDefault,
-      // para que el navegador salte hasta el panel); cualquier otro enlace
+      // Todo enlace interno apunta a una de las vistas: #evento abre la
+      // de eventos; #cuenta abre la de Mi cuenta; #admin / #equipo abren la
+      // vista del Panel del equipo, separada de Mi cuenta (la vista abre
+      // desde arriba, sin deslizar); cualquier otro enlace
       // regresa a Principal y deja que el navegador salte a la sección (ya
       // visible para cuando ocurre el salto).
       document.addEventListener("click", function (e) {
@@ -1776,10 +1786,8 @@
           e.preventDefault();
           mostrarVista("cuenta");
         } else if (href === "#admin" || href === "#equipo") {
-          if (vistaActual !== "cuenta") {
-            mostrarVista("cuenta", true);
-            try { history.replaceState(null, "", href); } catch (err) { /* sin historial disponible */ }
-          }
+          e.preventDefault();
+          mostrarVista("panel");
         } else if (vistaActual !== "principal") {
           mostrarVista("principal", true);
           try { history.replaceState(null, "", href); } catch (err) { /* sin historial disponible */ }
@@ -5069,7 +5077,8 @@
       renderNav();
       if (window.location.hash === "#evento") mostrarVista("eventos", true);
       else if (window.location.hash === "#menu-completo") mostrarVista("menu", true);
-      else if (window.location.hash === "#cuenta" || window.location.hash === "#admin" || window.location.hash === "#equipo") mostrarVista("cuenta", true);
+      else if (window.location.hash === "#cuenta") mostrarVista("cuenta", true);
+      else if (window.location.hash === "#admin" || window.location.hash === "#equipo") mostrarVista("panel", true);
       renderTipos();
       renderNoticiaForm();
       restaurarCarrito();
