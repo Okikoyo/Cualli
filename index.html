@@ -249,6 +249,43 @@
       .orders li + li { border-top: 2px solid rgba(59,34,24,0.1); }
       .orders .when { font-size: 0.875rem; color: rgba(59,34,24,0.55); }
       .orders.on-dark { border-color: rgba(255,244,220,0.3); }
+      .orders li .seg { flex: 1 1 100%; }
+
+      /* Seguimiento del pedido (solo con cuenta): 4 pasos con el paso
+         actual marcado y los anteriores completados. Sin horas ni
+         tiempos prometidos: solo en qué paso va el pedido. */
+      .seg { margin-top: 0.875rem; width: 100%; }
+      .seg-titulo { font-family: var(--font-display); font-size: 0.9rem; font-weight: 800; margin: 0 0 0.625rem; }
+      .seg-pasos { list-style: none; margin: 0; padding: 0; display: flex; }
+      .seg-paso { flex: 1 1 0; min-width: 0; text-align: center; position: relative; padding: 0 0.125rem; }
+      .seg-paso::before { content: ""; position: absolute; top: 1rem; left: calc(-50% + 1.15rem); right: calc(50% + 1.15rem); height: 3px; border-radius: 999px; background: rgba(59,34,24,0.15); }
+      .seg-paso:first-child::before { display: none; }
+      .seg-paso.hecho::before, .seg-paso.actual::before { background: var(--cafetal); }
+      .seg-dot { position: relative; z-index: 1; margin: 0 auto; width: 2rem; height: 2rem; border-radius: 999px; border: 2px solid rgba(59,34,24,0.35); background: #fff; color: rgba(59,34,24,0.55); display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 800; font-size: 0.95rem; }
+      .seg-paso.hecho .seg-dot { background: var(--cafetal); border-color: var(--cafetal); color: var(--masa); }
+      .seg-paso.actual .seg-dot { background: var(--cempasuchil); border-color: var(--cacao); color: var(--cacao); box-shadow: 0 0 0 4px rgba(242,168,29,0.3); }
+      .seg-label { display: block; margin-top: 0.4rem; font-size: 0.78rem; line-height: 1.25; font-weight: 600; color: rgba(59,34,24,0.6); overflow-wrap: break-word; }
+      .seg-paso.hecho .seg-label { color: var(--cafetal); font-weight: 700; }
+      .seg-paso.actual .seg-label { color: var(--cacao); font-weight: 800; }
+      .seg-cancelado { margin: 0; border-radius: 0.75rem; background: rgba(200,71,43,0.12); color: var(--chile); font-weight: 800; padding: 0.625rem 0.875rem; text-align: center; }
+      /* El seguimiento dentro de la confirmación va sobre el recuadro verde */
+      .seg.on-dark .seg-titulo { color: var(--masa); }
+      .seg.on-dark .seg-paso::before { background: rgba(255,244,220,0.3); }
+      .seg.on-dark .seg-paso.hecho::before, .seg.on-dark .seg-paso.actual::before { background: var(--cempasuchil); }
+      .seg.on-dark .seg-dot { background: transparent; border-color: rgba(255,244,220,0.55); color: rgba(255,244,220,0.8); }
+      .seg.on-dark .seg-paso.hecho .seg-dot { background: var(--masa); border-color: var(--masa); color: var(--cafetal); }
+      .seg.on-dark .seg-paso.actual .seg-dot { background: var(--cempasuchil); border-color: var(--cempasuchil); color: var(--cacao); box-shadow: 0 0 0 4px rgba(242,168,29,0.3); }
+      .seg.on-dark .seg-label { color: rgba(255,244,220,0.75); }
+      .seg.on-dark .seg-paso.hecho .seg-label { color: var(--masa); }
+      .seg.on-dark .seg-paso.actual .seg-label { color: var(--cempasuchil); }
+      .seg.on-dark .seg-cancelado { background: rgba(255,244,220,0.16); color: var(--masa); }
+      .seg-en-confirmacion { margin-top: 1rem; border-top: 1px solid rgba(255,244,220,0.35); padding-top: 1rem; }
+      .seg-en-confirmacion .seg { margin-top: 0; }
+      @media (max-width: 480px) {
+        .seg-dot { width: 1.75rem; height: 1.75rem; font-size: 0.85rem; }
+        .seg-paso::before { top: 0.875rem; left: calc(-50% + 1rem); right: calc(50% + 1rem); }
+        .seg-label { font-size: 0.7rem; }
+      }
 
       /* Tarjetas de descuento */
       .tipos { margin-top: 2rem; display: grid; gap: 1rem; }
@@ -568,6 +605,36 @@
         /* Tarjetas chicas al imprimir: 3 columnas por 4 filas, unas 12 por página */
         body.imprimiendo-codigos .vi-grid { grid-template-columns: repeat(3, 1fr); gap: 0.35cm; max-width: none; }
         body.imprimiendo-codigos .tarjeta-codigo:nth-child(12n) { break-after: page; }
+      }
+
+      /* Vista limpia del ticket del pedido, lista para imprimir */
+      #vista-ticket { position: fixed; inset: 0; z-index: 96; background: #fff; color: var(--cacao); overflow-y: auto; padding: 1.5rem 1rem 3rem; }
+      .ticket-wrap { max-width: 26rem; margin: 0 auto; }
+      .ticket-paper { border: 2px solid var(--cacao); border-radius: 1rem; background: #fff; padding: 1.5rem 1.25rem; }
+      .ticket-head { text-align: center; }
+      .ticket-brand { font-family: var(--font-display); font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; margin: 0; }
+      .ticket-sub { margin: 0.125rem 0 0; font-size: 0.9rem; color: rgba(59,34,24,0.7); }
+      .ticket-title { font-family: var(--font-display); font-size: 1.125rem; font-weight: 800; margin: 0.75rem 0 0; text-transform: uppercase; letter-spacing: 0.06em; }
+      .ticket-sep { border-top: 2px dashed rgba(59,34,24,0.35); margin: 1rem 0; }
+      .ticket-row { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; margin-top: 0.375rem; font-size: 0.95rem; }
+      .ticket-row .k { font-weight: 700; flex-shrink: 0; }
+      .ticket-row .v { text-align: right; overflow-wrap: anywhere; }
+      .ticket-item { margin-top: 0.625rem; }
+      .ticket-item-main { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; font-size: 0.95rem; }
+      .ticket-item-main .n { font-weight: 700; }
+      .ticket-item-main .i { font-weight: 800; white-space: nowrap; }
+      .ticket-item-sub { font-size: 0.85rem; color: rgba(59,34,24,0.65); }
+      .ticket-total-row { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; margin-top: 0.5rem; font-size: 1.05rem; }
+      .ticket-total-row strong { font-family: var(--font-display); font-size: 1.25rem; font-weight: 800; }
+      .ticket-gracias { text-align: center; font-weight: 800; margin: 0; }
+      .ticket-lema { text-align: center; margin: 0.25rem 0 0; font-size: 0.9rem; color: rgba(59,34,24,0.7); }
+      @media print {
+        body.imprimiendo-ticket * { visibility: hidden; }
+        body.imprimiendo-ticket #vista-ticket, body.imprimiendo-ticket #vista-ticket * { visibility: visible; }
+        body.imprimiendo-ticket #vista-ticket { position: absolute; inset: 0; overflow: visible; padding: 0; }
+        body.imprimiendo-ticket #vista-ticket .no-print { display: none !important; }
+        body.imprimiendo-ticket .ticket-wrap { max-width: 22rem; }
+        body.imprimiendo-ticket .ticket-paper { border: none; border-radius: 0; padding: 0; }
       }
 
       footer.site { background: var(--cacao); color: var(--masa); }
@@ -918,6 +985,16 @@
       <div id="vi-lista" class="vi-grid"></div>
     </div>
 
+    <!-- Vista limpia del ticket del pedido, lista para imprimir -->
+    <div id="vista-ticket" class="hidden" role="dialog" aria-modal="true" aria-label="Ticket del pedido">
+      <div class="vi-bar no-print">
+        <h2>Ticket del pedido</h2>
+        <p style="margin:0;color:rgba(59,34,24,0.7)">Imprímelo desde tu navegador (Ctrl+P o ⌘P): en la impresión solo sale el ticket.</p>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-ticket-volver">Volver</button>
+      </div>
+      <div id="ticket-contenido"></div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
     <script>
       "use strict";
@@ -1066,6 +1143,13 @@
       var invitadoModo = "envio";    // cómo lo recibe: envio | recolecto
       var invitadoDireccion = "";    // dirección escrita, solo si es envío
       var invitadoOk = null;         // resumen del pedido de invitado ya registrado (confirmación)
+      // Propina (opcional) de Pedir: cantidad libre en pesos que escribe
+      // el cliente antes de confirmar. Se guarda el texto tal cual lo
+      // escribe (se conserva entre renders) y vale igual para pedidos
+      // con cuenta y de invitado; vacío significa sin propina (0). Se
+      // guarda en pedidos.propina, se suma al total después del 10% y
+      // no da sellos ni toca el descuento ni la cuponera.
+      var propinaTexto = "";
       // El café gratis del canje solo puede ser uno de estos dos: al
       // canjear el 11.º, el cliente elige cuál quiere, para él o de regalo.
       var CAFES_GRATIS = ["Espresso", "Americano"];
@@ -1167,6 +1251,276 @@
             });
           });
         });
+      }
+      // Propina escrita en Pedir: vacío es sin propina (0 y válido);
+      // cualquier otra cosa tiene que ser un número sin negativos.
+      function leerPropina(texto) {
+        var t = String(texto == null ? "" : texto).trim();
+        if (!t) return { ok: true, monto: 0 };
+        var v = Number(t.replace(",", "."));
+        if (!isFinite(v) || v < 0) return { ok: false, monto: 0 };
+        return { ok: true, monto: Math.round(v * 100) / 100 };
+      }
+      function propinaActual() { return leerPropina(propinaTexto); }
+      // Apartado “Propina (opcional)” de Pedir: un solo campo numérico
+      // de cantidad libre, en pesos. Por defecto va vacío (sin propina)
+      // y siempre es opcional, nunca obligada.
+      function bloquePropinaHtml(inputId, errId) {
+        return '<div class="field"><label class="label" for="' + inputId + '">Propina (opcional)</label>' +
+          '<input id="' + inputId + '" class="input" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" style="max-width:10rem" value="' + esc(propinaTexto) + '" />' +
+          '<p class="hint">Escribe la cantidad que quieras, en pesos.</p>' +
+          '<p class="err hidden" id="' + errId + '" role="alert"></p></div>';
+      }
+      // Enlaza un campo de propina: guarda lo escrito y refresca en su
+      // lugar el desglose del carrito (subtotal, −10% si aplica,
+      // propina y total), sin redibujar el formulario ni perder el foco.
+      function enlazarPropina(inputId, errId) {
+        var inp = $(inputId);
+        if (!inp) return;
+        inp.addEventListener("input", function () {
+          propinaTexto = inp.value;
+          var err = $(errId);
+          if (err) err.classList.add("hidden");
+          actualizarTotalesCarrito();
+        });
+      }
+      // Propina de un pedido ya guardado, para los paneles del equipo:
+      // solo se muestra cuando el cliente dejó algo, para cobrar el
+      // total correcto.
+      function propinaHtml(p) {
+        var v = Number(p && p.propina);
+        if (!isFinite(v) || v <= 0) return "";
+        return '<div class="meta">Propina: ' + dinero2(v) + '</div>';
+      }
+      /* ---------- Ticket del pedido ----------
+         Al levantar un pedido se puede ver su ticket con solo los
+         datos que el pedido ya tiene: folio y fecha, cliente, los
+         productos con cantidades y precios, subtotal, el descuento
+         de la buena noticia con su resta y la propina —esas dos
+         líneas solo salen si el pedido las trae—, el total a pagar,
+         cómo se entrega y si ya está cobrado. Los precios del ticket
+         son siempre los guardados al levantar el pedido: al
+         confirmarlo (con cuenta o como invitado) el pedido guarda en
+         pedidos.detalle_precios los renglones con nombre, cantidad y
+         precio unitario de ese momento, y el ticket —la confirmación,
+         “Mis pedidos”, los paneles del equipo y la plantilla del
+         correo— se calcula desde esos precios guardados (subtotal,
+         la resta del 10% y el total salen de ahí), nunca desde la
+         carta vigente, así no cambia aunque el Dueño cambie un
+         precio después o el producto salga de la carta. Un pedido
+         viejo, sin precios guardados, se sigue como antes: sus
+         precios salen de la carta vigente. El ticket se abre en una
+         vista limpia (#vista-ticket) lista para imprimir desde el
+         navegador. Con conDireccion=false (barista) el ticket nunca
+         muestra la dirección, igual que su panel. */
+      function ticketFolio(p) { return String((p && p.id) || "").slice(0, 8); }
+      function ticketFechaTexto(iso) {
+        var d = new Date(iso);
+        if (!iso || isNaN(d.getTime())) return iso ? formatFecha(iso) : "";
+        return new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "long", year: "numeric", hour: "numeric", minute: "2-digit" }).format(d);
+      }
+      // Precios guardados al levantar el pedido (pedidos.detalle_precios):
+      // un arreglo de renglones { nombre, cantidad, precio, gratis } con
+      // el precio unitario de ese momento. Regresa null si el pedido no
+      // los trae (pedidos viejos) o si vienen en un formato no esperado,
+      // para seguir como antes con los precios de la carta vigente.
+      function preciosGuardadosDe(p) {
+        var d = p && p.detalle_precios;
+        if (typeof d === "string") { try { d = JSON.parse(d); } catch (e) { d = null; } }
+        if (!d || !Array.isArray(d) || !d.length) return null;
+        var ok = d.every(function (it) { return it && typeof it.nombre === "string" && isFinite(Number(it.precio)) && isFinite(Number(it.cantidad)); });
+        return ok ? d : null;
+      }
+      function ticketDatos(p, opts) {
+        opts = opts || {};
+        var conDireccion = opts.conDireccion !== false;
+        var cli = (p && p.clientes) || {};
+        var esMio = !!(cliente && p && p.cliente_id && String(p.cliente_id) === String(cliente.id));
+        var nombre = String(opts.clienteNombre || cli.nombre || (p && p.invitado_nombre) || (esMio ? cliente.nombre : "") || "").trim();
+        var contactoPartes = [];
+        var correoC = String(opts.clienteCorreo || cli.correo || (esMio ? cliente.correo : "") || "").trim();
+        var telC = String(opts.clienteTelefono || cli.telefono || (p && p.invitado_telefono) || (esMio ? cliente.telefono : "") || "").trim();
+        if (correoC) contactoPartes.push(correoC);
+        if (telC) contactoPartes.push(telC);
+        var pctDesc = Number((p && p.descuento) || 0) || 0;
+        var items, subtotal, descuentoMonto;
+        // Precios exactos del pedido: los renglones recién capturados
+        // al confirmarlo (opts.items) o los guardados en el propio
+        // pedido (pedidos.detalle_precios). En ambos casos el ticket
+        // se calcula desde esos precios, nunca desde la carta vigente.
+        var renglonesExactos = (opts.items && opts.items.length) ? opts.items : preciosGuardadosDe(p);
+        if (renglonesExactos) {
+          // Renglones con nombre, cantidad y precio de ese momento
+          // (el gratis a $0).
+          items = renglonesExactos.map(function (it) {
+            var precio = Number(it.precio) || 0;
+            var gratis = !!it.gratis;
+            return { nombre: it.nombre, cantidad: Number(it.cantidad) || 0, gratis: gratis, precio: precio, importe: gratis ? 0 : precio * (Number(it.cantidad) || 0), precioConocido: true };
+          });
+          subtotal = items.reduce(function (a, it) { return a + it.importe; }, 0);
+          descuentoMonto = subtotal * pctDesc / 100;
+        } else {
+          var mapa = mapaPreciosStats();
+          var t = totalesPedidoStats(p || {}, mapa);
+          items = t.detalle.map(function (d) {
+            var info = mapa[String(d.nombre || "").trim().toLowerCase()] || null;
+            return { nombre: d.nombre, cantidad: d.cantidad, gratis: d.gratis, precio: d.precio, importe: d.importe, precioConocido: !!info };
+          });
+          subtotal = t.subtotal;
+          descuentoMonto = t.descuentoMonto;
+        }
+        var prop = Number(p && p.propina);
+        if (!isFinite(prop) || prop < 0) prop = 0;
+        return {
+          folio: ticketFolio(p), fechaIso: (p && p.creado_en) || "", fecha: ticketFechaTexto(p && p.creado_en),
+          clienteNombre: nombre, clienteContacto: contactoPartes.join(" · "),
+          items: items, subtotal: subtotal,
+          descuentoPct: pctDesc, descuentoMonto: descuentoMonto,
+          propina: prop, total: subtotal - descuentoMonto + prop,
+          entrega: entregaTexto(p || {}, conDireccion),
+          cobrado: !!(p && p.cobrado),
+          esRegalo: !!(p && p.es_regalo), regaloPara: String((p && p.regalo_para) || "").trim()
+        };
+      }
+      function ticketHtml(p, opts) {
+        var d = ticketDatos(p, opts);
+        var filas = "";
+        if (d.folio) filas += '<div class="ticket-row"><span class="k">Folio</span><span class="v">' + esc(d.folio) + '</span></div>';
+        if (d.fecha) filas += '<div class="ticket-row"><span class="k">Fecha</span><span class="v">' + esc(d.fecha) + '</span></div>';
+        if (d.clienteNombre) filas += '<div class="ticket-row"><span class="k">Cliente</span><span class="v">' + esc(d.clienteNombre) + (d.clienteContacto ? '<br />' + esc(d.clienteContacto) : "") + '</span></div>';
+        if (d.esRegalo && d.regaloPara) filas += '<div class="ticket-row"><span class="k">Regalo para</span><span class="v">' + esc(d.regaloPara) + '</span></div>';
+        filas += '<div class="ticket-row"><span class="k">Entrega</span><span class="v">' + esc(d.entrega) + '</span></div>';
+        filas += '<div class="ticket-row"><span class="k">Cobrado</span><span class="v">' + (d.cobrado ? "Cobrado" : "Pendiente de cobro") + '</span></div>';
+        var items = d.items.length ? d.items.map(function (it) {
+          var sub = it.gratis ? "Gratis" : (it.precioConocido ? dinero2(it.precio) + " c/u" : "Precio no disponible en la carta vigente");
+          var imp = it.gratis ? dinero2(0) : (it.precioConocido ? dinero2(it.importe) : "—");
+          return '<div class="ticket-item"><div class="ticket-item-main"><span class="n">' + it.cantidad + ' × ' + esc(it.nombre) + (it.gratis ? " (gratis)" : "") + '</span><span class="i">' + imp + '</span></div>' +
+            '<div class="ticket-item-sub">' + esc(sub) + '</div></div>';
+        }).join("") : '<p style="margin:0.5rem 0 0">' + esc((p && p.cafe) || "") + '</p>';
+        var totales = '<div class="ticket-row"><span class="k">Subtotal</span><span class="v">' + dinero2(d.subtotal) + '</span></div>';
+        if (d.descuentoMonto > 0) totales += '<div class="ticket-row"><span class="k">Tu buena noticia de hoy (−' + d.descuentoPct + '%)</span><span class="v">−' + dinero2(d.descuentoMonto) + '</span></div>';
+        if (d.propina > 0) totales += '<div class="ticket-row"><span class="k">Propina</span><span class="v">' + dinero2(d.propina) + '</span></div>';
+        totales += '<div class="ticket-total-row"><span>Total a pagar</span><strong>' + dinero2(d.total) + '</strong></div>';
+        return '<div class="ticket-wrap"><article class="ticket-paper">' +
+          '<header class="ticket-head"><p class="ticket-brand">Cualli</p><p class="ticket-sub">Café de buenas noticias</p><h3 class="ticket-title">Ticket de pedido</h3></header>' +
+          '<div class="ticket-sep"></div>' + filas +
+          '<div class="ticket-sep"></div>' + items +
+          '<div class="ticket-sep"></div>' + totales +
+          '<div class="ticket-sep"></div>' +
+          '<p class="ticket-gracias">¡Gracias por tu pedido!</p><p class="ticket-lema">Cuéntanos algo bueno.</p>' +
+          '</article></div>';
+      }
+      function abrirTicket(p, opts) {
+        var box = $("ticket-contenido"), vista = $("vista-ticket");
+        if (!box || !vista || !p) return;
+        box.innerHTML = ticketHtml(p, opts);
+        vista.classList.remove("hidden");
+        document.body.classList.add("imprimiendo-ticket");
+        vista.scrollTop = 0;
+      }
+      function cerrarTicket() {
+        var vista = $("vista-ticket");
+        if (vista) vista.classList.add("hidden");
+        document.body.classList.remove("imprimiendo-ticket");
+      }
+      // Botón “Imprimir ticket” reutilizable: cada lista de pedidos
+      // (confirmación, Mis pedidos y los paneles) lo enlaza con
+      // enlazarBotonesTicket usando sus propios pedidos en memoria.
+      function botonTicketHtml(id, clase) {
+        return '<button type="button" class="' + clase + '" data-ticket="' + esc(id) + '">Imprimir ticket</button>';
+      }
+      function enlazarBotonesTicket(contenedor, lista, optsFn) {
+        if (!contenedor) return;
+        Array.prototype.forEach.call(contenedor.querySelectorAll("[data-ticket]"), function (b) {
+          b.addEventListener("click", function () {
+            var id = b.getAttribute("data-ticket");
+            var p = (lista || []).find(function (x) { return String(x.id) === String(id); });
+            if (p) abrirTicket(p, optsFn ? optsFn(p) : {});
+          });
+        });
+      }
+      /* ---------- Ticket por correo (preparado, aún sin enviar) ----------
+         La misma información del ticket imprimible, como plantilla
+         de correo en HTML con estilos en línea (así la leen los
+         clientes de correo). El envío queda preparado para cuando
+         exista la función “enviar-ticket” en Supabase: se le manda
+         el correo del cliente con cuenta, la plantilla ya armada y
+         los datos del ticket. Mientras esa función no exista, el
+         llamado falla en silencio: sin errores en pantalla, sin
+         mensajes de envío y sin tocar el ticket imprimible ni la
+         confirmación. Los pedidos de invitado no llevan correo
+         porque no dejan correo. */
+      function ticketCorreoHtml(p, opts) {
+        var d = ticketDatos(p, opts);
+        var filaDato = function (k, v) {
+          return '<tr><td style="padding:4px 0;font-weight:bold;color:#3B2218">' + esc(k) + '</td>' +
+            '<td style="padding:4px 0;text-align:right;color:#3B2218">' + esc(v) + '</td></tr>';
+        };
+        var datos = "";
+        if (d.folio) datos += filaDato("Folio", d.folio);
+        if (d.fecha) datos += filaDato("Fecha", d.fecha);
+        if (d.clienteNombre) datos += filaDato("Cliente", d.clienteNombre + (d.clienteContacto ? " · " + d.clienteContacto : ""));
+        if (d.esRegalo && d.regaloPara) datos += filaDato("Regalo para", d.regaloPara);
+        datos += filaDato("Entrega", d.entrega);
+        datos += filaDato("Cobrado", d.cobrado ? "Cobrado" : "Pendiente de cobro");
+        var items = d.items.map(function (it) {
+          var detalle = it.gratis ? "Gratis" : (it.precioConocido ? dinero2(it.precio) + " c/u" : "");
+          var imp = it.gratis ? dinero2(0) : (it.precioConocido ? dinero2(it.importe) : "—");
+          return '<tr><td style="padding:6px 0;color:#3B2218"><strong>' + it.cantidad + ' × ' + esc(it.nombre) + (it.gratis ? " (gratis)" : "") + '</strong>' +
+            (detalle ? '<br /><span style="font-size:13px;color:rgba(59,34,24,0.65)">' + esc(detalle) + '</span>' : "") + '</td>' +
+            '<td style="padding:6px 0;text-align:right;font-weight:bold;color:#3B2218;white-space:nowrap">' + imp + '</td></tr>';
+        }).join("");
+        var totales = filaDato("Subtotal", dinero2(d.subtotal));
+        if (d.descuentoMonto > 0) totales += filaDato("Tu buena noticia de hoy (−" + d.descuentoPct + "%)", "−" + dinero2(d.descuentoMonto));
+        if (d.propina > 0) totales += filaDato("Propina", dinero2(d.propina));
+        totales += '<tr><td style="padding:8px 0 0;font-size:17px;font-weight:bold;color:#3B2218">Total a pagar</td>' +
+          '<td style="padding:8px 0 0;text-align:right;font-size:17px;font-weight:bold;color:#3B2218">' + dinero2(d.total) + '</td></tr>';
+        return '<!doctype html><html lang="es"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Tu ticket de Cualli</title></head>' +
+          '<body style="margin:0;padding:24px 12px;background:#FFF4DC;font-family:Arial,Helvetica,sans-serif">' +
+          '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">' +
+          '<table role="presentation" width="420" cellpadding="0" cellspacing="0" style="max-width:420px;width:100%;background:#FFFFFF;border:2px solid #3B2218;border-radius:16px">' +
+          '<tr><td style="padding:24px 24px 0;text-align:center"><div style="font-size:26px;font-weight:bold;color:#3B2218">Cualli</div>' +
+          '<div style="font-size:13px;color:rgba(59,34,24,0.7)">Café de buenas noticias</div>' +
+          '<div style="margin-top:10px;font-size:14px;font-weight:bold;letter-spacing:2px;color:#3B2218">TICKET DE PEDIDO</div></td></tr>' +
+          '<tr><td style="padding:16px 24px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:2px dashed rgba(59,34,24,0.35)"><tr><td style="padding-top:12px">' +
+          '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + datos + '</table></td></tr></table></td></tr>' +
+          '<tr><td style="padding:8px 24px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:2px dashed rgba(59,34,24,0.35)"><tr><td style="padding-top:8px">' +
+          '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + items + '</table></td></tr></table></td></tr>' +
+          '<tr><td style="padding:8px 24px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:2px dashed rgba(59,34,24,0.35)"><tr><td style="padding-top:8px">' +
+          '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + totales + '</table></td></tr></table></td></tr>' +
+          '<tr><td style="padding:16px 24px 24px;text-align:center"><div style="font-weight:bold;color:#3B2218">¡Gracias por tu pedido!</div>' +
+          '<div style="margin-top:4px;font-size:13px;color:rgba(59,34,24,0.7)">Cuéntanos algo bueno.</div></td></tr>' +
+          '</table></td></tr></table></body></html>';
+      }
+      // Llamado preparado a la función “enviar-ticket” de Supabase
+      // (todavía no existe): solo para pedidos con cuenta, al correo
+      // registrado del cliente. Es de fondo y silencioso a propósito:
+      // cualquier fallo (función inexistente, red, lo que sea) se
+      // traga aquí y nunca llega a la pantalla ni detiene nada.
+      function enviarTicketPorCorreo(p, opts) {
+        try {
+          if (!p || !p.id || !p.cliente_id) return Promise.resolve(false);
+          var correo = String((opts && opts.correo) || (p.clientes && p.clientes.correo) || (cliente && String(p.cliente_id) === String(cliente.id) ? cliente.correo : "") || "").trim();
+          if (!correo) return Promise.resolve(false);
+          var d = ticketDatos(p, opts);
+          var cuerpo = {
+            pedido_id: p.id, folio: d.folio, correo: correo, cliente: d.clienteNombre,
+            asunto: "Tu ticket de Cualli" + (d.folio ? " · Folio " + d.folio : ""),
+            html: ticketCorreoHtml(p, opts),
+            ticket: {
+              folio: d.folio, fecha: d.fechaIso, cliente: d.clienteNombre,
+              productos: d.items.map(function (it) { return { nombre: it.nombre, cantidad: it.cantidad, precio: it.precio, importe: it.importe, gratis: it.gratis }; }),
+              subtotal: d.subtotal, descuento: d.descuentoMonto > 0 ? { porcentaje: d.descuentoPct, monto: d.descuentoMonto } : null,
+              propina: d.propina > 0 ? d.propina : null,
+              total: d.total, entrega: d.entrega, cobrado: d.cobrado
+            }
+          };
+          var headers = { "apikey": SB_KEY, "Content-Type": "application/json" };
+          headers["Authorization"] = "Bearer " + (accessToken || SB_KEY);
+          return fetch(SB_URL + "/functions/v1/enviar-ticket", { method: "POST", headers: headers, body: JSON.stringify(cuerpo) })
+            .then(function () { return true; })
+            .catch(function () { return false; });
+        } catch (e) { return Promise.resolve(false); }
       }
       // Parentesco y mensaje de un regalo, para los paneles del equipo.
       function regaloDetalleHtml(p) {
@@ -1539,6 +1893,118 @@
       // Todo lo que se puede pedir: el menú vigente más los cafés de
       // temporada. El carrito, su guardado y la cuponera buscan aquí.
       function catalogoProductos() { return menuItems.concat(temporadaItems); }
+      /* ---------- Actualización automática del menú (cada 30 s) ----------
+         Mientras la página está abierta, cada 30 segundos se vuelve a
+         leer la carta (public.menu) y los cafés de temporada de
+         Supabase. Si el Dueño cambió un precio, agregó o quitó un
+         producto, el menú en pantalla y el carrito todavía sin confirmar
+         se actualizan solos, sin recargar la página: las cantidades que
+         el cliente lleva se conservan y solo cambian nombre y precio
+         (reconciliarCarritoConMenu, la misma reconciliación de la carga
+         inicial; lo que ya no exista en la carta se cae del carrito,
+         igual que al cargar). Si la carta no cambió, no se repinta nada.
+         Los pedidos ya confirmados no se tocan: guardan sus precios en
+         detalle_precios y su ticket sale de ahí, nunca de la carta
+         vigente. Y si el cliente está en medio de confirmar un pedido
+         (su botón va en “Registrando…”), la actualización se salta y se
+         intenta de nuevo en el siguiente ciclo, para no cambiarle el
+         total a mitad de la confirmación. */
+      var MENU_ACTUALIZAR_MS = 30000; // cada cuántos ms se relee la carta
+      var menuTimer = null;           // temporizador de la revisión
+      var menuRevisando = false;      // hay una revisión en curso
+      // Huella comparable de una lista de productos: si dos huellas son
+      // iguales, la carta no cambió y no hay nada que repintar.
+      function firmaMenu(lista) {
+        return JSON.stringify((lista || []).map(function (m) {
+          return [String(m.id), m.nombre || "", m.descripcion || "", m.categoria || "", Number(m.precio) || 0, m.foto_url || "", m.orden == null ? "" : m.orden];
+        }));
+      }
+      // ¿Hay un pedido en plena confirmación? Los tres botones de
+      // confirmar (con cuenta, invitado y “Regalar un café”) se
+      // deshabilitan y dicen “Registrando…” mientras su pedido se guarda.
+      function pedidoEnConfirmacion() {
+        return ["btn-pedido", "btn-invitado", "btn-regalo"].some(function (id) {
+          var b = $(id);
+          return !!(b && b.disabled);
+        });
+      }
+      // ¿El cliente está escribiendo en el formulario de Pedir o en el
+      // de Regalar un café? En ese caso el carrito se actualiza en su
+      // lugar (precios por renglón y total), sin redibujar el formulario,
+      // para no quitarle el foco ni lo que lleva escrito.
+      function escribiendoEnPedido() {
+        var ae = document.activeElement;
+        if (!ae || !ae.closest) return false;
+        var tag = ae.tagName;
+        if (tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") return false;
+        return !!(ae.closest("#pedir-form") || ae.closest("#regalar"));
+      }
+      // Actualiza en su lugar los precios ya pintados del carrito dentro
+      // de Pedir (nombre, precio por unidad y total de cada renglón, más
+      // el desglose) y el total de “Regalar un café”, sin tocar el resto
+      // del formulario.
+      function actualizarCarritoEnSuLugar() {
+        Array.prototype.forEach.call(document.querySelectorAll(".cart-line"), function (li) {
+          var b = li.querySelector("[data-cart-inc]") || li.querySelector("[data-cart-del]");
+          if (!b) return;
+          var id = b.getAttribute("data-cart-inc") || b.getAttribute("data-cart-del");
+          var x = carrito.find(function (y) { return String(y.id) === String(id); });
+          if (!x) return;
+          var nom = li.querySelector(".cl-name");
+          if (nom && nom.firstChild && nom.firstChild.nodeType === 3) nom.firstChild.textContent = x.nombre;
+          var small = li.querySelector(".cl-name small");
+          if (small) small.textContent = dinero2(x.precio) + " c/u";
+          var tot = li.querySelector(".cl-total");
+          if (tot) tot.textContent = dinero2(x.precio * x.cantidad);
+        });
+        actualizarTotalesCarrito();
+        var rgT = $("rg-total");
+        if (rgT) {
+          var m = menuItems.find(function (y) { return String(y.id) === String(rgCafeId); });
+          if (m) rgT.innerHTML = 'Total del regalo: <strong>' + dinero2((Number(m.precio) || 0) * rgCantidad) + '</strong>';
+        }
+      }
+      // Una revisión: relee la carta y la temporada con las mismas
+      // consultas de la carga inicial; solo si algo cambió se aplica
+      // (carta nueva + carrito reconciliado + repintado).
+      function revisarMenu() {
+        if (menuRevisando || document.hidden) return;
+        if (pedidoEnConfirmacion()) return;
+        menuRevisando = true;
+        var qMenu = sb("menu?select=id,nombre,descripcion,categoria,precio,foto_url&activo=eq.true&order=creado_en.asc").catch(function () { return null; });
+        var qTemp = sb("cafes_temporada?select=id,nombre,descripcion,precio,orden&order=orden.asc,creado_en.asc").catch(function () { return null; });
+        Promise.all([qMenu, qTemp]).then(function (res) {
+          menuRevisando = false;
+          // Si mientras se leía el cliente empezó a confirmar, esta
+          // vuelta se descarta: el siguiente ciclo trae la carta nueva.
+          if (pedidoEnConfirmacion()) return;
+          // Igual que en cargarMenu: una respuesta vacía o un error de
+          // la carta nunca dejan la página sin menú; la temporada sí
+          // puede quedar vacía (la sección vuelve a “Próximamente”).
+          var nuevoMenu = (res[0] && res[0].length) ? res[0] : menuItems;
+          var nuevaTemp = res[1] ? res[1].map(function (r) {
+            return { id: r.id, nombre: r.nombre, descripcion: r.descripcion || "", precio: Number(r.precio) || 0, categoria: "Café de temporada", orden: r.orden };
+          }) : temporadaItems;
+          if (firmaMenu(nuevoMenu) === firmaMenu(menuItems) && firmaMenu(nuevaTemp) === firmaMenu(temporadaItems)) return;
+          var idsAntes = carrito.map(function (x) { return String(x.id); });
+          menuItems = nuevoMenu;
+          temporadaItems = nuevaTemp;
+          reconciliarCarritoConMenu();
+          var seCayoAlgo = idsAntes.some(function (id) {
+            return !carrito.some(function (x) { return String(x.id) === id; });
+          });
+          renderMenuSeccion();
+          // Escribiendo en Pedir o en Regalar y sin productos caídos:
+          // el carrito se refresca en su lugar, sin redibujar el
+          // formulario. En cualquier otro caso se repinta como siempre.
+          if (escribiendoEnPedido() && !seCayoAlgo) actualizarCarritoEnSuLugar();
+          else renderPedirForm();
+        }).catch(function () { menuRevisando = false; });
+      }
+      function iniciarActualizacionMenu() {
+        if (menuTimer) return;
+        menuTimer = setInterval(revisarMenu, MENU_ACTUALIZAR_MS);
+      }
       function cargarHayAdmin() {
         return sb("clientes?select=id&rol=eq.dueno&limit=1")
           .then(function (rows) { hayAdmin = (rows || []).length > 0; renderCuenta(); })
@@ -1558,10 +2024,108 @@
           .catch(function () { /* se quedan las frases iniciales */ });
       }
       function cargarMisPedidos() {
-        if (!cliente) { misPedidos = []; return Promise.resolve(); }
-        return sb("pedidos?select=id,cafe,cantidad,direccion_envio,modo_entrega,es_regalo,regalo_para,regalo_relacion,regalo_mensaje,descuento,estado,cobrado,noticia_id,creado_en&cliente_id=eq." + cliente.id + "&order=creado_en.desc&limit=50")
-          .then(function (rows) { misPedidos = rows || []; renderNav(); renderMisPedidos(); renderPedirForm(); renderCuponera(); })
+        if (!cliente) { misPedidos = []; segDetener(); return Promise.resolve(); }
+        return sb("pedidos?select=id,cafe,cantidad,direccion_envio,modo_entrega,es_regalo,regalo_para,regalo_relacion,regalo_mensaje,descuento,propina,detalle_precios,estado,cobrado,noticia_id,creado_en&cliente_id=eq." + cliente.id + "&order=creado_en.desc&limit=50")
+          .then(function (rows) { misPedidos = rows || []; renderNav(); renderMisPedidos(); renderPedirForm(); renderCuponera(); segProgramar(); })
           .catch(function () { misPedidos = []; });
+      }
+      /* ---------- Seguimiento del pedido (solo con cuenta) ----------
+         El cliente ve su pedido en 4 pasos: Recibido → Preparando →
+         Listo → Entregado. Son los estados que el equipo ya marca hoy
+         (nuevo = Recibido, preparando, listo, entregado), sin estados
+         nuevos; si el pedido se cancela, se muestra “Cancelado”. El
+         último paso cambia según cómo lo recibe: “Entregado” a
+         domicilio o “Listo para recolectar” si pasa por él a la
+         cafetería. No se prometen horas ni tiempos: solo el paso.
+         En vivo: mientras haya un pedido activo en pantalla, la página
+         revisa su estado cada pocos segundos y el paso avanza solo,
+         sin recargar. Los pedidos de invitado no llevan seguimiento:
+         sin sesión no hay temporizador ni se pinta nada. */
+      var SEG_INTERVALO_MS = 8000;   // cada cuántos ms se revisa el estado en vivo
+      var segTimer = null;           // temporizador de la revisión en vivo
+      var segConsultando = false;    // hay una revisión en curso
+      function segIndice(estado) {
+        if (estado === "preparando") return 1;
+        if (estado === "listo") return 2;
+        if (estado === "entregado") return 3;
+        return 0; // “nuevo” (y cualquier valor sin paso propio) = Recibido
+      }
+      function segEtiquetas(p) {
+        var ultimo = p && p.modo_entrega === "recolecto" ? "Listo para recolectar" : "Entregado";
+        return ["Recibido", "Preparando", "Listo", ultimo];
+      }
+      function segEsActivo(p) {
+        return !!p && (p.estado === "nuevo" || p.estado === "preparando" || p.estado === "listo");
+      }
+      function seguimientoHtml(p, enOscuro) {
+        if (!p || !p.id) return "";
+        var clase = "seg" + (enOscuro ? " on-dark" : "");
+        if (p.estado === "cancelado") {
+          return '<div class="' + clase + '" data-seg="' + esc(p.id) + '"><p class="seg-cancelado" role="status">Cancelado</p></div>';
+        }
+        var idx = segIndice(p.estado);
+        var entregado = p.estado === "entregado";
+        var pasos = segEtiquetas(p).map(function (et, i) {
+          var hecho = entregado || i < idx;
+          var actual = !entregado && i === idx;
+          var cls = hecho ? "hecho" : (actual ? "actual" : "");
+          var marca = hecho ? "✓" : String(i + 1);
+          var aria = hecho ? ' aria-label="' + esc(et) + ': completado"' : (actual ? ' aria-current="step" aria-label="' + esc(et) + ': paso actual"' : ' aria-label="' + esc(et) + '"');
+          return '<li class="seg-paso ' + cls + '"' + aria + '><span class="seg-dot" aria-hidden="true">' + marca + '</span><span class="seg-label">' + esc(et) + '</span></li>';
+        }).join("");
+        return '<div class="' + clase + '" data-seg="' + esc(p.id) + '" aria-live="polite">' +
+          '<p class="seg-titulo">Seguimiento de tu pedido</p>' +
+          '<ol class="seg-pasos">' + pasos + '</ol></div>';
+      }
+      // Refresca en su lugar los seguimientos ya pintados (la confirmación
+      // y “Mis pedidos”) y la insignia de estado, sin redibujar la página.
+      function segActualizarDom() {
+        Array.prototype.forEach.call(document.querySelectorAll("[data-seg]"), function (el) {
+          var id = el.getAttribute("data-seg");
+          var p = misPedidos.find(function (x) { return String(x.id) === String(id); });
+          if (!p) return;
+          el.outerHTML = seguimientoHtml(p, el.classList.contains("on-dark"));
+        });
+        Array.prototype.forEach.call(document.querySelectorAll("[data-estado-chip]"), function (chip) {
+          var p = misPedidos.find(function (x) { return String(x.id) === String(chip.getAttribute("data-estado-chip")); });
+          if (p) chip.textContent = estadoLabel(p.estado);
+        });
+      }
+      function segHayActivos() { return !!(cliente && misPedidos.some(segEsActivo)); }
+      function segDetener() { if (segTimer) { clearInterval(segTimer); segTimer = null; } }
+      function segProgramar() {
+        if (segTimer || !segHayActivos()) return;
+        segTimer = setInterval(segConsultar, SEG_INTERVALO_MS);
+      }
+      // Revisión en vivo: lee solo el estado (y el modo) de los pedidos
+      // activos del cliente en sesión y avanza los pasos en pantalla.
+      // Si un pedido se cancela, la cuponera también se recalcula.
+      function segConsultar() {
+        if (!cliente || segConsultando) return;
+        if (document.hidden) return;
+        var activos = misPedidos.filter(segEsActivo);
+        if (!activos.length) { segDetener(); return; }
+        segConsultando = true;
+        var ids = activos.map(function (p) { return p.id; }).join(",");
+        sb("pedidos?select=id,estado,modo_entrega&cliente_id=eq." + cliente.id + "&id=in.(" + ids + ")")
+          .then(function (rows) {
+            var cambio = false, huboCancelado = false;
+            (rows || []).forEach(function (r) {
+              var p = misPedidos.find(function (x) { return String(x.id) === String(r.id); });
+              if (p && (p.estado !== r.estado || p.modo_entrega !== r.modo_entrega)) {
+                if (r.estado === "cancelado") huboCancelado = true;
+                p.estado = r.estado; p.modo_entrega = r.modo_entrega;
+                cambio = true;
+              }
+            });
+            segConsultando = false;
+            if (cambio) {
+              segActualizarDom();
+              if (huboCancelado) renderCuponera();
+            }
+            if (!segHayActivos()) segDetener();
+          })
+          .catch(function () { segConsultando = false; });
       }
       // Los códigos de plataforma que este cliente ya canjeó: cada uno
       // vale 1 sello y entra a la cuponera en la fecha de su canje.
@@ -2512,23 +3076,36 @@
             '<span class="cl-total">' + dinero2(x.precio * x.cantidad) + '</span>' +
             '<button type="button" class="cl-del" data-cart-del="' + esc(x.id) + '">Quitar</button></li>';
         }).join("");
-        // El descuento de la buena noticia se resta del monto aquí mismo:
-        // subtotal, renglón del −10% y total ya con el descuento aplicado.
-        // Antes solo se guardaba el porcentaje en el pedido y ningún total
-        // de la página lo reflejaba.
-        var activo = descuentoActivoHoy();
-        var totalesHtml;
-        if (activo > 0) {
-          var descMonto = t.total * activo / 100;
-          totalesHtml =
-            '<div class="cart-sub-row"><span>Subtotal</span><span>' + dinero2(t.total) + '</span></div>' +
-            '<div class="cart-sub-row"><span>Tu buena noticia de hoy (−' + activo + '%)</span><span class="desc-monto">−' + dinero2(descMonto) + '</span></div>' +
-            '<div class="cart-total-row"><span>Total de tu pedido</span><strong>' + dinero2(t.total - descMonto) + '</strong></div>';
-        } else {
-          totalesHtml = '<div class="cart-total-row"><span>Total de tu pedido</span><strong>' + dinero2(t.total) + '</strong></div>';
-        }
         return '<p class="hint" style="margin-top:0.5rem">Esto es lo que agregaste desde el menú. Ajusta las cantidades aquí o <a href="#menu" class="link-cafetal">sigue eligiendo en “Pide tu café”</a>.</p>' +
-          '<ul class="cart-lines">' + lines + '</ul>' + totalesHtml;
+          '<ul class="cart-lines">' + lines + '</ul><div id="cart-totales">' + totalesCarritoHtml() + '</div>';
+      }
+      // Desglose del carrito: subtotal, el renglón de la buena noticia
+      // (−10%) si aplica, el renglón de la propina si el cliente dejó
+      // alguna y el total a pagar. La propina se suma al final, después
+      // del descuento: no se descuenta ni da sellos. Una propina que no
+      // sea un número válido no se suma aquí; al confirmar se pide
+      // corregirla.
+      function totalesCarritoHtml() {
+        var t = carritoTotales();
+        var activo = cliente ? descuentoActivoHoy() : 0;
+        var descMonto = activo > 0 ? t.total * activo / 100 : 0;
+        var prop = propinaActual();
+        var propMonto = prop.ok ? prop.monto : 0;
+        var totalFinal = t.total - descMonto + propMonto;
+        if (activo > 0 || propMonto > 0) {
+          var h = '<div class="cart-sub-row"><span>Subtotal</span><span>' + dinero2(t.total) + '</span></div>';
+          if (activo > 0) h += '<div class="cart-sub-row"><span>Tu buena noticia de hoy (−' + activo + '%)</span><span class="desc-monto">−' + dinero2(descMonto) + '</span></div>';
+          if (propMonto > 0) h += '<div class="cart-sub-row"><span>Propina</span><span>' + dinero2(propMonto) + '</span></div>';
+          h += '<div class="cart-total-row"><span>Total de tu pedido</span><strong>' + dinero2(totalFinal) + '</strong></div>';
+          return h;
+        }
+        return '<div class="cart-total-row"><span>Total de tu pedido</span><strong>' + dinero2(t.total) + '</strong></div>';
+      }
+      // Refresca solo el desglose del carrito ya pintado (al escribir la
+      // propina), sin redibujar el formulario de Pedir.
+      function actualizarTotalesCarrito() {
+        var cont = $("cart-totales");
+        if (cont) cont.innerHTML = totalesCarritoHtml();
       }
       // El paso 1 de Pedir cuando todavía no se agrega nada desde el menú:
       // un mensaje corto que invita a elegir en “Pide tu café”, sin listar
@@ -2578,14 +3155,20 @@
               '<div class="note note-ok" role="status" style="margin-top:1rem">' +
               '<p style="margin:0">Te lo preparamos en Cualli, ' + esc(io.nombre) + '.</p>' +
               '<p style="margin-top:0.5rem;color:rgba(255,244,220,0.9)">' + esc(io.cafe) + '</p>' +
+              (Number(io.propina) > 0 ? '<p style="margin-top:0.25rem;color:rgba(255,244,220,0.9)">Propina: <strong>' + dinero2(io.propina) + '</strong></p>' : "") +
               '<p style="margin-top:0.25rem;color:rgba(255,244,220,0.9)">Total: <strong>' + dinero2(io.total) + '</strong></p>' +
               '<p style="margin-top:0.25rem;color:rgba(255,244,220,0.9)">' + (io.modo === "recolecto" ? "Lo recoges en cafetería." : "Te lo enviamos a: " + esc(io.direccion)) + '</p>' +
               '<p style="margin-top:0.5rem;color:rgba(255,244,220,0.9)">Tu referencia de pedido es <strong>' + esc(io.ref) + '</strong>: guárdala para preguntar por él por teléfono.</p>' +
               '<p style="margin-top:0.25rem;color:rgba(255,244,220,0.9)">Como pediste sin cuenta, este pedido no aparece en “Mis pedidos”.</p>' +
               '</div>' +
-              '<button type="button" class="btn btn-cacao" style="margin-top:1.25rem" id="btn-inv-otro">Hacer otro pedido</button></div>';
+              '<div style="margin-top:1.25rem;display:flex;gap:0.5rem;flex-wrap:wrap"><button type="button" class="btn btn-sol" id="btn-ticket-invitado">Imprimir ticket</button>' +
+              '<button type="button" class="btn btn-cacao" id="btn-inv-otro">Hacer otro pedido</button></div></div>';
             var bOtro = $("btn-inv-otro");
             if (bOtro) bOtro.addEventListener("click", function () { invitadoOk = null; renderPedirForm(); });
+            var bTicketInv = $("btn-ticket-invitado");
+            if (bTicketInv) bTicketInv.addEventListener("click", function () {
+              abrirTicket({ id: io.id || io.ref, creado_en: io.creado_en, cafe: io.cafe, cantidad: io.cantidad, descuento: 0, propina: io.propina, cobrado: false, modo_entrega: io.modo, direccion_envio: io.direccion, invitado_nombre: io.nombre, invitado_telefono: io.telefono || "", cliente_id: null }, { conDireccion: true, items: io.items || null });
+            });
             return;
           }
           var paso1Invitado = carrito.length
@@ -2620,6 +3203,7 @@
             '<div id="inv-detalle-recolecto" class="entrega-detalle' + (invitadoModo === "recolecto" ? "" : " hidden") + '">' +
             '<p class="note note-soft">Pasas por tu café a la cafetería; no necesitas dirección.</p></div>' +
             '</div>' +
+            bloquePropinaHtml("inv-propina", "err-inv-propina") +
             '<p class="err hidden" id="err-inv" role="alert"></p>' +
             '<div id="invitado-msg"></div>' +
             '<button type="submit" class="btn btn-cafetal" style="margin-top:1.25rem" id="btn-invitado">Confirmar pedido como invitado</button></form></div></div>';
@@ -2652,6 +3236,7 @@
             var im = $("inv-maps");
             if (im) { im.innerHTML = mapsLinkHtml(invitadoDireccion); im.classList.toggle("hidden", !invitadoDireccion.trim()); }
           });
+          enlazarPropina("inv-propina", "err-inv-propina");
           return;
         }
         var activo = descuentoActivoHoy();
@@ -2735,7 +3320,7 @@
           '<div id="p-detalle-recolecto" class="entrega-detalle' + (pedidoModo === "recolecto" ? "" : " hidden") + '">' +
           '<p class="note note-soft">Pasas por tu café a la cafetería; no necesitas dirección.</p></div>' +
           '<p class="err hidden" id="err-p-entrega" role="alert"></p></div>' +
-          avisoDesc + '<div id="pedido-msg"></div>' +
+          avisoDesc + bloquePropinaHtml("p-propina", "err-p-propina") + '<div id="pedido-msg"></div>' +
           '<button type="submit" class="btn btn-cacao" style="margin-top:1.5rem" id="btn-pedido">Confirmar pedido directo</button></form>';
         if (carrito.length) enlazarCarrito();
         $("form-pedido").addEventListener("submit", onPedir);
@@ -2763,6 +3348,7 @@
         });
         var guardaChk = $("p-guardar-nueva");
         if (guardaChk) guardaChk.addEventListener("change", function () { pedidoGuardarNueva = guardaChk.checked; });
+        enlazarPropina("p-propina", "err-p-propina");
         // Canje del café gratis: cuál café se lleva gratis (Espresso o Americano).
         Array.prototype.forEach.call(box.querySelectorAll("[data-gratis-cafe]"), function (b) {
           b.addEventListener("click", function () {
@@ -2846,26 +3432,44 @@
           direccion = ((dirEl && dirEl.value) || invitadoDireccion || "").trim();
           if (!direccion) { falla("Escribe la dirección a donde te lo enviamos."); return; }
         }
+        var propElInv = $("inv-propina");
+        var propInv = leerPropina(propElInv ? propElInv.value : propinaTexto);
+        var errPropInv = $("err-inv-propina");
+        if (!propInv.ok) {
+          if (errPropInv) { errPropInv.textContent = "Escribe la propina como un número, sin negativos. Si no quieres dejar propina, déjalo en blanco."; errPropInv.classList.remove("hidden"); }
+          return;
+        }
+        if (errPropInv) errPropInv.classList.add("hidden");
+        propinaTexto = propElInv ? propElInv.value : propinaTexto;
         if (eI) eI.classList.add("hidden");
         var totales = carritoTotales();
         var cafe = carrito.map(function (x) { return x.cantidad + " × " + x.nombre; }).join(", ");
+        // Renglones con el precio del momento de levantar el pedido:
+        // se guardan en el pedido (detalle_precios) y son los precios
+        // que muestra su ticket, aunque la carta cambie después.
+        var itemsInv = carrito.map(function (x) { return { nombre: x.nombre, cantidad: x.cantidad, precio: Number(x.precio) || 0, gratis: false }; });
         var btn = $("btn-invitado");
         btn.disabled = true; btn.textContent = "Registrando…";
         sb("pedidos", { method: "POST", prefer: "return=representation", body: {
           cliente_id: null, cafe: cafe, cantidad: totales.n, direccion_envio: direccion,
           modo_entrega: modo, es_regalo: false, regalo_para: null,
           regalo_relacion: null, regalo_mensaje: null,
-          descuento: 0, noticia_id: null,
+          descuento: 0, propina: propInv.monto, noticia_id: null,
+          detalle_precios: itemsInv,
           invitado_nombre: nombre, invitado_telefono: telefono
         } }).then(function (rows) {
           var fila = (rows && rows[0]) || {};
           invitadoOk = {
+            id: fila.id || "", creado_en: fila.creado_en || "",
             ref: String(fila.id || "").slice(0, 8),
-            nombre: nombre, cafe: cafe, cantidad: totales.n,
-            total: totales.total, modo: modo, direccion: direccion
+            nombre: nombre, telefono: telefono, cafe: cafe, cantidad: totales.n,
+            items: itemsInv,
+            subtotal: totales.total, propina: propInv.monto,
+            total: totales.total + propInv.monto, modo: modo, direccion: direccion
           };
           carrito = [];
           guardarCarrito();
+          propinaTexto = "";
           invitadoNombre = ""; invitadoTelefono = ""; invitadoDireccion = ""; invitadoModo = "envio";
           renderMenuSeccion();
           renderPedirForm();
@@ -2895,6 +3499,10 @@
         if (usaCarrito) lineasPedido.push(carrito.map(function (x) { return x.cantidad + " × " + x.nombre; }).join(", "));
         cafe = lineasPedido.join(", ");
         cantidadPedido = totalesPedido.n + (tocaGratis ? 1 : 0);
+        // Propina (opcional): cantidad libre en pesos, después del 10%.
+        var propElPed = $("p-propina");
+        var propPed = leerPropina(propElPed ? propElPed.value : propinaTexto);
+        if (propElPed) propinaTexto = propElPed.value;
         // Canje del café gratis: si toca el 11.º y el cliente eligió
         // regalarlo, el pedido va a nombre de esa persona: se guarda
         // es_regalo y regalo_para, y la entrega es a su dirección
@@ -2954,19 +3562,37 @@
           if (errRegalo) { eR.textContent = errRegalo; eR.classList.remove("hidden"); ok = false; }
           else eR.classList.add("hidden");
         }
+        var eP = $("err-p-propina");
+        if (eP) {
+          if (!propPed.ok) { eP.textContent = "Escribe la propina como un número, sin negativos. Si no quieres dejar propina, déjalo en blanco."; eP.classList.remove("hidden"); ok = false; }
+          else eP.classList.add("hidden");
+        } else if (!propPed.ok) ok = false;
         if (!ok) return;
         var btn = $("btn-pedido");
         btn.disabled = true; btn.textContent = "Registrando…";
         var activo = descuentoActivoHoy();
         var noticia = activo > 0 ? miNoticiaDeHoy() : null;
         var cupAntes = miCuponera();
+        var pedidoNuevo = null; // la fila creada: su seguimiento va en la confirmación
+        // Renglones del ticket con el precio del momento de levantar
+        // el pedido (el café gratis del canje a $0): se guardan en el
+        // pedido (detalle_precios) y el ticket de la confirmación, el
+        // de “Mis pedidos”, el de los paneles y el del correo se arman
+        // siempre con estos precios guardados, no con los de la carta
+        // de después.
+        var ticketItemsConf = [];
+        if (tocaGratis) ticketItemsConf.push({ nombre: regaloCafeGratis, cantidad: 1, precio: 0, gratis: true });
+        carrito.forEach(function (x) { ticketItemsConf.push({ nombre: x.nombre, cantidad: x.cantidad, precio: Number(x.precio) || 0, gratis: false }); });
         sb("pedidos", { method: "POST", prefer: "return=representation", body: {
           cliente_id: cliente.id, cafe: cafe, cantidad: cantidadPedido, direccion_envio: direccion,
           modo_entrega: modo, es_regalo: esRegalo, regalo_para: regaloPara,
           regalo_relacion: regaloRelacion, regalo_mensaje: regaloMensaje,
-          descuento: activo, noticia_id: noticia ? noticia.id : null
-        } }).then(function () {
+          descuento: activo, propina: propPed.monto, noticia_id: noticia ? noticia.id : null,
+          detalle_precios: ticketItemsConf
+        } }).then(function (rows) {
+          pedidoNuevo = (rows && rows[0]) || null;
           if (usaCarrito) { carrito = []; guardarCarrito(); renderMenuSeccion(); }
+          propinaTexto = "";
           pedidoOtraDireccion = ""; pedidoGuardarNueva = false;
           regaloEsRegalo = false; regaloParaTxt = ""; regaloRelacionTxt = ""; regaloMensajeTxt = ""; regaloDireccionTxt = ""; regaloModoEntrega = "envio"; regaloCafeGratis = "Espresso";
           // La dirección nueva solo reemplaza a la guardada si el cliente
@@ -2982,13 +3608,33 @@
           var cup = miCuponera();
           var msg = $("pedido-msg");
           if (msg) {
+            // Seguimiento en la confirmación (solo con cuenta, como todo
+            // este flujo): el pedido recién creado, o el más reciente de
+            // “Mis pedidos” si la respuesta no trajo la fila.
+            var segP = pedidoNuevo || misPedidos[0] || null;
+            var totalConf = totalesPedido.total - (activo > 0 ? totalesPedido.total * activo / 100 : 0) + propPed.monto;
             msg.innerHTML = '<div class="note note-ok" role="status" style="margin-top:1rem"><p style="font-weight:700;margin:0">¡Pedido registrado! Te lo preparamos en Cualli.</p>' +
               (esRegalo ? '<p style="margin-top:0.25rem;color:rgba(255,244,220,0.9)">Tu café gratis va de regalo para <strong>' + esc(regaloPara) + '</strong>: ' + (modo === "recolecto" ? "pasa por él a la cafetería, a su nombre." : "se lo enviamos a su dirección.") + (regaloMensaje ? ' Lleva tus palabras: “' + esc(regaloMensaje) + '”' : "") + '</p>' : "") +
               (activo > 0 ? '<p style="margin-top:0.25rem;color:rgba(255,244,220,0.9)">Tu buena noticia de hoy te ahorró ' + dinero2(totalesPedido.total * activo / 100) + ': tu pedido de ' + dinero2(totalesPedido.total) + ' quedó en ' + dinero2(totalesPedido.total - totalesPedido.total * activo / 100) + '.</p>' : "") +
+              (propPed.monto > 0 ? '<p style="margin-top:0.25rem;color:rgba(255,244,220,0.9)">Propina: <strong>' + dinero2(propPed.monto) + '</strong> · Total a pagar: <strong>' + dinero2(totalConf) + '</strong></p>' : "") +
               '<p style="margin-top:0.25rem;color:rgba(255,244,220,0.9)">Tu cuponera lleva ' + cup.sellos + (cup.sellos === 1 ? " café acumulado." : " cafés acumulados.") + '</p>' +
+              (segP ? '<div class="seg-en-confirmacion">' + seguimientoHtml(segP, true) + '</div>' : "") +
+              (segP ? '<div style="margin-top:0.875rem;border-top:1px solid rgba(255,244,220,0.35);padding-top:0.875rem"><button type="button" class="btn btn-sol btn-sm" id="btn-ticket-confirmacion">Imprimir ticket</button></div>' : "") +
               (esRegalo ? '<div style="margin-top:0.875rem;border-top:1px solid rgba(255,244,220,0.35);padding-top:0.875rem"><button type="button" class="btn btn-sol btn-sm" id="btn-compartir-regalo">Compartir en el muro</button><p id="pedido-share-msg" role="status" style="margin:0.5rem 0 0;color:rgba(255,244,220,0.92)"></p></div>' : "") +
               '</div>';
+            segProgramar();
+            // Ticket por correo (preparado): solo con cuenta, al correo
+            // registrado. Mientras la función enviar-ticket no exista
+            // en Supabase, el llamado falla en silencio y no se muestra
+            // ningún mensaje de envío; el ticket imprimible no depende
+            // de esto.
+            if (segP) enviarTicketPorCorreo(segP, { items: ticketItemsConf });
           }
+          var btnTicketConf = $("btn-ticket-confirmacion");
+          if (btnTicketConf) btnTicketConf.addEventListener("click", function () {
+            var pT = pedidoNuevo || misPedidos[0] || null;
+            if (pT) abrirTicket(pT, { conDireccion: true, items: ticketItemsConf });
+          });
           var btnCompartirRegalo = $("btn-compartir-regalo");
           if (btnCompartirRegalo) btnCompartirRegalo.addEventListener("click", compartirCafeRegalado);
           if (!cupAntes.siguienteGratis && cup.siguienteGratis) lanzarCelebracion();
@@ -3016,11 +3662,18 @@
           return '<li><span><span style="font-weight:700">' + p.cantidad + ' × ' + esc(p.cafe) + '</span>' +
             (p.es_regalo ? ' <span class="chip chip-sol">Regalo para ' + esc(p.regalo_para || "") + (p.regalo_relacion ? ' (' + esc(p.regalo_relacion) + ')' : "") + '</span>' : "") +
             (p.descuento > 0 ? ' <span class="chip chip-sol">−' + p.descuento + '%</span>' : "") +
-            ' <span class="chip chip-cafetal">' + esc(estadoLabel(p.estado)) + '</span>' +
+            (Number(p.propina) > 0 ? ' <span class="chip">Propina ' + dinero2(p.propina) + '</span>' : "") +
+            ' <span class="chip chip-cafetal" data-estado-chip="' + esc(p.id) + '">' + esc(estadoLabel(p.estado)) + '</span>' +
             (p.cobrado ? ' <span class="chip">Cobrado</span>' : "") +
-            '</span><time class="when">' + esc(formatFecha(p.creado_en)) + '</time></li>';
+            '</span><time class="when">' + esc(formatFecha(p.creado_en)) + '</time>' +
+            '<span style="flex:1 1 100%;margin-top:0.625rem">' + botonTicketHtml(p.id, "btn btn-outline btn-sm") + '</span>' +
+            // El seguimiento solo va en el pedido activo (todavía no
+            // entregado ni cancelado); el historial queda como siempre.
+            (segEsActivo(p) ? seguimientoHtml(p, false) : "") +
+            '</li>';
         }).join("");
         box.innerHTML = '<h3 class="font-display" style="margin-top:2.5rem;font-size:1.5rem;font-weight:800">Tus pedidos directos</h3><ul class="orders">' + items + '</ul>';
+        enlazarBotonesTicket(box, misPedidos, function () { return { conDireccion: true }; });
       }
 
       /* ---------- Regalar un café (cuando quieras, solo con sesión) ---------- */
@@ -3134,7 +3787,10 @@
           direccion_envio: direccion,
           modo_entrega: rgModoEntrega === "envio" ? "otra" : "recolecto",
           es_regalo: true, regalo_para: para, regalo_relacion: relacion, regalo_mensaje: mensaje,
-          descuento: 0, noticia_id: null
+          descuento: 0, noticia_id: null,
+          // El precio exacto del café elegido, guardado en el pedido
+          // para que su ticket no cambie si la carta cambia después.
+          detalle_precios: [{ nombre: elegido.nombre, cantidad: rgCantidad, precio: Number(elegido.precio) || 0, gratis: false }]
         } }).then(function () {
           rgOk = "¡Listo! Tu regalo para " + para + " quedó registrado: " + (rgModoEntrega === "recolecto" ? "pasa por él a la cafetería, a su nombre." : "se lo enviamos a su dirección.");
           rgParaTxt = ""; rgRelacionTxt = ""; rgMensajeTxt = ""; rgDireccionTxt = ""; rgCantidad = 1; rgModoEntrega = "envio";
@@ -3807,6 +4463,7 @@
         // sin sesión.
         vaciarGuardadoCarritoCuenta();
         authApi("logout", null, "POST").catch(function () {});
+        segDetener();
         accessToken = ""; cliente = null; misPedidos = []; misCodigos = []; misNoticias = []; resultadoCajero = null; busquedaCajero = ""; cupCaidaPendiente = null; cupSellosPrevios = null; carrito = []; guardarCarrito(); regaloEsRegalo = false; regaloCafeGratis = "Espresso"; regaloParaTxt = ""; regaloRelacionTxt = ""; regaloMensajeTxt = ""; regaloDireccionTxt = ""; regaloModoEntrega = "envio"; rgCafeId = ""; rgCantidad = 1; rgParaTxt = ""; rgRelacionTxt = ""; rgMensajeTxt = ""; rgDireccionTxt = ""; rgModoEntrega = "envio"; rgOk = "";
         renderNav(); renderCuenta(); renderNoticiaForm(); renderPedirForm(); renderMisPedidos(); renderCuponera(); renderPaneles(); renderEventoForm(); renderMenuSeccion(); renderCanjeCodigo(); canjeMsg("");
         cargarReacciones();
@@ -4342,7 +4999,7 @@
         var box = $("admin-body");
         box.innerHTML = '<h2 class="font-display" style="font-size:1.875rem;font-weight:800;margin:0">Panel de dueño</h2><p class="mt-4 muted">Cargando el resumen del portal…</p>';
         Promise.all([
-          sb("pedidos?select=id,cafe,cantidad,direccion_envio,modo_entrega,es_regalo,regalo_para,regalo_relacion,regalo_mensaje,descuento,estado,cobrado,creado_en,cliente_id,noticia_id,invitado_nombre,invitado_telefono,clientes(nombre,correo),noticias(texto,tipo)&order=creado_en.desc&limit=100"),
+          sb("pedidos?select=id,cafe,cantidad,direccion_envio,modo_entrega,es_regalo,regalo_para,regalo_relacion,regalo_mensaje,descuento,propina,detalle_precios,estado,cobrado,creado_en,cliente_id,noticia_id,invitado_nombre,invitado_telefono,clientes(nombre,correo),noticias(texto,tipo)&order=creado_en.desc&limit=100"),
           sb("clientes?select=id,nombre,correo,telefono,apodo,rol,creado_en&order=creado_en.asc&limit=200"),
           sb("noticias?select=id,texto,tipo,descuento,estado,creado_en,cliente_id,clientes(nombre,apodo,iniciales)&order=creado_en.desc&limit=100"),
           sb("solicitudes_evento?select=id,nombre,contacto,fecha,lugar,personas,tipo_evento,rotulados,tipo_rotulo,logo_url,estado,creado_en&order=creado_en.desc&limit=50").catch(function () { return []; }),
@@ -4396,9 +5053,11 @@
                 : esc(p.invitado_nombre || "") + (p.invitado_telefono ? ' · ' + esc(p.invitado_telefono) : "")) + ' · ' + esc(formatFecha(p.creado_en)) + '</div>' +
               '<div class="meta">Entrega: ' + entregaHtml(p, true) + '</div>' +
               regaloDetalleHtml(p) +
+              propinaHtml(p) +
               (not ? '<div class="meta">Buena noticia: “' + esc(not.texto) + '” (' + esc(tipoLabel(not.tipo)) + ')</div>' : "") +
               '</div><div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap">' + selectEstado(p) +
-              '<button type="button" class="toggle-btn' + (p.cobrado ? " on" : "") + '" data-cobrado="' + p.id + '" data-val="' + (p.cobrado ? "1" : "0") + '">' + (p.cobrado ? "Cobrado ✓" : "Marcar cobrado") + '</button></div></div>';
+              '<button type="button" class="toggle-btn' + (p.cobrado ? " on" : "") + '" data-cobrado="' + p.id + '" data-val="' + (p.cobrado ? "1" : "0") + '">' + (p.cobrado ? "Cobrado ✓" : "Marcar cobrado") + '</button>' +
+              botonTicketHtml(p.id, "toggle-btn") + '</div></div>';
           }).join("") + '</div>' : '<p class="mt-4 muted">Todavía no hay pedidos directos.</p>';
           var clientesHtml = clientes.length ? '<div class="rows">' + clientes.map(function (c) {
             var cup = estadoCuponeraDe(porCliente[c.id] || [], codigosPorCliente[c.id] || []);
@@ -4564,6 +5223,7 @@
             cambiarEstado(id, estado).then(function () { cargarPanelAdmin(); cargarMisPedidos(); })
               .catch(function () { cargarPanelAdmin(); });
           });
+          enlazarBotonesTicket(box, pedidos, function () { return { conDireccion: true }; });
           var formGen = $("form-generar-codigos");
           if (formGen) formGen.addEventListener("submit", function (ev) {
             ev.preventDefault();
@@ -4968,7 +5628,7 @@
         var box = $("equipo-body");
         var esBarista = soyBarista();
         box.innerHTML = '<h2 class="font-display" style="font-size:1.875rem;font-weight:800;margin:0">Panel de ' + esc(rolCorto(cliente.rol).toLowerCase()) + '</h2><p class="mt-4 muted">Cargando pedidos…</p>';
-        var url = "pedidos?select=id,cafe,cantidad,direccion_envio,modo_entrega,es_regalo,regalo_para,regalo_relacion,regalo_mensaje,descuento,estado,cobrado,creado_en,cliente_id,invitado_nombre,invitado_telefono,noticias(texto,tipo),clientes(nombre,correo,telefono)&order=creado_en.desc&limit=100";
+        var url = "pedidos?select=id,cafe,cantidad,direccion_envio,modo_entrega,es_regalo,regalo_para,regalo_relacion,regalo_mensaje,descuento,propina,detalle_precios,estado,cobrado,creado_en,cliente_id,invitado_nombre,invitado_telefono,noticias(texto,tipo),clientes(nombre,correo,telefono)&order=creado_en.desc&limit=100";
         sb(url).then(function (pedidos) {
           pedidos = pedidos || [];
           if (esBarista) {
@@ -4983,13 +5643,15 @@
                 (not ? '<div class="meta">Buena noticia: “' + esc(not.texto) + '” (' + esc(tipoLabel(not.tipo)) + ')</div>' : "") +
                 '<div class="meta">Entrega: ' + entregaHtml(p, false) + '</div>' +
                 regaloDetalleHtml(p) +
-                '<div class="meta">' + esc(formatFecha(p.creado_en)) + '</div></div>' + selectEstado(p) + '</div>';
+                propinaHtml(p) +
+                '<div class="meta">' + esc(formatFecha(p.creado_en)) + '</div></div>' + selectEstado(p) + botonTicketHtml(p.id, "toggle-btn") + '</div>';
             }).join("") + '</div>' : '<p class="mt-4 muted">Hoy todavía no hay pedidos.</p>';
             box.innerHTML = '<h2 class="font-display" style="font-size:1.875rem;font-weight:800;margin:0">Panel de barista</h2>' +
               '<p class="lead" style="font-size:1rem">Los pedidos de hoy, con su buena noticia y su descuento.</p>' + rows;
             enlazarEstados(function (id, estado) {
               cambiarEstado(id, estado).then(function () { cargarPanelEquipo(); }).catch(function () { cargarPanelEquipo(); });
             });
+            enlazarBotonesTicket(box, hoy, function () { return { conDireccion: false }; });
             return;
           }
           var rowsC = pedidos.length ? '<div class="rows">' + pedidos.map(function (p) {
@@ -5003,9 +5665,11 @@
                 ? esc(cli.nombre || "") + (cli.correo ? ' · ' + esc(cli.correo) : "") + (cli.telefono ? ' · ' + esc(cli.telefono) : "")
                 : esc(p.invitado_nombre || "") + (p.invitado_telefono ? ' · ' + esc(p.invitado_telefono) : "")) + ' · ' + esc(formatFecha(p.creado_en)) + '</div>' +
               '<div class="meta">Entrega: ' + entregaHtml(p, true) + '</div>' +
-              regaloDetalleHtml(p) + '</div>' +
+              regaloDetalleHtml(p) +
+              propinaHtml(p) + '</div>' +
               '<div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap">' + selectEstado(p) +
-              '<button type="button" class="toggle-btn' + (p.cobrado ? " on" : "") + '" data-cobrado="' + p.id + '" data-val="' + (p.cobrado ? "1" : "0") + '">' + (p.cobrado ? "Cobrado ✓" : "Marcar cobrado") + '</button></div></div>';
+              '<button type="button" class="toggle-btn' + (p.cobrado ? " on" : "") + '" data-cobrado="' + p.id + '" data-val="' + (p.cobrado ? "1" : "0") + '">' + (p.cobrado ? "Cobrado ✓" : "Marcar cobrado") + '</button>' +
+              botonTicketHtml(p.id, "toggle-btn") + '</div></div>';
           }).join("") + '</div>' : '<p class="mt-4 muted">Todavía no hay pedidos directos.</p>';
           var resHtml = "";
           if (resultadoCajero) {
@@ -5028,6 +5692,7 @@
           enlazarEstados(function (id, estado) {
             cambiarEstado(id, estado).then(function () { cargarPanelEquipo(); cargarMisPedidos(); }).catch(function () { cargarPanelEquipo(); });
           });
+          enlazarBotonesTicket(box, pedidos, function () { return { conDireccion: true }; });
           Array.prototype.forEach.call(box.querySelectorAll("[data-cobrado]"), function (b) {
             b.addEventListener("click", function () {
               var nuevo = b.getAttribute("data-val") !== "1";
@@ -5069,6 +5734,7 @@
       $("btn-demo-cuponera").addEventListener("click", verComoSeLlena);
       $("form-canje").addEventListener("submit", onCanjearCodigo);
       $("btn-vi-volver").addEventListener("click", cerrarVistaImprimir);
+      $("btn-ticket-volver").addEventListener("click", cerrarTicket);
       // El QR de la tarjetita abre el portal con #codigo=XXXXXXXX: el
       // código queda guardado para prellenar el campo de canje (con
       // sesión) y la página baja sola hasta la cuponera.
@@ -5099,6 +5765,7 @@
       cargarPalabrasFiltro();
       cargarCafesTemporada();
       cargarMenu();
+      iniciarActualizacionMenu();
       cargarHayAdmin();
       cargarMensajesRegalo();
     </script>
