@@ -287,8 +287,15 @@
       .dark-card .err { color: var(--cempasuchil); }
       .grid-2 { display: grid; gap: 1.25rem; }
       @media (min-width: 640px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
-      .role-box { margin-top: 1.5rem; border-radius: 1rem; background: var(--cafetal); color: var(--masa); padding: 1rem 1.25rem; }
+      .role-box { margin-top: 1.5rem; border-radius: 1rem; background: var(--cafetal); color: var(--masa); }
       .role-box a { color: var(--cempasuchil); font-weight: 700; }
+      .role-box-toggle { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 1rem; background: transparent; border: 0; color: inherit; font: inherit; text-align: left; padding: 1rem 1.25rem; cursor: pointer; border-radius: 1rem; }
+      .role-box-toggle:focus-visible { outline: 3px solid var(--cempasuchil); outline-offset: -3px; }
+      .role-box-chevron { display: inline-flex; flex: none; align-items: center; justify-content: center; transition: transform 0.3s ease; }
+      .role-box.expanded .role-box-chevron { transform: rotate(180deg); }
+      .role-box-body { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.35s ease, visibility 0s linear 0.35s; }
+      .role-box.expanded .role-box-body { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 0.35s ease, visibility 0s; }
+      .role-box-body-inner { overflow: hidden; min-height: 0; }
       .owner-box { margin-top: 1.5rem; border-radius: 1rem; border: 2px solid rgba(47,107,79,0.5); background: rgba(47,107,79,0.05); padding: 1rem 1.25rem; }
       .sub-block { margin-top: 2rem; border-top: 2px solid rgba(59,34,24,0.1); padding-top: 1.5rem; }
       .sub-block h4 { font-family: var(--font-display); font-size: 1.25rem; font-weight: 800; margin: 0; }
@@ -425,6 +432,7 @@
         .stamps li.cae svg { opacity: 1 !important; transform: none !important; }
         .hoy-track { transition: none; }
         .progress > div { transition: none; }
+        .role-box-body, .role-box-chevron { transition: none; }
       }
 
       /* Cualli en tu evento */
@@ -465,6 +473,10 @@
       .admin-tab:hover { text-decoration: underline; text-underline-offset: 4px; }
       .admin-tab.on { text-decoration: underline; text-decoration-color: var(--cempasuchil); text-decoration-thickness: 3px; text-underline-offset: 6px; font-weight: 700; }
       .admin-module[hidden] { display: none; }
+      /* Palabras del filtro automático del muro, en el panel de dueño */
+      .palabra-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+      .palabra-chip { display: inline-flex; align-items: center; gap: 0.5rem; border: 2px solid rgba(59,34,24,0.2); border-radius: 999px; padding: 0.3rem 0.4rem 0.3rem 0.85rem; font-weight: 700; background: #fff; }
+      .palabra-chip button { display: inline-flex; align-items: center; justify-content: center; border: none; background: rgba(200,71,43,0.12); color: var(--chile); border-radius: 999px; width: 1.75rem; height: 1.75rem; min-height: 1.75rem; font-size: 1rem; font-weight: 800; line-height: 1; cursor: pointer; padding: 0; }
       .rows { margin-top: 1rem; display: grid; gap: 0.75rem; }
       .row-card { border: 2px solid rgba(59,34,24,0.15); border-radius: 1rem; padding: 1rem 1.25rem; display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; align-items: center; justify-content: space-between; }
       .row-card .meta { font-size: 0.875rem; color: rgba(59,34,24,0.65); }
@@ -933,6 +945,14 @@
       var FRASES_REGALO_DEFECTO = ["Te lo mereces.", "Gracias por todo.", "Un cafecito para alegrarte el día."];
 
       var accessToken = "";
+      // Filtro automático del muro: palabras de la tabla palabras_filtro
+      // (lectura pública, escritura solo el Dueño). Cada fila trae
+      // palabra y nivel: “grave” bloquea la noticia y “dudosa” la deja
+      // en revisión (noticias.estado = “retenida”).
+      var palabrasFiltro = [];       // filas de public.palabras_filtro
+      var palabrasFiltroCargadas = false;
+      var palabrasFiltroPromesa = null;
+      var palabrasAviso = "";        // aviso tras agregar o quitar una palabra en el panel de dueño
       var cliente = null;          // fila de public.clientes de la sesión
       var noticiasAll = [];        // muro público (solo apodo o iniciales del autor, nunca su nombre)
       var reaccionesAll = [];      // filas de public.reacciones (lectura pública): noticia_id, cliente_id, tipo
@@ -1253,6 +1273,158 @@
           });
       }
 
+      /* ---------- Filtro automático del muro ----------
+         Al publicar, el texto se revisa contra palabras_filtro sin
+         importar mayúsculas ni acentos y por palabra completa. Una
+         palabra grave bloquea: la noticia no se guarda y no da
+         descuento. Una dudosa (o un enlace) se guarda con estado
+         “retenida” y con descuento 0: no se ve en el muro hasta que
+         el Dueño la apruebe y NO gasta el descuento del día, porque
+         la primera noticia publicada del día es la que vale el 10%
+         (miNoticiaDeHoy solo cuenta noticias con descuento > 0, así
+         que una retenida con 0 no bloquea que una limpia posterior
+         sí aplique). Si el Dueño aprueba una retenida, se publica en
+         el muro pero su descuento se queda en 0: no devuelve el 10%
+         de ese día. La revisión también detecta disfraces: leet,
+         letras repetidas, letras separadas por espacios o puntos y
+         formas cercanas (plurales, género y verbos de la misma raíz),
+         comparando siempre por palabra completa para no disparar
+         dentro de palabras normales (“computo” no es “puto”). */
+      function normalizarPalabra(s) {
+        return String(s == null ? "" : s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+      }
+      // Normalización solo para el filtro: además de minúsculas y sin
+      // acentos, traduce el leet más común a su letra (3→e, 0→o, 1→i,
+      // 4→a, 5→s, 7→t, @→a, $→s). Se aplica igual al texto y a cada
+      // palabra de las listas, para comparar en las mismas condiciones.
+      var LEET_FILTRO = { "3": "e", "0": "o", "1": "i", "4": "a", "5": "s", "7": "t", "@": "a", "$": "s" };
+      function normalizarParaFiltro(s) {
+        return normalizarPalabra(s).replace(/[301457@$]/g, function (c) { return LEET_FILTRO[c] || c; });
+      }
+      // “pendejooo” → “pendejo”, “chiiingar” → “chingar”: cualquier
+      // corrida de la misma letra se queda en una sola.
+      function colapsarRepetidas(w) {
+        return String(w || "").replace(/(.)\1+/g, "$1");
+      }
+      // Raíz de una forma: quita la terminación para juntar las formas
+      // cercanas de la misma palabra (chinga / chingar / chingado /
+      // chingada quedan en “ching”; pendejo / pendeja en “pendej”;
+      // puto / puta en “put”). Solo se usa sobre la palabra completa,
+      // nunca sobre un pedazo de otra palabra.
+      function raizFiltro(w) {
+        var y = String(w || "");
+        if (y.length > 6 && /(adas|ados)$/.test(y)) y = y.slice(0, y.length - 4);
+        else if (y.length > 6 && /ando$/.test(y)) y = y.slice(0, y.length - 4);
+        else if (y.length > 7 && /iendo$/.test(y)) y = y.slice(0, y.length - 5);
+        else if (y.length > 5 && /(ado|ada)$/.test(y)) y = y.slice(0, y.length - 3);
+        else if (y.length > 5 && /(ar|er|ir)$/.test(y)) y = y.slice(0, y.length - 2);
+        else if (y.length > 3 && /[aoe]$/.test(y)) y = y.slice(0, y.length - 1);
+        return y;
+      }
+      // Todas las formas equivalentes de una palabra ya normalizada:
+      // la original, sin letras repetidas, en singular y su raíz, y las
+      // combinaciones entre ellas. Dos palabras coinciden si comparten
+      // al menos una forma. Como la comparación es de la palabra
+      // completa, “computo” (formas: computo, comput) nunca comparte
+      // forma con “puto” (puto, put) y “casa” no dispara por ninguna.
+      function variantesFiltro(palabra) {
+        var set = {};
+        function agregar(x) { if (x && x.length >= 2 && !set[x]) { set[x] = true; return true; } return false; }
+        agregar(palabra);
+        var cola = [palabra];
+        while (cola.length) {
+          var actual = cola.pop();
+          var candidatos = [colapsarRepetidas(actual)];
+          if (actual.length > 3 && actual.charAt(actual.length - 1) === "s") candidatos.push(actual.slice(0, -1));
+          if (actual.length > 4 && /es$/.test(actual)) candidatos.push(actual.slice(0, -2));
+          var r = raizFiltro(actual);
+          if (r !== actual) candidatos.push(r);
+          candidatos.forEach(function (c) { if (agregar(c)) cola.push(c); });
+        }
+        if (palabra && palabra.length < 2) set[palabra] = true;
+        return set;
+      }
+      function variantesCoinciden(a, b) {
+        return Object.keys(a).some(function (k) { return !!b[k]; });
+      }
+      function cargarPalabrasFiltro() {
+        palabrasFiltroPromesa = sb("palabras_filtro?select=id,palabra,nivel&order=palabra.asc&limit=500")
+          .then(function (rows) { palabrasFiltro = rows || []; palabrasFiltroCargadas = true; return palabrasFiltro; })
+          .catch(function () { palabrasFiltroPromesa = null; return palabrasFiltro; });
+        return palabrasFiltroPromesa;
+      }
+      function asegurarPalabrasFiltro() {
+        if (palabrasFiltroCargadas) return Promise.resolve(palabrasFiltro);
+        if (palabrasFiltroPromesa) return palabrasFiltroPromesa;
+        return cargarPalabrasFiltro();
+      }
+      // Devuelve “grave”, “dudosa” o “limpia” para un texto.
+      function revisarNoticia(texto) {
+        var tokens = normalizarParaFiltro(texto).match(/[a-z]+/g) || [];
+        var variantesTokens = tokens.map(function (t) { return variantesFiltro(t); });
+        // Candidatos extra que solo cruzan fronteras entre tokens: la
+        // palabra disfrazada uniendo tokens vecinos. Un token normal
+        // jamás se parte por dentro, así que una palabra de la lista
+        // escondida dentro de otra (“puto” en “computo”) no dispara.
+        var extras = [];
+        // Letras separadas por espacios o puntos: “p e n d e j o” (o
+        // “p.e.n.d.e.j.o”, que se tokeniza igual) es una corrida de
+        // tokens de una letra; su unión, y cualquier tramo de ella si
+        // la corrida trae más letras, también es candidato.
+        var runStart = -1;
+        function cerrarRun(fin) {
+          if (runStart === -1) return;
+          var corrida = tokens.slice(runStart, fin).join("");
+          runStart = -1;
+          if (corrida.length < 3) return;
+          extras.push(corrida);
+          for (var a = 0; a < corrida.length; a++) {
+            for (var b = a + 3; b <= Math.min(corrida.length, a + 14); b++) extras.push(corrida.slice(a, b));
+          }
+        }
+        tokens.forEach(function (t, i) {
+          if (t.length === 1) { if (runStart === -1) runStart = i; }
+          else cerrarRun(i);
+        });
+        cerrarRun(tokens.length);
+        // La palabra partida en pedazos (“pen de jo”): la unión de 2 a
+        // 4 tokens vecinos también es candidata.
+        for (var i = 0; i < tokens.length; i++) {
+          var acumulado = "";
+          for (var j = i; j < Math.min(tokens.length, i + 4); j++) {
+            acumulado += tokens[j];
+            if (j > i && acumulado.length >= 3 && acumulado.length <= 16) extras.push(acumulado);
+          }
+        }
+        var todos = variantesTokens.concat(extras.map(function (e) { return variantesFiltro(e); }));
+        function contiene(palabra) {
+          var partes = normalizarParaFiltro(palabra).match(/[a-z]+/g) || [];
+          if (!partes.length) return false;
+          if (partes.length === 1) {
+            var buscada = variantesFiltro(partes[0]);
+            return todos.some(function (tv) { return variantesCoinciden(buscada, tv); });
+          }
+          // Frase de la lista: tokens vecinos que coinciden, en orden,
+          // con cada una de sus palabras (con las mismas variantes).
+          var buscadas = partes.map(function (p) { return variantesFiltro(p); });
+          for (var s = 0; s + buscadas.length <= tokens.length; s++) {
+            var ok = true;
+            for (var k = 0; k < buscadas.length; k++) {
+              if (!variantesCoinciden(buscadas[k], variantesTokens[s + k])) { ok = false; break; }
+            }
+            if (ok) return true;
+          }
+          return false;
+        }
+        var grave = palabrasFiltro.some(function (f) { return f.nivel === "grave" && contiene(f.palabra); });
+        if (grave) return "grave";
+        // Los enlaces cuentan como dudosos, aunque su palabra salga de la lista.
+        if (/(https?:\/\/|www\.)/i.test(String(texto || ""))) return "dudosa";
+        var dudosa = palabrasFiltro.some(function (f) { return f.nivel === "dudosa" && contiene(f.palabra); });
+        if (dudosa) return "dudosa";
+        return "limpia";
+      }
+
       /* ---------- Cargas de datos ---------- */
       function cargarNoticias() {
         // La noticia ya es solo texto: la columna evidencia_url dejó de
@@ -1260,7 +1432,9 @@
         // de ellas salen los contadores, la insignia de hoy y las 10 más
         // celebradas de la comunidad; si su lectura falla, el muro se pinta
         // igual, con los contadores en cero.
-        var not = sb("noticias?select=id,texto,tipo,descuento,creado_en,clientes(apodo,iniciales)&order=creado_en.desc&limit=100");
+        // El muro público solo trae noticias publicadas: las retenidas
+        // por el filtro no se ven en ningún lado hasta que se aprueben.
+        var not = sb("noticias?select=id,texto,tipo,descuento,estado,creado_en,clientes(apodo,iniciales)&estado=eq.publicada&order=creado_en.desc&limit=100");
         var rea = sb("reacciones?select=noticia_id,cliente_id,tipo&limit=1000").catch(function () { return null; });
         return Promise.all([not, rea])
           .then(function (res) {
@@ -1283,7 +1457,10 @@
       }
       function cargarMisNoticias() {
         if (!cliente) { misNoticias = []; return Promise.resolve(); }
-        return sb("noticias?select=id,texto,tipo,descuento,creado_en,cliente_id&cliente_id=eq." + cliente.id + "&order=creado_en.desc&limit=50")
+        // Las propias se leen sin filtrar por estado: una retenida se
+        // guarda con descuento 0, así que no gasta el descuento del
+        // día (miNoticiaDeHoy solo cuenta las de descuento > 0).
+        return sb("noticias?select=id,texto,tipo,descuento,estado,creado_en,cliente_id&cliente_id=eq." + cliente.id + "&order=creado_en.desc&limit=50")
           .then(function (rows) { misNoticias = rows || []; renderNoticiaForm(); renderPedirForm(); renderCuenta(); })
           .catch(function () { misNoticias = []; });
       }
@@ -1896,24 +2073,48 @@
         btn.disabled = true; btn.textContent = "Guardando…";
         var yaTiene = !!miNoticiaDeHoy();
         var descuento = yaTiene ? 0 : 10;
-        // La noticia es solo texto: ya no se pide ni se guarda enlace.
-        sb("noticias", { method: "POST", prefer: "return=representation", body: {
-          cliente_id: cliente.id, texto: texto, tipo: "buena", descuento: descuento,
-          evidencia_url: null
-        } }).then(function () {
-          return Promise.all([cargarNoticias(), cargarMisNoticias()]);
-        }).then(function () {
-          var msg = $("noticia-msg");
-          if (msg) {
-            msg.innerHTML = '<p class="note note-ok" role="status" style="margin-top:1rem">' +
-              (descuento > 0
-                ? "¡Gracias por compartir! Tu descuento de " + descuento + "% quedó activo para tu primer pedido de hoy. <a href=\"#pedir\" style=\"font-weight:700;text-decoration:underline;text-underline-offset:4px;color:var(--cempasuchil)\">Usarlo en mi pedido de hoy →</a>"
-                : "¡Gracias por compartir! Tu noticia ya está en el muro de la comunidad.") + '</p>';
+        // Antes de guardar, el filtro automático revisa el texto contra
+        // las listas del Dueño: grave no se guarda, no da descuento y
+        // el aviso pide cambiar las palabras y el mensaje; dudosa se
+        // guarda retenida con descuento 0, así que no gasta el
+        // descuento del día: si el cliente la corrige y publica una
+        // limpia, esa sí lleva su 10%.
+        asegurarPalabrasFiltro().then(function () {
+          var resultado = revisarNoticia(texto);
+          if (resultado === "grave") {
+            var msgG = $("noticia-msg");
+            if (msgG) msgG.innerHTML = '<p class="note note-err" role="alert" style="margin-top:1rem">Tu noticia no se publicó porque tiene palabras no adecuadas, así que no aplica tu 10% de descuento. Cambia las palabras y el mensaje, y vuelve a intentarlo.</p>';
+            btn.disabled = false; btn.textContent = "Compartir mi noticia de hoy";
+            return;
           }
-        }).catch(function () {
-          var msg = $("noticia-msg");
-          if (msg) msg.innerHTML = '<p class="note note-err" role="alert" style="margin-top:1rem">No pudimos guardar tu noticia. Inténtalo de nuevo.</p>';
-          btn.disabled = false; btn.textContent = "Compartir mi noticia de hoy";
+          var estadoNoticia = resultado === "dudosa" ? "retenida" : "publicada";
+          // Retenida = descuento 0 siempre: ni aplica el 10% ni gasta
+          // el descuento del día, aunque sea la primera noticia de hoy.
+          var descuentoNoticia = estadoNoticia === "retenida" ? 0 : descuento;
+          // La noticia es solo texto: ya no se pide ni se guarda enlace.
+          sb("noticias", { method: "POST", prefer: "return=representation", body: {
+            cliente_id: cliente.id, texto: texto, tipo: "buena", descuento: descuentoNoticia,
+            evidencia_url: null, estado: estadoNoticia
+          } }).then(function () {
+            return Promise.all([cargarNoticias(), cargarMisNoticias()]);
+          }).then(function () {
+            var msg = $("noticia-msg");
+            if (msg) {
+              if (estadoNoticia === "retenida") {
+                msg.innerHTML = '<p class="note note-sol" role="status" style="margin-top:1rem">Tu noticia quedó en revisión y se publicará cuando el equipo la apruebe, pero por ahora no aplica tu 10% de descuento. Cambia las palabras y el mensaje para publicarla con tu descuento.</p>';
+              } else {
+                msg.innerHTML = '<p class="note note-ok" role="status" style="margin-top:1rem">' +
+                  (descuentoNoticia > 0
+                    ? "¡Gracias por compartir! Tu descuento de " + descuentoNoticia + "% quedó activo para tu primer pedido de hoy. <a href=\"#pedir\" style=\"font-weight:700;text-decoration:underline;text-underline-offset:4px;color:var(--cempasuchil)\">Usarlo en mi pedido de hoy →</a>"
+                    : "¡Gracias por compartir! Tu noticia ya está en el muro de la comunidad.") + '</p>';
+              }
+            }
+          }).catch(function () {
+            var msg = $("noticia-msg");
+            if (msg) msg.innerHTML = '<p class="note note-err" role="alert" style="margin-top:1rem">No pudimos guardar tu noticia. Inténtalo de nuevo.</p>';
+            var b = $("btn-noticia");
+            if (b) { b.disabled = false; b.textContent = "Compartir mi noticia de hoy"; }
+          });
         });
       }
 
@@ -3062,24 +3263,51 @@
       // y lleva descuento 0 para no tocar la regla de la buena noticia del día.
       // Solo hay dos momentos para compartir: al completar la cuponera y al
       // regalar el café gratis; el avance a mitad de camino ya no se comparte.
+      // Este camino pasa por la misma revisión automática que el formulario
+      // principal (revisarNoticia): grave no se guarda y se muestra el mismo
+      // aviso, sin mostrar la palabra, de que no aplica el 10% y hay que
+      // cambiar las palabras y el mensaje; dudosa se guarda retenida con
+      // descuento 0 (como siempre en este camino), con el aviso de que
+      // quedó en revisión, de que por ahora no aplica el 10% y de que
+      // cambiar las palabras la publica con el descuento, sin gastar el
+      // descuento del día; limpia se publica normal. Ningún texto
+      // llega a la tabla noticias sin pasar por esa revisión.
       function publicarLogroEnMuro(texto, btnId, msgId, etiquetaBoton) {
         if (!cliente) return;
         var btn = $(btnId);
         if (btn) { btn.disabled = true; btn.textContent = "Publicando…"; }
-        sb("noticias", { method: "POST", prefer: "return=representation", body: {
-          cliente_id: cliente.id, texto: texto, tipo: "buena", descuento: 0, evidencia_url: null
-        } }).then(function () {
-          return refrescarMuro();
-        }).then(function () {
+        function restaurarBoton() {
           var b = $(btnId);
           if (b) { b.disabled = false; b.textContent = etiquetaBoton; }
-          var m = $(msgId);
-          if (m) m.innerHTML = '¡Listo! Ya está en el <a href="#noticias" style="font-weight:700;color:var(--cempasuchil);text-decoration:underline;text-underline-offset:4px">muro de buenas noticias</a>, firmado como ' + esc(firma(cliente.apodo, cliente.nombre)) + ".";
-        }).catch(function () {
-          var b = $(btnId);
-          if (b) { b.disabled = false; b.textContent = etiquetaBoton; }
-          var m = $(msgId);
-          if (m) m.textContent = "No pudimos publicarlo en el muro. Inténtalo de nuevo.";
+        }
+        asegurarPalabrasFiltro().then(function () {
+          var resultado = revisarNoticia(texto);
+          if (resultado === "grave") {
+            restaurarBoton();
+            var mG = $(msgId);
+            if (mG) mG.textContent = "Tu noticia no se publicó porque tiene palabras no adecuadas, así que no aplica tu 10% de descuento. Cambia las palabras y el mensaje, y vuelve a intentarlo.";
+            return;
+          }
+          var estadoLogro = resultado === "dudosa" ? "retenida" : "publicada";
+          sb("noticias", { method: "POST", prefer: "return=representation", body: {
+            cliente_id: cliente.id, texto: texto, tipo: "buena", descuento: 0, evidencia_url: null, estado: estadoLogro
+          } }).then(function () {
+            return refrescarMuro();
+          }).then(function () {
+            restaurarBoton();
+            var m = $(msgId);
+            if (m) {
+              if (estadoLogro === "retenida") {
+                m.textContent = "Tu noticia quedó en revisión y se publicará cuando el equipo la apruebe, pero por ahora no aplica tu 10% de descuento. Cambia las palabras y el mensaje para publicarla con tu descuento.";
+              } else {
+                m.innerHTML = '¡Listo! Ya está en el <a href="#noticias" style="font-weight:700;color:var(--cempasuchil);text-decoration:underline;text-underline-offset:4px">muro de buenas noticias</a>, firmado como ' + esc(firma(cliente.apodo, cliente.nombre)) + ".";
+              }
+            }
+          }).catch(function () {
+            restaurarBoton();
+            var m = $(msgId);
+            if (m) m.textContent = "No pudimos publicarlo en el muro. Inténtalo de nuevo.";
+          });
         });
       }
       // Recarga el muro y “Lo bueno de hoy” sin redibujar los formularios:
@@ -3087,7 +3315,7 @@
       // publicado no se borra con un redibujo del formulario de Pedir.
       function refrescarMuro() {
         var muro = Promise.all([
-          sb("noticias?select=id,texto,tipo,descuento,creado_en,clientes(apodo,iniciales)&order=creado_en.desc&limit=100"),
+          sb("noticias?select=id,texto,tipo,descuento,estado,creado_en,clientes(apodo,iniciales)&estado=eq.publicada&order=creado_en.desc&limit=100"),
           sb("reacciones?select=noticia_id,cliente_id,tipo&limit=1000").catch(function () { return null; })
         ]).then(function (res) {
             noticiasAll = res[0] || [];
@@ -3096,7 +3324,7 @@
           })
           .catch(function () { /* el muro se queda como estaba */ });
         var mias = cliente
-          ? sb("noticias?select=id,texto,tipo,descuento,creado_en,cliente_id&cliente_id=eq." + cliente.id + "&order=creado_en.desc&limit=50")
+          ? sb("noticias?select=id,texto,tipo,descuento,estado,creado_en,cliente_id&cliente_id=eq." + cliente.id + "&order=creado_en.desc&limit=50")
               .then(function (rows) { misNoticias = rows || []; })
               .catch(function () { /* las propias se quedan como estaban */ })
           : Promise.resolve();
@@ -3558,7 +3786,7 @@
             : soyBarista()
               ? 'Tu panel trae solo los pedidos de hoy, con su buena noticia y su descuento. <a href="#equipo">Abrir el panel de barista →</a>'
               : 'En tu panel confirmas y cobras pedidos, marcas la entrega y buscas clientes por correo, teléfono o nombre. <a href="#equipo">Abrir el panel de cajero →</a>';
-          equipoHtml = '<div class="role-box" role="status"><p class="font-display" style="font-size:1.125rem;font-weight:800;margin:0">Tu rol en Cualli: ' + esc(rolLabel(cliente.rol)) + '</p><p style="margin-top:0.25rem;color:rgba(255,244,220,0.9)">' + desc + '</p></div>';
+          equipoHtml = '<div class="role-box" id="role-box"><button type="button" class="role-box-toggle" id="btn-rol-toggle" aria-expanded="false" aria-controls="role-box-body"><span class="font-display" style="font-size:1.125rem;font-weight:800">Tu rol en Cualli: ' + esc(rolLabel(cliente.rol)) + '</span><span class="role-box-chevron" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" focusable="false"><path d="M5 7.5 10 12.5 15 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button><div class="role-box-body" id="role-box-body"><div class="role-box-body-inner"><p style="margin:0;padding:0 1.25rem 1rem;color:rgba(255,244,220,0.9)">' + desc + '</p></div></div></div>';
         } else if (!hayAdmin) {
           equipoHtml = '<form class="owner-box" id="form-dueno"><h4 class="font-display" style="font-size:1.125rem;font-weight:800;color:var(--cafetal);margin:0">¿Eres el dueño de Cualli?</h4>' +
             '<p style="margin-top:0.25rem;line-height:1.6">Este portal todavía no tiene dueño. Si esta es tu cuenta, activa tu acceso: solo la primera cuenta puede hacerlo.</p>' +
@@ -3600,6 +3828,18 @@
             '</div></div>' +
         '</div>';
         $("btn-salir").addEventListener("click", cerrarSesion);
+        var btnRol = $("btn-rol-toggle");
+        if (btnRol) {
+          var bodyRol = $("role-box-body");
+          if (bodyRol) bodyRol.inert = true;
+          btnRol.addEventListener("click", function () {
+            var boxRol = $("role-box");
+            var abierto = btnRol.getAttribute("aria-expanded") === "true";
+            btnRol.setAttribute("aria-expanded", abierto ? "false" : "true");
+            if (boxRol) boxRol.classList.toggle("expanded", !abierto);
+            if (bodyRol) bodyRol.inert = abierto;
+          });
+        }
         $("form-envio").addEventListener("submit", onGuardarEnvio);
         $("form-pass").addEventListener("submit", onCambiarPass);
         $("form-correo").addEventListener("submit", onCambiarCorreo);
@@ -3814,13 +4054,18 @@
         Promise.all([
           sb("pedidos?select=id,cafe,cantidad,direccion_envio,modo_entrega,es_regalo,regalo_para,regalo_relacion,regalo_mensaje,descuento,estado,cobrado,creado_en,cliente_id,noticia_id,invitado_nombre,invitado_telefono,clientes(nombre,correo),noticias(texto,tipo)&order=creado_en.desc&limit=100"),
           sb("clientes?select=id,nombre,correo,telefono,apodo,rol,creado_en&order=creado_en.asc&limit=200"),
-          sb("noticias?select=id,texto,tipo,descuento,creado_en,cliente_id,clientes(nombre,apodo,iniciales)&order=creado_en.desc&limit=30"),
+          sb("noticias?select=id,texto,tipo,descuento,estado,creado_en,cliente_id,clientes(nombre,apodo,iniciales)&order=creado_en.desc&limit=100"),
           sb("solicitudes_evento?select=id,nombre,contacto,fecha,lugar,personas,tipo_evento,rotulados,tipo_rotulo,logo_url,estado,creado_en&order=creado_en.desc&limit=50").catch(function () { return []; }),
           sb("codigos_cuponera?select=id,codigo,usado,usado_por,usado_en,creado_en&order=creado_en.desc&limit=500").catch(function () { return []; }),
           sb("cafes_temporada?select=id,nombre,descripcion,precio,orden,creado_en&order=orden.asc,creado_en.asc").catch(function () { return []; }),
-          sb("menu?select=id,nombre,descripcion,categoria,precio,foto_url,activo&activo=eq.true&order=creado_en.asc").catch(function () { return []; })
+          sb("menu?select=id,nombre,descripcion,categoria,precio,foto_url,activo&activo=eq.true&order=creado_en.asc").catch(function () { return []; }),
+          sb("palabras_filtro?select=id,palabra,nivel,creado_en&order=palabra.asc&limit=500").catch(function () { return []; })
         ]).then(function (res) {
-          var pedidos = res[0] || [], clientes = res[1] || [], noticias = res[2] || [], solicitudes = res[3] || [], codigos = res[4] || [], temporadaPanel = res[5] || [], menuPanel = res[6] || [];
+          var pedidos = res[0] || [], clientes = res[1] || [], noticias = res[2] || [], solicitudes = res[3] || [], codigos = res[4] || [], temporadaPanel = res[5] || [], menuPanel = res[6] || [], palabrasPanel = res[7] || [];
+          // La lista vigente del filtro queda también en la variable que
+          // usa la revisión al publicar, para que un cambio del Dueño
+          // aplique sin recargar la página.
+          palabrasFiltro = palabrasPanel; palabrasFiltroCargadas = true;
           codigosPanel = codigos;
           var nombrePorId = {};
           clientes.forEach(function (c) { nombrePorId[c.id] = c.nombre; });
@@ -3866,7 +4111,11 @@
               '<div class="meta">Firma en el muro como ' + esc(firma(c.apodo, c.nombre)) + ' · Cuponera: ' + cup.sellos + ' café(s)' + (cup.gratisDisponibles > 0 ? ', ' + cup.gratisDisponibles + ' gratis ganado(s)' : "") + (cup.siguienteGratis ? ', el siguiente es gratis' : "") + '</div></div>' +
               '<label style="font-size:0.8rem;font-weight:700">Rol <select class="input" style="width:auto;display:inline-block;padding:0.4rem 0.6rem" data-rol="' + c.id + '">' + rolOpts + '</select></label></div>';
           }).join("") + '</div>' : '<p class="mt-4 muted">Todavía no hay clientes registrados.</p>';
-          var noticiasHtml = noticias.length ? '<div class="rows">' + noticias.map(function (n) {
+          // El muro del panel se separa por estado: las retenidas por el
+          // filtro esperan en “En revisión” y las demás son las publicadas.
+          var noticiasPublicadas = noticias.filter(function (n) { return n.estado !== "retenida"; });
+          var noticiasRetenidas = noticias.filter(function (n) { return n.estado === "retenida"; });
+          var noticiasHtml = noticiasPublicadas.length ? '<div class="rows">' + noticiasPublicadas.map(function (n) {
             var cli = n.clientes || {};
             return '<div class="row-card"><div><strong>' + esc(cli.nombre || "") + '</strong> <span class="meta">firma como ' + esc(firmaDeNoticia(n)) + '</span>' +
               (n.descuento > 0 ? ' <span class="chip chip-sol">−' + n.descuento + '%</span>' : "") +
@@ -3874,6 +4123,38 @@
               '<div class="meta">' + esc(tipoLabel(n.tipo)) + ' · ' + esc(formatFecha(n.creado_en)) + '</div></div>' +
               '<button type="button" class="toggle-btn" data-borrar-noticia="' + n.id + '">Eliminar del muro</button></div>';
           }).join("") + '</div>' : '<p class="mt-4 muted">Todavía no hay buenas noticias.</p>';
+          var retenidasHtml = noticiasRetenidas.length ? '<div class="rows">' + noticiasRetenidas.map(function (n) {
+            var cli = n.clientes || {};
+            return '<div class="row-card"><div><strong>' + esc(cli.nombre || "") + '</strong> <span class="meta">firma como ' + esc(firmaDeNoticia(n)) + '</span>' +
+              ' <span class="chip chip-sol">En revisión</span>' +
+              (n.descuento > 0 ? ' <span class="chip chip-sol">−' + n.descuento + '%</span>' : "") +
+              '<div style="margin-top:0.25rem">“' + esc(n.texto) + '”</div>' +
+              '<div class="meta">' + esc(tipoLabel(n.tipo)) + ' · ' + esc(formatFecha(n.creado_en)) + '</div></div>' +
+              '<div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap">' +
+              '<button type="button" class="toggle-btn" data-aprobar-noticia="' + n.id + '">Aprobar</button>' +
+              '<button type="button" class="toggle-btn" data-borrar-noticia="' + n.id + '">Borrar</button></div></div>';
+          }).join("") + '</div>' : '<p class="mt-4 muted">No hay noticias en revisión.</p>';
+          // Palabras no permitidas: las dos listas del filtro automático.
+          // Agregar y quitar escribe en palabras_filtro (solo el Dueño,
+          // por RLS) y la revisión al publicar usa la lista al momento.
+          function listaPalabrasHtml(nivel) {
+            var lista = palabrasPanel.filter(function (p) { return p.nivel === nivel; });
+            if (!lista.length) return '<p class="mt-4 muted">No hay palabras en esta lista.</p>';
+            return '<div class="palabra-chips">' + lista.map(function (p) {
+              return '<span class="palabra-chip">' + esc(p.palabra) + '<button type="button" data-quitar-palabra="' + p.id + '" aria-label="Quitar la palabra ' + esc(p.palabra) + '">×</button></span>';
+            }).join("") + '</div>';
+          }
+          function formPalabraHtml(nivel, etiqueta) {
+            return '<form data-form-palabra="' + nivel + '" style="margin-top:0.75rem;display:flex;flex-wrap:wrap;gap:0.75rem;align-items:flex-end">' +
+              '<div style="flex:1;min-width:12rem"><label class="label" for="palabra-' + nivel + '">Agregar palabra ' + etiqueta + '</label>' +
+              '<input id="palabra-' + nivel + '" class="input" type="text" placeholder="Escribe la palabra" autocomplete="off" /></div>' +
+              '<button type="submit" class="btn btn-cafetal btn-sm">Agregar</button></form>';
+          }
+          var h4Admin = ' class="font-display" style="margin-top:2rem;font-size:1.25rem;font-weight:800"';
+          var palabrasHtml = '<div id="palabras-msg">' + (palabrasAviso ? '<p class="note note-ok" role="status" style="margin-top:1rem">' + esc(palabrasAviso) + '</p>' : "") + '</div>' +
+            '<h4' + h4Admin + '>Graves — se bloquean</h4>' + listaPalabrasHtml("grave") + formPalabraHtml("grave", "grave") +
+            '<h4' + h4Admin + '>Dudosas — quedan en revisión</h4>' + listaPalabrasHtml("dudosa") + formPalabraHtml("dudosa", "dudosa");
+          palabrasAviso = "";
           var eventosHtml = solicitudes.length ? '<div class="rows">' + solicitudes.map(function (s) {
             var esRot = s.rotulados === true || s.rotulados === "true" || s.rotulados === "t";
             var noRot = s.rotulados === false || s.rotulados === "false" || s.rotulados === "f";
@@ -3971,7 +4252,10 @@
             moduloAdminHtml("temporada", '<h3' + h3Admin + '>Cafés de temporada</h3>' + temporadaHtml) +
             moduloAdminHtml("codigos", '<h3' + h3Admin + '>Códigos para pedidos por plataforma</h3>' + codigosHtml) +
             moduloAdminHtml("eventos", '<h3' + h3Admin + '>Solicitudes de “Cualli en tu evento”</h3>' + eventosHtml) +
-            moduloAdminHtml("muro", '<h3' + h3Admin + '>Moderar el muro de noticias</h3>' + noticiasHtml);
+            moduloAdminHtml("muro", '<h3' + h3Admin + '>Moderar el muro de noticias</h3>' +
+              '<h4' + h4Admin + '>En revisión</h4>' + retenidasHtml +
+              '<h4' + h4Admin + '>Publicadas</h4>' + noticiasHtml +
+              '<h4' + h4Admin + '>Palabras no permitidas</h4>' + palabrasHtml);
           Array.prototype.forEach.call(box.querySelectorAll("[data-admin-tab]"), function (b) {
             b.addEventListener("click", function () { activarTabAdmin(b.getAttribute("data-admin-tab")); });
           });
@@ -4179,6 +4463,64 @@
             b.addEventListener("click", function () {
               sb("noticias?id=eq." + b.getAttribute("data-borrar-noticia"), { method: "DELETE" })
                 .then(function () { cargarNoticias(); cargarPanelAdmin(); });
+            });
+          });
+          // Aprobar una retenida: pasa a publicada y aparece en el muro.
+          // Su descuento se queda en 0 (así se guardó): aprobarla no
+          // devuelve el 10% de ese día.
+          Array.prototype.forEach.call(box.querySelectorAll("[data-aprobar-noticia]"), function (b) {
+            b.addEventListener("click", function () {
+              b.disabled = true;
+              sb("noticias?id=eq." + b.getAttribute("data-aprobar-noticia"), { method: "PATCH", body: { estado: "publicada" } })
+                .then(function () { cargarNoticias(); cargarPanelAdmin(); })
+                .catch(function () { b.disabled = false; cargarPanelAdmin(); });
+            });
+          });
+          // Palabras no permitidas: quitar de la lista (la revisión al
+          // publicar relee la lista, así que el cambio aplica al momento).
+          Array.prototype.forEach.call(box.querySelectorAll("[data-quitar-palabra]"), function (b) {
+            b.addEventListener("click", function () {
+              b.disabled = true;
+              sb("palabras_filtro?id=eq." + b.getAttribute("data-quitar-palabra"), { method: "DELETE" })
+                .then(function () {
+                  palabrasAviso = "Palabra quitada de la lista.";
+                  palabrasFiltroCargadas = false; palabrasFiltroPromesa = null;
+                  return asegurarPalabrasFiltro();
+                })
+                .then(function () { cargarPanelAdmin(); })
+                .catch(function () { b.disabled = false; cargarPanelAdmin(); });
+            });
+          });
+          Array.prototype.forEach.call(box.querySelectorAll("[data-form-palabra]"), function (f) {
+            f.addEventListener("submit", function (ev) {
+              ev.preventDefault();
+              var nivel = f.getAttribute("data-form-palabra");
+              var input = f.querySelector("#palabra-" + nivel);
+              var palabra = ((input || {}).value || "").trim();
+              var msgP = $("palabras-msg");
+              if (!palabra) {
+                if (msgP) msgP.innerHTML = '<p class="note note-err" role="alert" style="margin-top:1rem">Escribe la palabra que quieres agregar.</p>';
+                return;
+              }
+              var norm = normalizarPalabra(palabra);
+              var repetida = palabrasFiltro.some(function (p) { return normalizarPalabra(p.palabra) === norm; });
+              if (repetida) {
+                if (msgP) msgP.innerHTML = '<p class="note note-err" role="alert" style="margin-top:1rem">Esa palabra ya está en las listas.</p>';
+                return;
+              }
+              var btnP = f.querySelector('button[type="submit"]');
+              if (btnP) { btnP.disabled = true; btnP.textContent = "Agregando…"; }
+              sb("palabras_filtro", { method: "POST", prefer: "return=minimal", body: { palabra: palabra, nivel: nivel } })
+                .then(function () {
+                  palabrasAviso = "“" + palabra + "” quedó en la lista de " + (nivel === "grave" ? "graves" : "dudosas") + ".";
+                  palabrasFiltroCargadas = false; palabrasFiltroPromesa = null;
+                  return asegurarPalabrasFiltro();
+                })
+                .then(function () { cargarPanelAdmin(); })
+                .catch(function () {
+                  if (msgP) msgP.innerHTML = '<p class="note note-err" role="alert" style="margin-top:1rem">No pudimos agregar la palabra. Inténtalo de nuevo.</p>';
+                  if (btnP) { btnP.disabled = false; btnP.textContent = "Agregar"; }
+                });
             });
           });
           Array.prototype.forEach.call(box.querySelectorAll("[data-ev-estado]"), function (sel) {
@@ -4452,6 +4794,7 @@
         }, 350);
       }
       cargarNoticias();
+      cargarPalabrasFiltro();
       cargarCafesTemporada();
       cargarMenu();
       cargarHayAdmin();
