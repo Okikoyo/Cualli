@@ -539,6 +539,7 @@
       .frase-chip.on { background: var(--cafetal); border-color: var(--cafetal); color: var(--masa); }
       /* Modo de entrega en el pedido: 3 opciones elegibles */
       .entrega-opts { display: grid; gap: 0.5rem; margin-top: 0.25rem; }
+      @media (min-width: 640px) { .entrega-opts.dos { grid-template-columns: 1fr 1fr; } }
       .entrega-opt { display: flex; align-items: center; gap: 0.625rem; width: 100%; text-align: left; border: 2px solid rgba(59,34,24,0.25); background: #fff; border-radius: 0.75rem; padding: 0.75rem 1rem; cursor: pointer; font-family: var(--font-body); font-size: 1rem; font-weight: 700; color: var(--cacao); }
       .entrega-opt[aria-checked="true"] { border-color: var(--cacao); background: rgba(242,168,29,0.25); }
       .entrega-opt .dot { flex-shrink: 0; height: 1.125rem; width: 1.125rem; border-radius: 999px; border: 2px solid var(--cacao); }
@@ -796,7 +797,7 @@
       <section id="regalar" class="section hidden" style="padding-top:0" aria-label="Regalar un café">
         <h2 class="title">Regala un café</h2>
         <p class="lead">Regala un café cuando quieras, a quien quieras.</p>
-        <div id="regalar-body" style="margin-top:1.5rem;max-width:44rem"></div>
+        <div id="regalar-body" style="margin-top:1.5rem;max-width:56rem"></div>
       </section>
 
       <!-- Cuponera -->
@@ -3968,20 +3969,27 @@
         }).join("");
         box.innerHTML = '<form class="form-card" id="form-regalo"><h3>Un café de regalo, hoy mismo</h3>' +
           '<p style="margin-top:0.5rem;line-height:1.6;color:rgba(59,34,24,0.75)">Se paga normal, como un pedido más, y queda marcado como regalo. El café gratis de tu cuponera sigue siendo el premio del número 11.</p>' +
-          '<div class="field" style="margin-top:1rem"><label class="label" for="rg-cafe">¿Qué café le regalas?</label>' +
+          '<p class="step-head" style="margin-top:1.25rem">El café</p>' +
+          '<div class="grid-2" style="margin-top:0.75rem">' +
+          '<div><label class="label" for="rg-cafe">¿Qué café le regalas?</label>' +
           '<select id="rg-cafe" class="input">' + opts + '</select></div>' +
-          '<div class="field"><label class="label" for="rg-cantidad">¿Cuántos?</label>' +
-          '<input id="rg-cantidad" class="input" type="number" min="1" max="50" step="1" value="' + rgCantidad + '" style="max-width:8rem" /></div>' +
-          '<p class="hint" id="rg-total" role="status">Total del regalo: <strong>' + total + '</strong></p>' +
-          '<div class="field"><label class="label" for="rg-para">¿A quién se lo regalas?</label>' +
+          '<div><label class="label" for="rg-cantidad">¿Cuántos?</label>' +
+          '<input id="rg-cantidad" class="input" type="number" min="1" max="50" step="1" value="' + rgCantidad + '" /></div>' +
+          '</div>' +
+          '<p class="note note-sol" id="rg-total" role="status" style="margin-top:1rem">Total del regalo: <strong>' + total + '</strong></p>' +
+          '<p class="step-head">Para quién</p>' +
+          '<div class="grid-2" style="margin-top:0.75rem">' +
+          '<div><label class="label" for="rg-para">¿A quién se lo regalas?</label>' +
           '<input id="rg-para" class="input" placeholder="Nombre de la persona" autocomplete="off" value="' + esc(rgParaTxt) + '" /></div>' +
-          '<div class="field"><label class="label" for="rg-relacion">¿Qué es de ti?</label>' +
+          '<div><label class="label" for="rg-relacion">¿Qué es de ti?</label>' +
           '<select id="rg-relacion" class="input">' + relacionesOpts(rgRelacionTxt) + '</select></div>' +
+          '</div>' +
           '<div class="field"><label class="label" for="rg-mensaje">Unas palabras para esa persona</label>' +
           frasesHtml(rgMensajeTxt) +
           '<textarea id="rg-mensaje" class="input" rows="2" placeholder="Elige una frase o escribe las tuyas" style="margin-top:0.5rem">' + esc(rgMensajeTxt) + '</textarea></div>' +
-          '<div class="field"><span class="label" id="rg-entrega-label">¿Cómo lo recibe?</span>' +
-          '<div class="entrega-opts" role="radiogroup" aria-labelledby="rg-entrega-label">' +
+          '<p class="step-head">La entrega</p>' +
+          '<div class="field" style="margin-top:0.75rem"><span class="label" id="rg-entrega-label">¿Cómo lo recibe?</span>' +
+          '<div class="entrega-opts dos" role="radiogroup" aria-labelledby="rg-entrega-label">' +
           '<button type="button" role="radio" aria-checked="' + (rgModoEntrega === "envio" ? "true" : "false") + '" class="entrega-opt' + (rgModoEntrega === "envio" ? " on" : "") + '" data-rg-entrega="envio"><span class="dot" aria-hidden="true"></span>Se lo enviamos a su dirección</button>' +
           '<button type="button" role="radio" aria-checked="' + (rgModoEntrega === "recolecto" ? "true" : "false") + '" class="entrega-opt' + (rgModoEntrega === "recolecto" ? " on" : "") + '" data-rg-entrega="recolecto"><span class="dot" aria-hidden="true"></span>Pasa por él a la cafetería</button>' +
           '</div>' +
@@ -4628,7 +4636,7 @@
             '<div class="field"><label class="label" for="r-direccion">Dirección de envío</label><textarea id="r-direccion" class="input" rows="2" placeholder="Calle, número, colonia y ciudad" autocomplete="street-address"></textarea><p class="err hidden" id="err-r-direccion" role="alert"></p></div>' +
             '<div class="field"><label class="label" for="r-contrasena">Crea tu contraseña</label><input id="r-contrasena" class="input" type="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password" /><p class="err hidden" id="err-r-contrasena" role="alert"></p></div>' +
             '<p class="hint">Al crear tu cuenta te enviamos un correo para confirmarla; con eso ya puedes entrar.</p>' +
-            '<div class="field"><label style="display:flex;gap:0.625rem;align-items:flex-start;cursor:pointer;line-height:1.55;font-size:0.9375rem"><input type="checkbox" id="r-privacidad" style="margin-top:0.25rem;width:1.125rem;height:1.125rem;flex:none;accent-color:var(--cafetal)" /><span>Cualli (Okikoyo Cordova Ambrosio, con domicilio en San Pablo 818, San Antonio Providencia, Mineral de la Reforma, Hidalgo) es responsable de tus datos. He leído el aviso de privacidad y acepto que mis datos (nombre, correo, teléfono y dirección de envío) se usen solo para mi cuenta, mis pedidos y mi cuponera. Entiendo que mi buena noticia puede publicarse en el muro y que solo el primer pedido del día lleva descuento. Puedes consultar el aviso completo en el enlace “<a href="#privacidad" class="link-cafetal">Aviso de privacidad</a>”.</span></label><p class="err hidden" id="err-r-privacidad" role="alert"></p></div>' +
+            '<div class="field"><label style="display:flex;gap:0.625rem;align-items:center;cursor:pointer;line-height:1.55;font-size:0.9375rem"><input type="checkbox" id="r-privacidad" style="width:1.125rem;height:1.125rem;flex:none;accent-color:var(--cafetal)" /><span>Acepto el aviso de privacidad. <a href="#privacidad" class="link-cafetal">Ver aviso</a></span></label><p class="err hidden" id="err-r-privacidad" role="alert"></p></div>' +
             '<div id="registro-msg"></div>' +
             '<button type="submit" class="btn btn-cacao" style="margin-top:1.5rem" id="btn-registro">Crear mi cuenta</button></form>' +
           '<form class="dark-card" id="form-login"><h3>Ya tengo cuenta</h3>' +
@@ -5453,7 +5461,7 @@
         var box = $("admin-body");
         box.innerHTML = '<h2 class="font-display" style="font-size:1.875rem;font-weight:800;margin:0">Panel de dueño</h2><p class="mt-4 muted">Cargando el resumen del portal…</p>';
         Promise.all([
-          sb("pedidos?select=id,folio,cafe,cantidad,direccion_envio,modo_entrega,es_regalo,regalo_para,regalo_relacion,regalo_mensaje,descuento,propina,detalle_precios,estado,cobrado,repartidor_id,reparto_iniciado_en,creado_en,cliente_id,noticia_id,invitado_nombre,invitado_telefono,clientes(nombre,correo),noticias(texto,tipo)&order=creado_en.desc&limit=100"),
+          sb("pedidos?select=id,folio,cafe,cantidad,direccion_envio,modo_entrega,es_regalo,regalo_para,regalo_relacion,regalo_mensaje,descuento,propina,detalle_precios,estado,cobrado,repartidor_id,reparto_iniciado_en,creado_en,cliente_id,noticia_id,invitado_nombre,invitado_telefono,clientes!pedidos_cliente_id_fkey(nombre,correo),noticias(texto,tipo)&order=creado_en.desc&limit=100"),
           sb("clientes?select=id,nombre,correo,telefono,apodo,rol,creado_en&order=creado_en.asc&limit=200"),
           sb("noticias?select=id,texto,tipo,descuento,estado,creado_en,cliente_id,clientes(nombre,apodo,iniciales)&order=creado_en.desc&limit=100"),
           sb("solicitudes_evento?select=id,nombre,contacto,fecha,lugar,personas,tipo_evento,rotulados,tipo_rotulo,logo_url,estado,creado_en&order=creado_en.desc&limit=50").catch(function () { return []; }),
@@ -6163,7 +6171,7 @@
       function cargarPanelRepartidor() {
         var box = $("equipo-body");
         box.innerHTML = '<h2 class="font-display" style="font-size:1.875rem;font-weight:800;margin:0">Panel de repartidor</h2><p class="mt-4 muted">Cargando tus entregas…</p>';
-        var url = "pedidos?select=id,folio,cafe,cantidad,direccion_envio,modo_entrega,descuento,propina,detalle_precios,estado,cobrado,reparto_iniciado_en,creado_en,cliente_id,invitado_nombre,invitado_telefono,clientes(nombre,telefono)&repartidor_id=eq." + cliente.id + "&order=creado_en.desc&limit=100";
+        var url = "pedidos?select=id,folio,cafe,cantidad,direccion_envio,modo_entrega,descuento,propina,detalle_precios,estado,cobrado,reparto_iniciado_en,creado_en,cliente_id,invitado_nombre,invitado_telefono,clientes!pedidos_cliente_id_fkey(nombre,telefono)&repartidor_id=eq." + cliente.id + "&order=creado_en.desc&limit=100";
         sb(url).then(function (pedidos) {
           pedidos = pedidos || [];
           panelFirmaPedidos = firmaPedidosPanel(pedidos);
@@ -6220,7 +6228,7 @@
         if (soyRepartidor()) { cargarPanelRepartidor(); return; }
         var esBarista = soyBarista();
         box.innerHTML = '<h2 class="font-display" style="font-size:1.875rem;font-weight:800;margin:0">Panel de ' + esc(rolCorto(cliente.rol).toLowerCase()) + '</h2><p class="mt-4 muted">Cargando pedidos…</p>';
-        var url = "pedidos?select=id,folio,cafe,cantidad,direccion_envio,modo_entrega,es_regalo,regalo_para,regalo_relacion,regalo_mensaje,descuento,propina,detalle_precios,estado,cobrado,repartidor_id,reparto_iniciado_en,creado_en,cliente_id,invitado_nombre,invitado_telefono,noticias(texto,tipo),clientes(nombre,correo,telefono)&order=creado_en.desc&limit=100";
+        var url = "pedidos?select=id,folio,cafe,cantidad,direccion_envio,modo_entrega,es_regalo,regalo_para,regalo_relacion,regalo_mensaje,descuento,propina,detalle_precios,estado,cobrado,repartidor_id,reparto_iniciado_en,creado_en,cliente_id,invitado_nombre,invitado_telefono,noticias(texto,tipo),clientes!pedidos_cliente_id_fkey(nombre,correo,telefono)&order=creado_en.desc&limit=100";
         // El cajero lee la lista de repartidores (solo id y nombre)
         // para asignar el reparto de los pedidos listos; el barista
         // también la lee, para mostrar quién lleva cada reparto que
