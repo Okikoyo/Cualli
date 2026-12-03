@@ -2396,6 +2396,7 @@
           a.classList.toggle("tab-link-on", a.getAttribute("data-tab-link") === vistaActual);
         });
         if (vistaActual === "principal") { iniciarCarrusel(); iniciarCarruselCom(); } else { detenerCarrusel(); detenerCarruselCom(); }
+        if (vistaActual === "panel") panelConsultar();
         if (!sinScroll) window.scrollTo(0, 0);
         try { history.replaceState(null, "", vistaActual === "eventos" ? "#evento" : vistaActual === "cuenta" ? "#cuenta" : vistaActual === "menu" ? "#menu-completo" : vistaActual === "panel" ? ((soyBarista() || soyCajero()) ? "#equipo" : "#admin") : "#inicio"); } catch (e) { /* sin historial disponible */ }
       }
@@ -4741,10 +4742,72 @@
       }
       function renderPaneles() {
         var secAdmin = $("admin"), secEquipo = $("equipo");
-        if (soyAdmin()) { secAdmin.classList.remove("hidden"); secEquipo.classList.add("hidden"); cargarPanelAdmin(); }
-        else if (soyBarista() || soyCajero()) { secEquipo.classList.remove("hidden"); secAdmin.classList.add("hidden"); cargarPanelEquipo(); }
-        else { secAdmin.classList.add("hidden"); secEquipo.classList.add("hidden"); }
+        if (soyAdmin()) { secAdmin.classList.remove("hidden"); secEquipo.classList.add("hidden"); cargarPanelAdmin(); panelProgramar(); }
+        else if (soyBarista() || soyCajero()) { secEquipo.classList.remove("hidden"); secAdmin.classList.add("hidden"); cargarPanelEquipo(); panelProgramar(); }
+        else { secAdmin.classList.add("hidden"); secEquipo.classList.add("hidden"); panelDetener(); panelFirmaPedidos = null; }
       }
+      /* ---------- Pedidos en vivo en los paneles del equipo ----------
+         Los paneles leen los pedidos una sola vez al entrar (y tras
+         cada acción del propio equipo); sin nada más, un pedido nuevo
+         de un cliente no se veía hasta recargar la página. Por eso,
+         con la vista del Panel abierta, la página revisa cada 10
+         segundos una huella ligera de los últimos pedidos (id, estado
+         y cobrado): si la huella no cambió, no se repinta nada; si
+         cambió —llegó un pedido nuevo o alguien del equipo movió un
+         estado o un cobro— el panel se vuelve a cargar solo, sin
+         recargar la página. La recarga se aplaza al siguiente ciclo
+         si el equipo está escribiendo en el panel (buscador por folio,
+         formularios del menú o de temporada, fechas de estadísticas),
+         tiene abierta la confirmación de “¿Seguro que deseas
+         continuar?” o está imprimiendo códigos, para no borrarle lo
+         que lleva a medias. Al entrar a la vista del Panel también se
+         hace una revisión inmediata (ver mostrarVista). */
+      var PANEL_INTERVALO_MS = 10000; // cada cuántos ms se revisan los pedidos del panel
+      var panelTimer = null;          // temporizador de la revisión del panel
+      var panelConsultando = false;   // hay una revisión en curso
+      var panelFirmaPedidos = null;   // huella de los pedidos ya pintados en el panel
+      function firmaPedidosPanel(lista) {
+        return JSON.stringify((lista || []).map(function (p) {
+          return [String(p.id), p.estado || "", p.cobrado ? 1 : 0];
+        }));
+      }
+      function panelOcupado() {
+        var vista = $("vista-panel");
+        if (!vista) return false;
+        if (document.body.classList.contains("imprimiendo-codigos")) return true;
+        if (vista.querySelector('[role="alertdialog"]')) return true;
+        var ae = document.activeElement;
+        if (ae && vista.contains(ae)) {
+          var tag = ae.tagName;
+          if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+        }
+        return false;
+      }
+      function panelConsultar() {
+        if (!soyAdmin() && !soyBarista() && !soyCajero()) { panelDetener(); return; }
+        if (panelConsultando || document.hidden) return;
+        if (vistaActual !== "panel") return;
+        if (panelFirmaPedidos === null) { renderPaneles(); return; }
+        panelConsultando = true;
+        sb("pedidos?select=id,estado,cobrado&order=creado_en.desc&limit=100")
+          .then(function (rows) {
+            panelConsultando = false;
+            var nueva = firmaPedidosPanel(rows || []);
+            if (nueva === panelFirmaPedidos) return;
+            // Cambió algo, pero si el equipo está a medias en el panel
+            // la recarga espera al siguiente ciclo: la huella vieja se
+            // conserva, así que el cambio sigue pendiente.
+            if (panelOcupado()) return;
+            panelFirmaPedidos = nueva;
+            if (soyAdmin()) cargarPanelAdmin(); else cargarPanelEquipo();
+          })
+          .catch(function () { panelConsultando = false; });
+      }
+      function panelProgramar() {
+        if (panelTimer) return;
+        panelTimer = setInterval(panelConsultar, PANEL_INTERVALO_MS);
+      }
+      function panelDetener() { if (panelTimer) { clearInterval(panelTimer); panelTimer = null; } }
       // Opciones del desplegable de categoría del panel del menú: las
       // tres categorías de la carta, con su nombre visible.
       function opcionesCategoriaMenu(sel) {
@@ -5109,6 +5172,7 @@
           sb("pedidos?select=id,cafe,cantidad,descuento,estado,modo_entrega,creado_en,cliente_id&order=creado_en.desc&limit=1000").catch(function () { return null; })
         ]).then(function (res) {
           var pedidos = res[0] || [], clientes = res[1] || [], noticias = res[2] || [], solicitudes = res[3] || [], codigos = res[4] || [], temporadaPanel = res[5] || [], menuPanel = res[6] || [], palabrasPanel = res[7] || [];
+          panelFirmaPedidos = firmaPedidosPanel(pedidos);
           statsPedidosCache = (res[8] && res[8].length) ? res[8] : pedidos;
           statsMenuPanelCache = menuPanel;
           statsTemporadaCache = (temporadaPanel || []).map(function (t) {
@@ -5745,6 +5809,7 @@
         var url = "pedidos?select=id,folio,cafe,cantidad,direccion_envio,modo_entrega,es_regalo,regalo_para,regalo_relacion,regalo_mensaje,descuento,propina,detalle_precios,estado,cobrado,creado_en,cliente_id,invitado_nombre,invitado_telefono,noticias(texto,tipo),clientes(nombre,correo,telefono)&order=creado_en.desc&limit=100";
         sb(url).then(function (pedidos) {
           pedidos = pedidos || [];
+          panelFirmaPedidos = firmaPedidosPanel(pedidos);
           if (esBarista) {
             var hoy = pedidos.filter(function (p) { return esHoy(p.creado_en); });
             function filasBaristaHtml(lista) {
