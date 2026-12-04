@@ -1471,11 +1471,6 @@
         var cli = (p && p.clientes) || {};
         var esMio = !!(cliente && p && p.cliente_id && String(p.cliente_id) === String(cliente.id));
         var nombre = String(opts.clienteNombre || cli.nombre || (p && p.invitado_nombre) || (esMio ? cliente.nombre : "") || "").trim();
-        var contactoPartes = [];
-        var correoC = String(opts.clienteCorreo || cli.correo || (esMio ? cliente.correo : "") || "").trim();
-        var telC = String(opts.clienteTelefono || cli.telefono || (p && p.invitado_telefono) || (esMio ? cliente.telefono : "") || "").trim();
-        if (correoC) contactoPartes.push(correoC);
-        if (telC) contactoPartes.push(telC);
         var pctDesc = Number((p && p.descuento) || 0) || 0;
         var items, subtotal, descuentoMonto;
         // Precios exactos del pedido: los renglones recién capturados
@@ -1507,7 +1502,7 @@
         if (!isFinite(prop) || prop < 0) prop = 0;
         return {
           folio: ticketFolio(p), fechaIso: (p && p.creado_en) || "", fecha: ticketFechaTexto(p && p.creado_en),
-          clienteNombre: nombre, clienteContacto: contactoPartes.join(" · "),
+          clienteNombre: nombre, clienteContacto: "",
           items: items, subtotal: subtotal,
           descuentoPct: pctDesc, descuentoMonto: descuentoMonto,
           propina: prop, total: subtotal - descuentoMonto + prop,
@@ -1521,7 +1516,7 @@
         var filas = "";
         if (d.folio) filas += '<div class="ticket-row"><span class="k">Folio</span><span class="v">' + esc(d.folio) + '</span></div>';
         if (d.fecha) filas += '<div class="ticket-row"><span class="k">Fecha</span><span class="v">' + esc(d.fecha) + '</span></div>';
-        if (d.clienteNombre) filas += '<div class="ticket-row"><span class="k">Cliente</span><span class="v">' + esc(d.clienteNombre) + (d.clienteContacto ? '<br />' + esc(d.clienteContacto) : "") + '</span></div>';
+        if (d.clienteNombre) filas += '<div class="ticket-row"><span class="k">Cliente</span><span class="v">' + esc(d.clienteNombre) + '</span></div>';
         if (d.esRegalo && d.regaloPara) filas += '<div class="ticket-row"><span class="k">Regalo para</span><span class="v">' + esc(d.regaloPara) + '</span></div>';
         filas += '<div class="ticket-row"><span class="k">Entrega</span><span class="v">' + esc(d.entrega) + '</span></div>';
         filas += '<div class="ticket-row"><span class="k">Cobrado</span><span class="v">' + (d.cobrado ? "Cobrado" : "Pendiente de cobro") + '</span></div>';
@@ -1649,7 +1644,7 @@
         var datos = "";
         if (d.folio) datos += filaDato("Folio", d.folio);
         if (d.fecha) datos += filaDato("Fecha", d.fecha);
-        if (d.clienteNombre) datos += filaDato("Cliente", d.clienteNombre + (d.clienteContacto ? " · " + d.clienteContacto : ""));
+        if (d.clienteNombre) datos += filaDato("Cliente", d.clienteNombre);
         if (d.esRegalo && d.regaloPara) datos += filaDato("Regalo para", d.regaloPara);
         datos += filaDato("Entrega", d.entrega);
         datos += filaDato("Cobrado", d.cobrado ? "Cobrado" : "Pendiente de cobro");
@@ -2339,7 +2334,7 @@
           .catch(function () { /* sin lectura, la cuponera se queda con los pedidos */ });
       }
       function cargarPerfil(userId) {
-        return sb("clientes?select=id,nombre,correo,telefono,direccion_envio,apodo,rol,creado_en&id=eq." + userId)
+        return sb("clientes?select=id,nombre,correo,telefono,direccion_envio,apodo,rol,creado_en,numero_cliente&id=eq." + userId)
           .then(function (rows) { cliente = (rows && rows[0]) || null; return cliente; });
       }
 
@@ -4798,6 +4793,7 @@
           '<div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:1rem"><div>' +
             '<h3>Hola, ' + esc(cliente.nombre) + '</h3>' +
             '<p style="margin-top:0.25rem;color:rgba(59,34,24,0.7)">' + esc(cliente.correo) + '</p>' +
+            (cliente.numero_cliente ? '<p style="margin-top:0.25rem;color:rgba(59,34,24,0.7)">Tu número de cliente: <strong>' + esc(cliente.numero_cliente) + '</strong></p>' : "") +
             '<p style="margin-top:0.25rem;color:rgba(59,34,24,0.7)">En el muro de buenas noticias firmas como <strong>' + esc(firma(cliente.apodo, cliente.nombre)) + '</strong>' + (cliente.apodo ? "" : " (tus iniciales, porque no elegiste apodo)") + '.</p>' +
             (hoy
               ? '<p class="chip chip-sol" role="status" style="margin-top:0.75rem;padding:0.375rem 0.875rem;font-size:0.875rem">Tu buena noticia de hoy: −' + hoy.descuento + '% en tu primer pedido del día</p>'
@@ -5462,7 +5458,7 @@
         box.innerHTML = '<h2 class="font-display" style="font-size:1.875rem;font-weight:800;margin:0">Panel de dueño</h2><p class="mt-4 muted">Cargando el resumen del portal…</p>';
         Promise.all([
           sb("pedidos?select=id,folio,cafe,cantidad,direccion_envio,modo_entrega,es_regalo,regalo_para,regalo_relacion,regalo_mensaje,descuento,propina,detalle_precios,estado,cobrado,repartidor_id,reparto_iniciado_en,creado_en,cliente_id,noticia_id,invitado_nombre,invitado_telefono,clientes!pedidos_cliente_id_fkey(nombre,correo),noticias(texto,tipo)&order=creado_en.desc&limit=100"),
-          sb("clientes?select=id,nombre,correo,telefono,apodo,rol,creado_en&order=creado_en.asc&limit=200"),
+          sb("clientes?select=id,nombre,correo,telefono,apodo,rol,creado_en,numero_cliente&order=creado_en.asc&limit=200"),
           sb("noticias?select=id,texto,tipo,descuento,estado,creado_en,cliente_id,clientes(nombre,apodo,iniciales)&order=creado_en.desc&limit=100"),
           sb("solicitudes_evento?select=id,nombre,contacto,fecha,lugar,personas,tipo_evento,rotulados,tipo_rotulo,logo_url,estado,creado_en&order=creado_en.desc&limit=50").catch(function () { return []; }),
           sb("codigos_cuponera?select=id,codigo,usado,usado_por,usado_en,creado_en&order=creado_en.desc&limit=500").catch(function () { return []; }),
@@ -5546,7 +5542,7 @@
               return '<option value="' + r.id + '"' + (c.rol === r.id ? " selected" : "") + '>' + r.label + '</option>';
             }).join("");
             return '<div class="row-card"><div><strong>' + esc(c.nombre) + '</strong> <span class="chip chip-cafetal">' + esc(rolCorto(c.rol)) + '</span>' +
-              '<div class="meta">' + esc(c.correo) + (c.telefono ? ' · ' + esc(c.telefono) : "") + '</div>' +
+              '<div class="meta">' + esc(c.correo) + (c.telefono ? ' · ' + esc(c.telefono) : "") + (c.numero_cliente ? ' · ' + esc(c.numero_cliente) : "") + '</div>' +
               '<div class="meta">Firma en el muro como ' + esc(firma(c.apodo, c.nombre)) + ' · Cuponera: ' + cup.sellos + ' café(s)' + (cup.gratisDisponibles > 0 ? ', ' + cup.gratisDisponibles + ' gratis ganado(s)' : "") + (cup.siguienteGratis ? ', el siguiente es gratis' : "") + '</div></div>' +
               '<label style="font-size:0.8rem;font-weight:700">Rol <select class="input" style="width:auto;display:inline-block;padding:0.4rem 0.6rem" data-rol="' + c.id + '">' + rolOpts + '</select></label></div>';
           }).join("") + '</div>' : '<p class="mt-4 muted">Todavía no hay clientes registrados.</p>';
@@ -6337,7 +6333,7 @@
             else resHtml = '<div class="rows" style="margin-top:1rem">' + resultadoCajero.lista.map(function (c) {
               var cup = estadoCuponeraDe(c._pedidos || [], c._codigos || []);
               return '<div class="row-card"><div><strong>' + esc(c.nombre) + '</strong> <span class="chip chip-cafetal">' + esc(rolCorto(c.rol)) + '</span>' +
-                '<div class="meta">' + esc(c.correo) + (c.telefono ? ' · ' + esc(c.telefono) : "") + '</div>' +
+                '<div class="meta">' + esc(c.correo) + (c.telefono ? ' · ' + esc(c.telefono) : "") + (c.numero_cliente ? ' · ' + esc(c.numero_cliente) : "") + '</div>' +
                 '<div class="meta">Cuponera: ' + cup.sellos + ' café(s)' + (cup.siguienteGratis ? ' · el siguiente es gratis' : "") + (cup.gratisDisponibles > 0 ? ' · ' + cup.gratisDisponibles + ' gratis ganado(s)' : "") + '</div></div></div>';
             }).join("") + '</div>';
           }
@@ -6348,7 +6344,7 @@
             '<p class="note note-sol" role="status" style="margin-top:1rem;font-weight:700">Pedidos listos por coordinar: <span id="cajero-listos-num">' + contarListosPorCoordinar(pedidos) + '</span></p>' + rowsC +
             '<h3 class="font-display" style="margin-top:2rem;font-size:1.375rem;font-weight:800">Buscar cliente</h3>' +
             '<form id="form-buscar" style="margin-top:1rem;display:flex;flex-wrap:wrap;gap:0.75rem;align-items:flex-end"><div style="flex:1;min-width:14rem">' +
-            '<label class="label" for="caja-busqueda">Correo, teléfono o nombre</label>' +
+            '<label class="label" for="caja-busqueda">Correo, teléfono, nombre o número de cliente</label>' +
             '<input id="caja-busqueda" class="input" value="' + esc(busquedaCajero) + '" placeholder="Ej. ana@ejemplo.com" /></div>' +
             '<button type="submit" class="btn btn-cafetal btn-sm">Buscar</button></form>' + resHtml;
           enlazarEstados(function (id, estado) {
@@ -6381,7 +6377,7 @@
             busquedaCajero = q;
             if (q.length < 2) { resultadoCajero = { error: "Escribe al menos 2 letras para buscar." }; cargarPanelEquipo(); return; }
             var like = "*" + q.replace(/[%_*]/g, "") + "*";
-            var filtro = "clientes?select=id,nombre,correo,telefono,rol&or=(nombre.ilike." + encodeURIComponent(like) + ",correo.ilike." + encodeURIComponent(like) + ",telefono.ilike." + encodeURIComponent(like) + ")&limit=10";
+            var filtro = "clientes?select=id,nombre,correo,telefono,rol,numero_cliente&or=(nombre.ilike." + encodeURIComponent(like) + ",correo.ilike." + encodeURIComponent(like) + ",telefono.ilike." + encodeURIComponent(like) + ",numero_cliente.ilike." + encodeURIComponent(like) + ")&limit=10";
             sb(filtro).then(function (lista) {
               lista = lista || [];
               return Promise.all(lista.map(function (c) {
