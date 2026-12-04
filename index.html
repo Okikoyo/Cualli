@@ -527,6 +527,9 @@
       .rows { margin-top: 1rem; display: grid; gap: 0.75rem; }
       .row-card { border: 2px solid rgba(59,34,24,0.15); border-radius: 1rem; padding: 1rem 1.25rem; display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; align-items: center; justify-content: space-between; }
       .row-card .meta { font-size: 0.875rem; color: rgba(59,34,24,0.65); }
+      /* Detalle del pedido en los paneles del equipo: lista de
+         preparación, una unidad por renglón bajo el total a entregar */
+      .prep-list { margin-top: 0.375rem; display: grid; gap: 0.125rem; font-weight: 600; line-height: 1.45; }
       select.input { appearance: auto; }
       .toggle-btn { border-radius: 999px; border: 2px solid var(--cacao); background: #fff; padding: 0.4rem 1rem; font-weight: 700; cursor: pointer; font-family: var(--font-body); color: var(--cacao); }
       .toggle-btn.on { background: var(--cafetal); border-color: var(--cafetal); color: var(--masa); }
@@ -1273,6 +1276,49 @@
           return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
         });
       }
+      // Cómo se lee el detalle de un pedido ya guardado: el texto
+      // (pedidos.cafe) YA trae la cantidad de cada producto —
+      // “3 × Cold brew, 1 × Americano, 1 × Concha”—, así que se
+      // muestra tal cual, sin anteponerle pedidos.cantidad: esa
+      // cantidad es el TOTAL de productos del pedido, y pintarla
+      // delante duplicaba la primera cantidad (“3 × 1 × Cold brew”)
+      // y confundía al barista. Solo los pedidos del formato
+      // anterior, cuyo texto es únicamente el nombre del producto,
+      // llevan su cantidad (pedidos.cantidad) delante.
+      function detallePedidoTexto(p) {
+        var texto = String((p && p.cafe) || "").trim();
+        if (!texto) return "";
+        var reconocidos = 0;
+        texto.split(",").forEach(function (parte) {
+          if (/^\s*\d+\s*×\s*.+/.test(parte)) reconocidos++;
+        });
+        if (reconocidos) return texto;
+        var n = Number(p && p.cantidad) || 0;
+        return n > 0 ? n + " × " + texto : texto;
+      }
+      // Cómo se lee el detalle de un pedido en los paneles del equipo
+      // (Dueño, Barista, Cajero y Repartidor): como lista de
+      // preparación. Primero un renglón con el total de productos a
+      // entregar y después un renglón por cada unidad, sin agrupar
+      // por producto: “1 × Cold brew” tres veces, no “3 × Cold brew”,
+      // para que el barista lo siga pieza por pieza hasta completar
+      // el total. La unidad gratis conserva su marca “(gratis)”.
+      // Solo la usan los paneles del equipo: el ticket sigue con sus
+      // renglones agrupados y sus precios, y “Mis pedidos” y la
+      // confirmación siguen con detallePedidoTexto, como hasta ahora.
+      function detallePanelHtml(p) {
+        var items = itemsPedidoStats(p);
+        var total = 0;
+        var lineas = [];
+        items.forEach(function (it) {
+          var n = Number(it.cantidad) || 0;
+          total += n;
+          for (var i = 0; i < n; i++) lineas.push("1 × " + it.nombre + (it.gratis ? " (gratis)" : ""));
+        });
+        if (!lineas.length) return '<strong>' + esc(detallePedidoTexto(p)) + '</strong>';
+        return '<strong>Total a entregar: ' + total + '</strong>' +
+          '<div class="prep-list">' + lineas.map(function (l) { return '<div>' + esc(l) + '</div>'; }).join("") + '</div>';
+      }
       function tipoLabel(tipo) { var t = TIPOS.find(function (x) { return x.id === tipo; }); return t ? t.titulo : "Buena noticia"; }
       function estadoLabel(e) { var x = ESTADOS.find(function (y) { return y.id === e; }); return x ? x.label : e; }
       function modoEntregaLabel(m) { var x = MODOS_ENTREGA.find(function (y) { return y.id === m; }); return x ? x.label : m; }
@@ -1525,7 +1571,7 @@
           var imp = it.gratis ? dinero2(0) : (it.precioConocido ? dinero2(it.importe) : "—");
           return '<div class="ticket-item"><div class="ticket-item-main"><span class="n">' + it.cantidad + ' × ' + esc(it.nombre) + (it.gratis ? " (gratis)" : "") + '</span><span class="i">' + imp + '</span></div>' +
             '<div class="ticket-item-sub">' + esc(sub) + '</div></div>';
-        }).join("") : '<p style="margin:0.5rem 0 0">' + esc((p && p.cafe) || "") + '</p>';
+        }).join("") : '<p style="margin:0.5rem 0 0">' + esc(detallePedidoTexto(p)) + '</p>';
         var totales = '<div class="ticket-row"><span class="k">Subtotal</span><span class="v">' + dinero2(d.subtotal) + '</span></div>';
         if (d.descuentoMonto > 0) totales += '<div class="ticket-row"><span class="k">Tu buena noticia de hoy (−' + d.descuentoPct + '%)</span><span class="v">−' + dinero2(d.descuentoMonto) + '</span></div>';
         if (d.propina > 0) totales += '<div class="ticket-row"><span class="k">Propina</span><span class="v">' + dinero2(d.propina) + '</span></div>';
@@ -1592,7 +1638,7 @@
         if (dir && p.modo_entrega !== "recolecto") filas += '<div class="ticket-row"><span class="k">Dirección</span><span class="v">' + esc(dir) + '</span></div>';
         var items = d.items.length ? d.items.map(function (it) {
           return '<div class="ticket-item"><div class="ticket-item-main"><span class="n">' + it.cantidad + ' × ' + esc(it.nombre) + (it.gratis ? " (gratis)" : "") + '</span></div></div>';
-        }).join("") : '<p style="margin:0.5rem 0 0">' + esc((p && p.cafe) || "") + '</p>';
+        }).join("") : '<p style="margin:0.5rem 0 0">' + esc(detallePedidoTexto(p)) + '</p>';
         var cobro = d.cobrado
           ? '<div class="ticket-total-row"><span>Estado</span><strong>Pagado</strong></div>'
           : '<div class="ticket-total-row"><span>Total a cobrar</span><strong>' + dinero2(d.total) + '</strong></div>';
@@ -3417,7 +3463,7 @@
             box.innerHTML = '<div class="form-card"><h3>¡Pedido registrado!</h3>' +
               '<div class="note note-ok" role="status" style="margin-top:1rem">' +
               '<p style="margin:0">Te lo preparamos en Cualli, ' + esc(io.nombre) + '.</p>' +
-              '<p style="margin-top:0.5rem;color:rgba(255,244,220,0.9)">' + esc(io.cafe) + '</p>' +
+              '<p style="margin-top:0.5rem;color:rgba(255,244,220,0.9)">' + esc(detallePedidoTexto(io)) + '</p>' +
               (Number(io.propina) > 0 ? '<p style="margin-top:0.25rem;color:rgba(255,244,220,0.9)">Propina: <strong>' + dinero2(io.propina) + '</strong></p>' : "") +
               '<p style="margin-top:0.25rem;color:rgba(255,244,220,0.9)">Total: <strong>' + dinero2(io.total) + '</strong></p>' +
               '<p style="margin-top:0.25rem;color:rgba(255,244,220,0.9)">' + (io.modo === "recolecto" ? "Lo recoges en cafetería." : "Te lo enviamos a: " + esc(io.direccion)) + '</p>' +
@@ -3930,7 +3976,7 @@
         var box = $("mis-pedidos");
         if (!cliente || soyEquipoSoloTrabajo() || !misPedidos.length) { box.innerHTML = ""; return; }
         var items = misPedidos.slice(0, 6).map(function (p) {
-          return '<li><span><span style="font-weight:700">' + p.cantidad + ' × ' + esc(p.cafe) + '</span>' +
+          return '<li><span><span style="font-weight:700">' + esc(detallePedidoTexto(p)) + '</span>' +
             (p.folio ? ' <span class="chip">Folio ' + esc(p.folio) + '</span>' : "") +
             (p.es_regalo ? ' <span class="chip chip-sol">Regalo para ' + esc(p.regalo_para || "") + (p.regalo_relacion ? ' (' + esc(p.regalo_relacion) + ')' : "") + '</span>' : "") +
             (p.descuento > 0 ? ' <span class="chip chip-sol">−' + p.descuento + '%</span>' : "") +
@@ -5505,7 +5551,7 @@
             return '<div class="rows">' + lista.map(function (p) {
             var cli = p.clientes || {};
             var not = p.noticias;
-            return '<div class="row-card"><div><strong>' + p.cantidad + ' × ' + esc(p.cafe) + '</strong>' +
+            return '<div class="row-card"><div>' + detallePanelHtml(p) +
               (p.es_regalo ? ' <span class="chip chip-sol">Regalo</span>' : "") +
               (!p.cliente_id ? ' <span class="chip chip-cafetal">Invitado</span>' : "") +
               (p.descuento > 0 ? ' <span class="chip chip-sol">−' + p.descuento + '%</span>' : "") +
@@ -6185,7 +6231,7 @@
                 (p.estado === "entregado" ? ' <span class="chip">Entregado</span>' : ' <span class="chip chip-cafetal">' + esc(estadoLabel(p.estado)) + '</span>') +
                 '<div class="meta">Cliente: ' + esc(nombre) + (tel ? ' · ' + esc(tel) : "") + '</div>' +
                 '<div class="meta">Entrega: ' + entregaHtml(p, true) + '</div>' +
-                '<div class="meta">' + p.cantidad + ' × ' + esc(p.cafe) + '</div>' +
+                detallePanelHtml(p) +
                 '<div class="meta">' + (p.cobrado ? "<strong>Pagado</strong>" : "Total a cobrar: <strong>" + dinero2(d.total) + "</strong>") + '</div>' +
                 '<div class="meta">' + esc(formatFecha(p.creado_en)) + '</div></div>' +
                 '<div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap">' +
@@ -6266,7 +6312,7 @@
               } else if (p.estado === "listo" && p.modo_entrega !== "recolecto") {
                 controlEstado = '<span class="chip chip-cafetal">Listo</span>';
               }
-              return '<div class="row-card"><div><strong>' + p.cantidad + ' × ' + esc(p.cafe) + '</strong>' +
+              return '<div class="row-card"><div>' + detallePanelHtml(p) +
                 (p.es_regalo ? ' <span class="chip chip-sol">Regalo</span>' : "") +
                 (!p.cliente_id ? ' <span class="chip chip-cafetal">Invitado</span>' : "") +
                 (p.descuento > 0 ? ' <span class="chip chip-sol">−' + p.descuento + '%</span>' : "") +
@@ -6308,7 +6354,7 @@
             // botón “Inicia repartición” (al tocarlo el pedido pasa a
             // “En camino” y lo entrega el repartidor elegido).
             var extraReparto = (p.estado === "listo" && p.modo_entrega !== "recolecto") ? asignarRepartoHtml(p) : "";
-            return '<div class="row-card"><div><strong>' + p.cantidad + ' × ' + esc(p.cafe) + '</strong>' +
+            return '<div class="row-card"><div>' + detallePanelHtml(p) +
               (p.es_regalo ? ' <span class="chip chip-sol">Regalo</span>' : "") +
               (!p.cliente_id ? ' <span class="chip chip-cafetal">Invitado</span>' : "") +
               (p.descuento > 0 ? ' <span class="chip chip-sol">−' + p.descuento + '%</span>' : "") +
