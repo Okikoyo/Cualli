@@ -311,6 +311,17 @@
       .inv-stat-ref { font-size: 0.85rem; color: rgba(59,34,24,0.65); }
       .inv-stat .inv-barra { margin-top: 0.625rem; }
       .inv-stat-pie { margin-top: 0.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.625rem; font-size: 0.85rem; font-weight: 700; }
+      /* Alta y edición de un café de temporada en el panel de dueño:
+         variables e insumo en dos columnas cuando hay ancho, una sola
+         en el teléfono. */
+      .temp-form { margin-top: 1rem; max-width: 44rem; }
+      .temp-grid { display: grid; gap: 0 1rem; }
+      @media (min-width: 700px) { .temp-grid { grid-template-columns: 1fr 1fr; } }
+      .temp-grid .field { margin-top: 1rem; }
+      .temp-grid .field:first-child { margin-top: 1rem; }
+      .temp-seccion { margin-top: 1.5rem; border-top: 2px solid rgba(59,34,24,0.15); padding-top: 1.25rem; }
+      .temp-seccion-t { font-family: var(--font-display); font-size: 1.05rem; font-weight: 800; margin: 0; }
+      .temp-ayuda { margin: 0.375rem 0 0; line-height: 1.55; color: rgba(59,34,24,0.7); font-size: 0.92rem; }
       .vars-opt:disabled { opacity: 0.45; cursor: not-allowed; text-decoration: line-through; }
       /* Hoja de variables al agregar una bebida: se elige tamaño, leche,
          jarabe y demás, y el precio se mueve en vivo antes de agregar. */
@@ -1363,8 +1374,10 @@
          +$10 si es entera, +$12 en total si es deslactosada o light,
          o +$15 en total si es de avena (sin sumar doble extra). El jarabe
          del shakerato ya viene incluido: simple, vainilla o caramelo
-         sin costo extra. Para acompañar y los cafés de temporada no
-         llevan variables. */
+         sin costo extra. Para acompañar no lleva variables; un café
+         de temporada lleva las que el Dueño le configuró (tamaños,
+         leche, jarabe y descafeinado según aplique), con los mismos
+         extras y el salto de tamaño de $10 en $10. */
       var LECHES = [
         { id: "entera", etiqueta: "Entera", detalle: "leche entera", extra: 0 },
         { id: "deslactosada", etiqueta: "Deslactosada", detalle: "leche deslactosada", extra: 12 },
@@ -1447,11 +1460,14 @@
         if (base && insumoAgotado(base)) return true;
         if (m.leche === "incluida" && !lechesDisponibles().length) return true;
         if (m.jarabeIncluido && !jarabesDisponibles(m.jarabeIncluido).length) return true;
+        // Café de temporada: si su insumo propio llegó a cero o el
+        // Dueño lo apagó en “Agotados”, la bebida entera se agota.
+        if (m.esTemporada && m.insumoId && insumoAgotado(m.insumoId)) return true;
         // Agotado automático del Inventario: sin café no salen las
         // bebidas con café, sin tapas no sale ninguna bebida, sin
         // vasos de ningún tamaño que le sirva tampoco, y lo de
-        // acompañar se agota por piezas. Los cafés de temporada no
-        // tienen receta en el inventario y no se afectan.
+        // acompañar se agota por piezas. Un café de temporada con
+        // variables configuradas entra en la misma regla.
         if (typeof invBebidaAgotadaAuto === "function" && invBebidaAgotadaAuto(m)) return true;
         return false;
       }
@@ -1631,6 +1647,41 @@
         invReferencia[i.id] = i.referencia;
       });
       function invInsumo(id) { return INV_INSUMOS.find(function (i) { return i.id === id; }) || null; }
+      // Insumo creado para un café de temporada: entra al inventario
+      // como uno más (grupo “Temporada”), con su interruptor en
+      // “Agotados”, sus alertas y su tarjeta en Estadísticas. Si ya
+      // existía (ligado a otro café o leído de la base), solo se le
+      // pone al día el nombre y la unidad. local = vive solo en esta
+      // copia porque las columnas nuevas de cafes_temporada todavía
+      // no existen en Supabase: no se escribe nada en la base.
+      function registrarInsumoDinamico(def) {
+        if (!def || !def.id) return null;
+        var ins = invInsumo(def.id);
+        if (!ins) {
+          ins = { id: def.id, grupo: def.grupo || "Temporada", etiqueta: def.etiqueta || def.id,
+            unidad: def.unidad || "g", referencia: Number(def.referencia) || 0, dinamico: true, local: !!def.local };
+          INV_INSUMOS.push(ins);
+          if (invExistencia[ins.id] == null) invExistencia[ins.id] = Math.max(0, Number(def.existencia) || 0);
+          if (!(Number(invReferencia[ins.id]) > 0)) invReferencia[ins.id] = Number(def.referencia) || Math.max(0, Number(def.existencia) || 0);
+        } else {
+          if (def.etiqueta) ins.etiqueta = def.etiqueta;
+          if (def.unidad) ins.unidad = def.unidad;
+          if (def.grupo) ins.grupo = def.grupo;
+          if (def.dinamico) ins.dinamico = true;
+          if (def.local) ins.local = true;
+        }
+        if (ins.dinamico && !INSUMOS.some(function (i) { return i.id === ins.id; })) {
+          INSUMOS.push({ id: ins.id, grupo: "Temporada", etiqueta: ins.etiqueta,
+            efecto: "Apaga el café de temporada que usa este insumo." });
+        }
+        var sw = INSUMOS.find(function (i) { return i.id === ins.id; });
+        if (sw && ins.dinamico) sw.etiqueta = ins.etiqueta;
+        return ins;
+      }
+      function esInsumoLocal(id) {
+        var ins = invInsumo(id);
+        return !!(ins && ins.local);
+      }
       function invCant(id) { return Number(invExistencia[id]) || 0; }
       // Unidad amable: kg y litros cuando la cantidad lo amerita.
       function invTexto(id, cant) {
@@ -1691,6 +1742,13 @@
           INV_INSUMOS.forEach(function (i) {
             if (invCant(i.id) <= 0) nuevo[invAgotadoAutoId(i)] = true;
           });
+        } else {
+          // El insumo propio de un café de temporada en la copia no
+          // tiene fila en la base todavía: su existencia local sí
+          // manda para marcarlo agotado en esta página.
+          INV_INSUMOS.forEach(function (i) {
+            if (i.local && invCant(i.id) <= 0) nuevo[invAgotadoAutoId(i)] = true;
+          });
         }
         var cambio = JSON.stringify(Object.keys(nuevo).sort()) !== JSON.stringify(Object.keys(insumosAgotadosAuto).sort());
         insumosAgotadosAuto = nuevo;
@@ -1700,7 +1758,10 @@
         try {
           localStorage.setItem(INV_KEY, JSON.stringify({
             existencia: invExistencia, referencia: invReferencia,
-            movimientos: invMovimientos.slice(0, 500)
+            movimientos: invMovimientos.slice(0, 500),
+            dinamicos: INV_INSUMOS.filter(function (i) { return i.dinamico; }).map(function (i) {
+              return { id: i.id, etiqueta: i.etiqueta, unidad: i.unidad, grupo: i.grupo, local: !!i.local };
+            })
           }));
         } catch (e) { /* sin almacenamiento, el inventario vive en memoria */ }
       }
@@ -1709,6 +1770,9 @@
           var raw = localStorage.getItem(INV_KEY);
           if (!raw) return;
           var datos = JSON.parse(raw);
+          (datos.dinamicos || []).forEach(function (d) {
+            registrarInsumoDinamico({ id: d.id, etiqueta: d.etiqueta, unidad: d.unidad, grupo: d.grupo, dinamico: true, local: d.local });
+          });
           INV_INSUMOS.forEach(function (i) {
             if (datos.existencia && isFinite(Number(datos.existencia[i.id]))) invExistencia[i.id] = Math.max(0, Number(datos.existencia[i.id]));
             if (datos.referencia && isFinite(Number(datos.referencia[i.id])) && Number(datos.referencia[i.id]) > 0) invReferencia[i.id] = Number(datos.referencia[i.id]);
@@ -1728,18 +1792,48 @@
       // inventario sigue con el estado local y no se escribe nada.
       function invCargarRemoto() {
         if (!soyAdmin()) return Promise.resolve(false);
+        // Con la sección de temporada completa, inventario_insumos
+        // trae etiqueta y grupo para nombrar los insumos nuevos; si
+        // esas columnas aún no existen, se lee como hasta ahora.
+        var qInsumos = sb("inventario_insumos?select=insumo,existencia,referencia,unidad,etiqueta,grupo")
+          .catch(function (err) {
+            if (!invErrorColumna(err)) throw err;
+            return sb("inventario_insumos?select=insumo,existencia,referencia");
+          });
         return Promise.all([
-          sb("inventario_insumos?select=insumo,existencia,referencia"),
+          qInsumos,
           sb("inventario_movimientos?select=id,creado_en,tipo,insumo,bebida,cantidad,motivo,registrado_por,pedido_id&order=creado_en.desc&limit=200")
         ]).then(function (res) {
           invRemoto = true;
           invEnBase = true;
+          // Movimientos solo de la copia (café de temporada local):
+          // la base todavía no descuenta esa bebida, así que su
+          // efecto se conserva encima de la existencia leída y su
+          // historial no se pierde al releer.
+          var movsLocales = (typeof temporadaEsquemaNuevo !== "undefined" && temporadaEsquemaNuevo)
+            ? [] : invMovimientos.filter(function (mv) { return mv.local; });
+          var deltaLocal = {};
+          movsLocales.forEach(function (mv) {
+            deltaLocal[mv.insumo] = (deltaLocal[mv.insumo] || 0) + (Number(mv.cantidad) || 0);
+          });
           (res[0] || []).forEach(function (r) {
-            if (!invInsumo(r.insumo)) return;
-            if (isFinite(Number(r.existencia))) invExistencia[r.insumo] = Math.max(0, Number(r.existencia));
+            if (!invInsumo(r.insumo)) {
+              if (!r.etiqueta) return;
+              registrarInsumoDinamico({ id: r.insumo, etiqueta: r.etiqueta, unidad: r.unidad,
+                grupo: r.grupo || "Temporada", dinamico: true, local: false });
+            } else if (r.etiqueta || r.unidad) {
+              registrarInsumoDinamico({ id: r.insumo, etiqueta: r.etiqueta, unidad: r.unidad, grupo: r.grupo });
+            }
+            if (isFinite(Number(r.existencia))) {
+              invExistencia[r.insumo] = Math.max(0, Number(r.existencia) + (deltaLocal[r.insumo] || 0));
+            }
             if (isFinite(Number(r.referencia)) && Number(r.referencia) > 0) invReferencia[r.insumo] = Number(r.referencia);
           });
-          if (Array.isArray(res[1])) invMovimientos = res[1];
+          if (Array.isArray(res[1])) {
+            invMovimientos = res[1].concat(movsLocales).sort(function (a, b) {
+              return String(b.creado_en || "") < String(a.creado_en || "") ? -1 : 1;
+            });
+          }
           invGuardarLocal();
           if (invSincronizarAgotados()) reflejarInsumosEnPantalla();
           return true;
@@ -1789,7 +1883,7 @@
       // Aplica un cambio de existencia y lo deja en el historial. La
       // existencia nunca baja de cero: el movimiento guarda lo que
       // de verdad se movió, para que una reversión sea exacta.
-      function invAplicar(id, delta, tipo, motivo, quien, pedidoId, bebida) {
+      function invAplicar(id, delta, tipo, motivo, quien, pedidoId, bebida, esLocal) {
         var antes = invCant(id);
         var despues = Math.max(0, antes + delta);
         var aplicado = despues - antes;
@@ -1798,7 +1892,8 @@
           id: "mv-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8),
           creado_en: new Date().toISOString(), tipo: tipo, insumo: id,
           bebida: bebida || null, cantidad: aplicado, motivo: motivo || "",
-          registrado_por: quien || invQuien(), pedido_id: pedidoId || null
+          registrado_por: quien || invQuien(), pedido_id: pedidoId || null,
+          local: !!esLocal
         };
         invMovimientos.unshift(mv);
         return mv;
@@ -1814,6 +1909,12 @@
         if (invSincronizarAgotados()) reflejarInsumosEnPantalla();
         pintarInventario();
         pintarAlertaInventarioResumen();
+        // Lo que vive solo en la copia (insumo de temporada local y
+        // el descuento de esa bebida) no se escribe en Supabase ni
+        // se relee encima: queda guardado en este navegador.
+        var movsBase = (movs || []).filter(function (mv) { return !mv.local && !esInsumoLocal(mv.insumo); });
+        var refsBase = (referencias || []).filter(function (id) { return !esInsumoLocal(id); });
+        if (!movsBase.length && !refsBase.length) return;
         if (!invRemoto) {
           // Hay esquema en la base pero el Dueño no pudo leer el
           // inventario: no se finge guardado, se avisa y se relee.
@@ -1826,7 +1927,7 @@
           }
           return;
         }
-        invGuardarRemoto(movs, referencias).then(function () {
+        invGuardarRemoto(movsBase, refsBase).then(function () {
           return Promise.all([invCargarRemoto(), cargarInsumosAgotados()]);
         }).then(function () {
           invAviso = aviso;
@@ -1910,24 +2011,54 @@
         r["leche-" + (v.leche || "entera")] = leche;
         return r;
       }
+      // Receta de un café de temporada según lo que el Dueño
+      // configuró: café (chico o 12 oz sencillo, lo demás doble),
+      // leche y jarabe como en las bebidas de la casa, vaso y tapa
+      // del tamaño, y su insumo propio en la cantidad por bebida.
+      function invConsumoTemporada(m, v) {
+        var r = {};
+        var tam = v.tamano || "";
+        r.cafe = (tam === "chico" || tam === "12oz") ? 10 : 20;
+        var vaso = m.tamanos ? invVasoTamano(tam) : "vaso-12";
+        var jarabeMl = 0;
+        if (m.jarabe && v.jarabe && v.jarabe !== "sin") {
+          jarabeMl = (tam === "chico" || tam === "12oz" || !m.tamanos) ? 10 : 20;
+          r["jarabe-" + v.jarabe] = jarabeMl;
+        }
+        if (m.leche === "incluida") {
+          var lecheMl = { chico: 180, mediano: 240, grande: 300, "12oz": 180, "16oz": 240 }[tam] || 180;
+          r["leche-" + (v.leche || "entera")] = Math.max(0, lecheMl - jarabeMl);
+        }
+        if (m.insumoId && Number(m.insumoCantidad) > 0) {
+          r[m.insumoId] = (r[m.insumoId] || 0) + Number(m.insumoCantidad);
+        }
+        r.vaso = vaso;
+        return r;
+      }
       // Lo que consume una unidad del producto con sus variables:
       // { insumoId: cantidad }. Shot extra suma su café y el
       // descafeinado cambia el café por el descafeinado. Cada bebida
-      // lleva su vaso y su tapa; lo de acompañar, solo su pieza. Los
-      // cafés de temporada no tienen receta: no descuentan.
+      // lleva su vaso y su tapa; lo de acompañar, solo su pieza. Un
+      // café de temporada configurado descuenta su insumo propio
+      // además de café, leche, jarabe, vaso y tapa según lo elegido;
+      // uno de antes, sin configuración, sigue sin descontar.
       function invConsumoDe(m, vars) {
         if (!m) return {};
-        var receta = INV_RECETAS[m.nombre];
-        if (!receta) return {};
+        if (m.esTemporada && !m.configurada) return {};
+        var receta = m.esTemporada ? null : INV_RECETAS[m.nombre];
+        if (!m.esTemporada && !receta) return {};
         var v = sanearVars(m, vars || varsDefecto(m));
-        var r = receta(v);
+        var r = m.esTemporada ? invConsumoTemporada(m, v) : receta(v);
         var vaso = r.vaso; delete r.vaso;
         if (v.shotExtra && r.cafe) r.cafe += 10;
         if (v.descafeinado && r.cafe) { r["cafe-descafeinado"] = r.cafe; delete r.cafe; }
         if (vaso) { r[vaso] = (r[vaso] || 0) + 1; r.tapas = (r.tapas || 0) + 1; }
         return r;
       }
-      function invEsBebida(m) { return !!(m && INV_RECETAS[m.nombre] && m.categoria !== "Para acompañar"); }
+      function invEsBebida(m) {
+        return !!(m && m.categoria !== "Para acompañar" &&
+          (INV_RECETAS[m.nombre] || (m.esTemporada && m.configurada)));
+      }
       function invVasoAgotado(m, tamano) {
         if (!invEsBebida(m)) return false;
         var v = varsDefecto(m); v.tamano = tamano;
@@ -1939,12 +2070,15 @@
       // Agotado automático que no pasa por los interruptores: café,
       // tapas, vasos y piezas de lo de acompañar.
       function invBebidaAgotadaAuto(m) {
-        if (!m || !INV_RECETAS[m.nombre]) return false;
+        if (!m || (!INV_RECETAS[m.nombre] && !(m.esTemporada && m.configurada))) return false;
         if (m.categoria === "Para acompañar") {
           var pieza = { "Concha": "concha", "Galleta de avena": "galleta-avena", "Oreja": "oreja" }[m.nombre];
           return !!pieza && (insumoAgotadoAuto(pieza) || (invExistenciaManda() && invCant(pieza) <= 0));
         }
         var consumo = invConsumoDe(m, varsDefecto(m));
+        if (m.esTemporada && m.insumoId &&
+            (insumoAgotadoAuto(m.insumoId) || esInsumoLocal(m.insumoId) && invCant(m.insumoId) <= 0 ||
+             invExistenciaManda() && invCant(m.insumoId) <= 0)) return true;
         if (consumo.cafe && (insumoAgotadoAuto("cafe") || (invExistenciaManda() && invCant("cafe") <= 0))) return true;
         if (insumoAgotadoAuto("tapas") || (invExistenciaManda() && invCant("tapas") <= 0)) return true;
         var tamanos = m.tamanos ? m.tamanos.map(function (t) { return t.id; }) : [varsDefecto(m).tamano];
@@ -1961,17 +2095,25 @@
       // Descuento automático al confirmarse un pedido: renglones
       // { m, vars, cantidad, detalle }. Una cortesía no pasa por
       // aquí: se registra como merma y no cuenta como venta.
+      function esLineaTemporadaLocal(r) {
+        return !!(r && r.m && r.m.esTemporada && r.m.local);
+      }
       function invDescontarPedido(renglones, pedidoId, folio, quien) {
         // Con el esquema en la base ya descontó el trigger al
-        // insertarse el pedido: aquí no se descuenta otra vez.
-        if (invEnBase) return [];
+        // insertarse el pedido: aquí no se descuenta otra vez. La
+        // excepción es el café de temporada de la copia, que la base
+        // todavía no conoce: su descuento queda en este navegador.
+        var lineas = (renglones || []).filter(function (r) {
+          return !invEnBase || esLineaTemporadaLocal(r);
+        });
         var movs = [];
-        (renglones || []).forEach(function (r) {
+        lineas.forEach(function (r) {
           var consumo = invConsumoDe(r.m, r.vars);
           Object.keys(consumo).forEach(function (id) {
             movs.push(invAplicar(id, -consumo[id] * (Number(r.cantidad) || 1), "venta",
               "Pedido" + (folio ? " " + folio : "") + " · " + (r.detalle || r.m.nombre),
-              quien || "Pedido directo", pedidoId, r.detalle || r.m.nombre));
+              quien || "Pedido directo", pedidoId, r.detalle || r.m.nombre,
+              esLineaTemporadaLocal(r)));
           });
         });
         if (movs.length) invCerrarLote(movs);
@@ -1981,14 +2123,18 @@
       // exactamente lo que su venta descontó, una sola vez.
       function invRevertirPedido(pedidoId, folio) {
         // Con el esquema en la base revierte el trigger al pasar el
-        // pedido de nuevo a cancelado: aquí no se regresa otra vez.
-        if (!pedidoId || invEnBase) return false;
-        var ventas = invMovimientos.filter(function (mv) { return mv.tipo === "venta" && String(mv.pedido_id) === String(pedidoId); });
+        // pedido de nuevo a cancelado: aquí no se regresa otra vez,
+        // salvo el descuento local del café de temporada de la copia.
+        if (!pedidoId) return false;
+        var ventas = invMovimientos.filter(function (mv) {
+          return mv.tipo === "venta" && String(mv.pedido_id) === String(pedidoId) &&
+            (!invEnBase || mv.local);
+        });
         var yaRevertido = invMovimientos.some(function (mv) { return mv.tipo === "reversion" && String(mv.pedido_id) === String(pedidoId); });
         if (!ventas.length || yaRevertido) return false;
         var movs = ventas.map(function (mv) {
           return invAplicar(mv.insumo, -mv.cantidad, "reversion",
-            "Pedido" + (folio ? " " + folio : "") + " cancelado sin preparar", invQuien(), pedidoId, mv.bebida);
+            "Pedido" + (folio ? " " + folio : "") + " cancelado sin preparar", invQuien(), pedidoId, mv.bebida, mv.local);
         });
         invCerrarLote(movs);
         return true;
@@ -2003,8 +2149,9 @@
       // Lista de descuentos del pedido para pedidos.inventario:
       // [{ insumo, cantidad }, ...] ya sumada por insumo según receta
       // y variables de cada renglón, café gratis y regalo incluidos
-      // porque también son renglones. Los cafés de temporada no
-      // tienen receta y no aportan nada a la lista.
+      // porque también son renglones. El café de temporada aporta su
+      // insumo propio y lo demás según sus variables; el trigger de
+      // la base lo valida contra su configuración guardada.
       function invPayloadPedido(renglones) {
         var totales = {};
         (renglones || []).forEach(function (r) {
@@ -2155,7 +2302,7 @@
           '<div id="inv-merma-bebida-zona" hidden><div class="inv-form-fila">' +
           '<div class="field"><label class="label" for="inv-merma-bebida">Bebida o producto</label>' +
           '<select id="inv-merma-bebida" class="input">' +
-          MENU_LOCAL.map(function (m) { return '<option value="' + esc(m.id) + '">' + esc(m.nombre) + '</option>'; }).join("") +
+          MENU_LOCAL.concat(temporadaItems).map(function (m) { return '<option value="' + esc(m.id) + '">' + esc(m.nombre) + (m.esTemporada ? " · temporada" : "") + '</option>'; }).join("") +
           '</select></div>' +
           '<div class="field corta"><label class="label" for="inv-merma-tamano">Tamaño</label>' +
           '<select id="inv-merma-tamano" class="input"></select></div>' +
@@ -2238,7 +2385,7 @@
           var delta = tipo === "entrada" ? cant : tipo === "salida" ? -cant : cant - invCant(id);
           var mv = invAplicar(id, delta, tipo,
             motivo || (tipo === "entrada" ? "Entrada por compra" : tipo === "ajuste" ? "Conteo físico" : "Salida manual"),
-            invQuien(), null, null);
+            invQuien(), null, null, esInsumoLocal(id));
           invAviso = INV_TIPOS[tipo] + ": " + invInsumo(id).etiqueta.toLowerCase() + " quedó en " + invTexto(id, invCant(id)) + ".";
           invCerrarLote([mv]);
         });
@@ -2258,7 +2405,7 @@
           var unidadEl = $("inv-merma-unidad");
           if (unidadEl && mermaInsumoEl) unidadEl.innerHTML = invOpcionesUnidad(mermaInsumoEl.value);
           if (bebidaEl) {
-            var m = MENU_LOCAL.find(function (x) { return String(x.id) === String(bebidaEl.value); });
+            var m = catalogoProductos().find(function (x) { return String(x.id) === String(bebidaEl.value); });
             var tamEl = $("inv-merma-tamano"), lecheEl = $("inv-merma-leche");
             if (tamEl) {
               tamEl.innerHTML = m && m.tamanos ? m.tamanos.map(function (t) {
@@ -2293,7 +2440,7 @@
           var textoMotivo = motivo.etiqueta + (detalle ? " · " + detalle : "");
           var movs = [];
           if (modoEl.value === "bebida") {
-            var m = MENU_LOCAL.find(function (x) { return String(x.id) === String(bebidaEl.value); });
+            var m = catalogoProductos().find(function (x) { return String(x.id) === String(bebidaEl.value); });
             var cuantas = Math.max(1, parseInt(($("inv-merma-cuantas") || {}).value, 10) || 1);
             if (!m) { falla("Elige la bebida o el producto."); return; }
             var vars = varsDefecto(m);
@@ -2304,14 +2451,15 @@
             var detalleBebida = cuantas + " × " + detalleVarsTexto(m, vars);
             var consumo = invConsumoDe(m, vars);
             Object.keys(consumo).forEach(function (id) {
-              movs.push(invAplicar(id, -consumo[id] * cuantas, "merma", textoMotivo, invQuien(), null, detalleBebida));
+              movs.push(invAplicar(id, -consumo[id] * cuantas, "merma", textoMotivo, invQuien(), null, detalleBebida,
+                !!(m.esTemporada && m.local)));
             });
             invAviso = "Merma registrada: " + detalleBebida + " (" + motivo.etiqueta.toLowerCase() + "). No cuenta como venta.";
           } else {
             var id = mermaInsumoEl.value;
             var cant = invLeerCantidad("inv-merma-cantidad", "inv-merma-unidad", id);
             if (!isFinite(cant) || cant <= 0) { falla("Escribe la cantidad que se perdió, mayor que cero."); return; }
-            movs.push(invAplicar(id, -cant, "merma", textoMotivo, invQuien(), null, null));
+            movs.push(invAplicar(id, -cant, "merma", textoMotivo, invQuien(), null, null, esInsumoLocal(id)));
             invAviso = "Merma registrada: " + invTexto(id, cant) + " de " + invInsumo(id).etiqueta.toLowerCase() + " (" + motivo.etiqueta.toLowerCase() + "). Quedan " + invTexto(id, invCant(id)) + ".";
           }
           if (err) err.classList.add("hidden");
@@ -2349,6 +2497,10 @@
           var y = 42 - alto;
           dibujos[id] = '<path d="M15 ' + y + 'h18l-2.5 ' + alto + 'h-13z" fill="#fff" stroke="' + cacao + '" stroke-width="2.5" stroke-linejoin="round"/><path d="M16.5 ' + (y + alto * 0.45) + 'h15" stroke="' + sol + '" stroke-width="4"/>';
         }
+        var insDib = invInsumo(id);
+        if (!dibujos[id] && insDib && insDib.dinamico) {
+          dibujos[id] = grano + '<circle cx="37" cy="11" r="6" fill="' + sol + '"/>';
+        }
         return '<svg viewBox="0 0 48 48" aria-hidden="true">' + (dibujos[id] || grano) + '</svg>';
       }
       // Sección de insumos en Estadísticas: cada insumo ilustrado
@@ -2377,12 +2529,119 @@
       }
 
       // Cafés de temporada vigentes (tabla public.cafes_temporada): los
-      // maneja el Dueño desde su panel. Cada uno se trata como un
-      // producto más, con la categoría “Café de temporada”: se pide con
-      // el mismo carrito y da sellos en la cuponera porque es café.
-      // Empieza vacío: la sección se ve en “Próximamente”.
+      // maneja el Dueño desde su panel, con sus variables (tamaños,
+      // leche, jarabe, descafeinado), su marca temperatura · dulzor,
+      // su foto y su insumo de inventario con la cantidad que
+      // descuenta por bebida. Cada uno se trata como una bebida más,
+      // con la categoría “Café de temporada”: se pide con la misma
+      // hoja de variables y el mismo carrito, da sellos en la
+      // cuponera porque es café, y se marca “Agotado” si su insumo
+      // llega a cero o el Dueño lo apaga. Empieza vacío: la sección
+      // se ve en “Próximamente”.
+      // Mientras las columnas nuevas no existan en Supabase, la
+      // lectura cae a las de antes y lo que el Dueño cree en el panel
+      // queda solo en esta copia (este navegador), con su insumo
+      // local, para poder probarlo sin escribir en la base. Al
+      // correrse el SQL de la sección, la misma página lee y guarda
+      // en Supabase y lo local deja de usarse.
       var temporadaItems = [];
       var temporadaAviso = "";       // aviso tras agregar o quitar un café de temporada en el panel de dueño
+      var temporadaEditandoId = "";  // café de temporada en edición en el panel ("" = ninguno)
+      var temporadaEsquemaNuevo = false; // true si cafes_temporada ya trae las columnas de variables e insumo
+      var TEMP_LOCAL_KEY = "cualli-temporada-local-v1";
+      var temporadaLocales = [];     // cafés creados en la copia, en forma de fila de cafes_temporada
+      var TEMP_TAMANOS = [
+        { id: "caliente", etiqueta: "Caliente · chico, mediano y grande (8, 12 y 16 oz)" },
+        { id: "frio", etiqueta: "Frío · 12 y 16 oz" },
+        { id: "fijo-caliente", etiqueta: "Tamaño fijo caliente · 12 oz" },
+        { id: "fijo-frio", etiqueta: "Tamaño fijo frío · 12 oz" }
+      ];
+      function temporadaEsFrio(tipo) { return tipo === "frio" || tipo === "fijo-frio"; }
+      // Fila de cafes_temporada (o café local de la copia) a producto
+      // de la carta, con la misma forma que una bebida de MENU_LOCAL.
+      // Sin tipo_tamano es un café de antes: sin variables y sin
+      // descuento, como hasta ahora, hasta que el Dueño lo edite.
+      function normalizarTemporada(r, esLocal) {
+        var precio = Number(r.precio) || 0;
+        var tipo = r.tipo_tamano || "";
+        var configurada = TEMP_TAMANOS.some(function (t) { return t.id === tipo; });
+        var m = {
+          id: r.id, nombre: r.nombre, descripcion: r.descripcion || "",
+          precio: precio, categoria: "Café de temporada", orden: r.orden,
+          creado_en: r.creado_en || null, foto_url: r.foto_url || null,
+          marca: r.marca || "", esTemporada: true, local: !!esLocal,
+          configurada: configurada, tipoTamano: tipo,
+          insumoId: r.insumo_id || "", insumoCantidad: Number(r.insumo_cantidad) || 0,
+          insumoEtiqueta: r.insumo_etiqueta || "", insumoUnidad: r.insumo_unidad || ""
+        };
+        if (configurada) {
+          var frio = temporadaEsFrio(tipo);
+          if (tipo === "caliente") m.tamanos = tamCaliente(Math.max(0, precio - 10), precio, precio + 10);
+          if (tipo === "frio") m.tamanos = tamFrio(precio, precio + 10);
+          if (!m.tamanos) m.detalleFijo = "12 oz";
+          if (r.lleva_leche) m.leche = "incluida";
+          if (r.lleva_jarabe) m.jarabe = ["vainilla", "caramelo", "simple"];
+          m.descafeinado = !!r.descafeinado;
+          m.temp = frio ? "frio" : "caliente";
+          if (frio) m.hielo = true;
+          if (!m.marca) m.marca = (frio ? "frío" : "caliente") + " · sin azúcar";
+        }
+        if (m.insumoId) {
+          var existente = invInsumo(m.insumoId);
+          if (!existente || existente.dinamico) {
+            registrarInsumoDinamico({
+              id: m.insumoId,
+              etiqueta: m.insumoEtiqueta || (existente && existente.etiqueta) || m.nombre,
+              unidad: m.insumoUnidad || (existente && existente.unidad) || "g",
+              grupo: "Temporada", dinamico: true, local: !!esLocal,
+              existencia: r.insumo_existencia_inicial, referencia: r.insumo_referencia
+            });
+          }
+          var ins = invInsumo(m.insumoId);
+          if (ins) { m.insumoEtiqueta = ins.etiqueta; m.insumoUnidad = ins.unidad; }
+        }
+        return m;
+      }
+      function guardarTemporadaLocal() {
+        try { localStorage.setItem(TEMP_LOCAL_KEY, JSON.stringify(temporadaLocales)); }
+        catch (e) { /* sin almacenamiento, el café local vive en memoria */ }
+      }
+      function cargarTemporadaLocal() {
+        try {
+          var raw = localStorage.getItem(TEMP_LOCAL_KEY);
+          var lista = raw ? JSON.parse(raw) : [];
+          temporadaLocales = Array.isArray(lista) ? lista.filter(function (r) { return r && r.id && r.nombre; }) : [];
+        } catch (e) { temporadaLocales = []; }
+        if (!temporadaItems.length && temporadaLocales.length) {
+          temporadaItems = temporadaLocales.map(function (r) { return normalizarTemporada(r, true); });
+        }
+      }
+      // Junta lo leído de Supabase con lo creado en la copia: si un
+      // café local edita uno de la base (mismo id), manda el local.
+      // Con el esquema nuevo en la base, lo local ya no se usa.
+      function mezclarTemporada(rows) {
+        var remotos = (rows || []).map(function (r) { return normalizarTemporada(r, false); });
+        if (temporadaEsquemaNuevo) return remotos;
+        var locales = temporadaLocales.map(function (r) { return normalizarTemporada(r, true); });
+        var idsLocales = {};
+        locales.forEach(function (m) { idsLocales[String(m.id)] = true; });
+        return remotos.filter(function (m) { return !idsLocales[String(m.id)]; }).concat(locales)
+          .sort(function (a, b) { return (Number(a.orden) || 0) - (Number(b.orden) || 0); });
+      }
+      var TEMP_SELECT_NUEVO = "id,nombre,descripcion,precio,orden,creado_en,foto_url,marca,tipo_tamano,lleva_leche,lleva_jarabe,descafeinado,insumo_id,insumo_cantidad";
+      var TEMP_SELECT_VIEJO = "id,nombre,descripcion,precio,orden,creado_en";
+      // Lee cafes_temporada con las columnas nuevas si ya existen; si
+      // no, con las de antes. Regresa las filas o null si no respondió.
+      function leerCafesTemporada() {
+        return sb("cafes_temporada?select=" + TEMP_SELECT_NUEVO + "&order=orden.asc,creado_en.asc")
+          .then(function (rows) { temporadaEsquemaNuevo = true; return rows || []; })
+          .catch(function (err) {
+            if (!invErrorColumna(err)) return null;
+            return sb("cafes_temporada?select=" + TEMP_SELECT_VIEJO + "&order=orden.asc,creado_en.asc")
+              .then(function (rows) { temporadaEsquemaNuevo = false; return rows || []; })
+              .catch(function () { return null; });
+          });
+      }
       var menuPanelAviso = "";       // aviso tras agregar, editar o quitar un producto del menú en el panel de dueño
       var menuEditandoId = "";       // producto del menú en edición en el panel de dueño ("" = ninguno)
       var menuPanelLista = [];       // productos activos del menú cargados en el panel de dueño
@@ -3411,14 +3670,18 @@
       // queda vacía y la sección se ve en “Próximamente”.
       var temporadaPromesa = null;
       function cargarCafesTemporada() {
-        temporadaPromesa = sb("cafes_temporada?select=id,nombre,descripcion,precio,orden&order=orden.asc,creado_en.asc")
+        temporadaPromesa = leerCafesTemporada()
           .then(function (rows) {
-            temporadaItems = (rows || []).map(function (r) {
-              return { id: r.id, nombre: r.nombre, descripcion: r.descripcion || "", precio: Number(r.precio) || 0, categoria: "Café de temporada", orden: r.orden };
-            });
+            // Sin respuesta de la base se queda lo de la copia; con
+            // respuesta, manda la base más lo local si aún falta el SQL.
+            temporadaItems = rows ? mezclarTemporada(rows)
+              : temporadaLocales.map(function (r) { return normalizarTemporada(r, true); });
             renderTemporada();
           })
-          .catch(function () { temporadaItems = []; renderTemporada(); });
+          .catch(function () {
+            temporadaItems = temporadaLocales.map(function (r) { return normalizarTemporada(r, true); });
+            renderTemporada();
+          });
         return temporadaPromesa;
       }
       // Insumos agotados: lectura pública de public.insumos_agotados.
@@ -3459,8 +3722,10 @@
         (rows || []).forEach(function (r) {
           if (!r) return;
           var esManual = r.agotado_manual === true || (r.agotado_manual == null && r.agotado === true);
-          if (esManual && INSUMOS.some(function (i) { return i.id === r.insumo; })) manual[r.insumo] = true;
-          if (r.agotado_automatico === true && INV_INSUMOS.some(function (i) { return invAgotadoAutoId(i) === r.insumo; })) autoRemoto[r.insumo] = true;
+          // También el insumo propio de un café de temporada, aunque
+          // su café todavía no se haya leído en esta página.
+          if (esManual && r.insumo) manual[r.insumo] = true;
+          if (r.agotado_automatico === true && r.insumo) autoRemoto[r.insumo] = true;
         });
         var cambioManual = JSON.stringify(Object.keys(manual).sort()) !== JSON.stringify(Object.keys(insumosAgotados).sort());
         var cambioAuto = JSON.stringify(Object.keys(autoRemoto).sort()) !== JSON.stringify(Object.keys(invAgotadosAutoRemoto).sort());
@@ -3524,7 +3789,9 @@
       // iguales, la carta no cambió y no hay nada que repintar.
       function firmaMenu(lista) {
         return JSON.stringify((lista || []).map(function (m) {
-          return [String(m.id), m.nombre || "", m.descripcion || "", m.categoria || "", Number(m.precio) || 0, m.foto_url || "", m.orden == null ? "" : m.orden];
+          return [String(m.id), m.nombre || "", m.descripcion || "", m.categoria || "", Number(m.precio) || 0, m.foto_url || "", m.orden == null ? "" : m.orden,
+            m.marca || "", m.tipoTamano || "", m.leche || "", (m.jarabe || []).join(","), m.descafeinado ? 1 : 0,
+            m.insumoId || "", Number(m.insumoCantidad) || 0, m.local ? 1 : 0];
         }));
       }
       // ¿Hay un pedido en plena confirmación? Los tres botones de
@@ -3568,7 +3835,7 @@
         actualizarTotalesCarrito();
         var rgT = $("rg-total");
         if (rgT) {
-          var m = menuItems.find(function (y) { return String(y.id) === String(rgCafeId); });
+          var m = catalogoProductos().find(function (y) { return String(y.id) === String(rgCafeId); });
           if (m) rgT.innerHTML = 'Total a pagar: <strong>' + dinero2(precioRegalar(m) * rgCantidad) + '</strong>';
         }
       }
@@ -3580,7 +3847,7 @@
         if (pedidoEnConfirmacion()) return;
         menuRevisando = true;
         var qMenu = sb("menu?select=id,nombre,descripcion,categoria,precio,foto_url&activo=eq.true&order=creado_en.asc").catch(function () { return null; });
-        var qTemp = sb("cafes_temporada?select=id,nombre,descripcion,precio,orden&order=orden.asc,creado_en.asc").catch(function () { return null; });
+        var qTemp = leerCafesTemporada();
         // Los insumos agotados se releen en el mismo ciclo: si el
         // Dueño apagó algo, en menos de 30 segundos deja de ofrecerse
         // a todos los clientes con la página abierta. Sin tabla
@@ -3595,9 +3862,7 @@
           // public.menu solo se pegan las fotos. La temporada sí puede
           // quedar vacía (la sección vuelve a “Próximamente”).
           var fotosCambiaron = aplicarFotosMenu(res[0]);
-          var nuevaTemp = res[1] ? res[1].map(function (r) {
-            return { id: r.id, nombre: r.nombre, descripcion: r.descripcion || "", precio: Number(r.precio) || 0, categoria: "Café de temporada", orden: r.orden };
-          }) : temporadaItems;
+          var nuevaTemp = res[1] ? mezclarTemporada(res[1]) : temporadaItems;
           // Aplicar los insumos ya repinta el menú y ajusta la hoja
           // abierta; el carrito no se toca, así que si solo cambió
           // eso no hay que redibujar Pedir.
@@ -4691,6 +4956,7 @@
         var clave = String(m.nombre || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
         if (DIBUJOS[clave]) return DIBUJOS[clave];
         if (m.categoria === "Matcha") return DIBUJOS["matcha latte caliente"];
+        if (m.esTemporada) return temporadaEsFrio(m.tipoTamano) ? DIBUJOS["cold brew"] : (m.leche ? DIBUJOS.latte : DIBUJOS.americano);
         if (m.categoria === "Café frío") return DIBUJOS["cold brew"];
         if (m.categoria === "Para acompañar") return DIBUJOS["galleta de avena"];
         return DIBUJOS.americano;
@@ -4698,8 +4964,9 @@
       // Visual de la tarjeta de un producto: su foto si el Dueño subió
       // una (menu.foto_url, del bucket público fotos-menu); si no, el
       // dibujo SVG de siempre.
+      function esFotoUrl(u) { return esUrl(u) || (typeof u === "string" && /^data:image\//i.test(u)); }
       function visualMenuHtml(m) {
-        if (m && m.foto_url && esUrl(m.foto_url)) {
+        if (m && m.foto_url && esFotoUrl(m.foto_url)) {
           return '<div class="menu-foto"><img src="' + esc(m.foto_url) + '" alt="" loading="lazy" /></div>';
         }
         return '<div class="menu-draw" aria-hidden="true">' + dibujoMenu(m) + '</div>';
@@ -4779,10 +5046,13 @@
         renderMenuCompleto();
         renderTemporada();
       }
-      // Cafés de temporada: una tarjeta como las del menú por cada café
-      // que el Dueño tenga vigente, con el dibujo genérico de café y su
-      // botón “Lo quiero”, que suma al mismo carrito. Sin ningún café,
-      // la sección queda en “Próximamente”.
+      // Cafés de temporada: una tarjeta como las del menú completo por
+      // cada café que el Dueño tenga vigente, con su foto o su dibujo,
+      // su marca temperatura · dulzor y sus precios por tamaño. “Lo
+      // quiero” abre la misma hoja de variables que las demás bebidas;
+      // si su insumo se acabó o el Dueño lo apagó, la tarjeta se marca
+      // “Agotado” y no se puede agregar. Sin ningún café, la sección
+      // queda en “Próximamente”.
       function renderTemporada() {
         var box = $("temporada-body");
         if (!box) return;
@@ -4792,13 +5062,19 @@
         }
         var cards = temporadaItems.map(function (m) {
           var n = enCarrito(m.id);
-          return '<article class="menu-card">' +
-            (n ? '<span class="menu-en-pedido" role="status">' + n + ' en tu pedido</span>' : "") +
+          var agotada = bebidaAgotada(m);
+          return '<article class="menu-card' + (agotada ? " agotada" : "") + '">' +
+            (n ? '<span class="menu-en-pedido" role="status">' + n + ' en tu pedido</span>'
+               : (agotada ? '<span class="menu-agotado" role="status">Agotado</span>' : "")) +
             visualMenuHtml(m) +
-            '<h3' + (n ? ' style="padding-right:6.5rem"' : "") + '>' + esc(m.nombre) + '</h3>' +
+            '<h3' + ((n || agotada) ? ' style="padding-right:6.5rem"' : "") + '>' + esc(m.nombre) + '</h3>' +
+            marcaMenuHtml(m) +
             '<p class="desc">' + esc(m.descripcion || "") + '</p>' +
-            '<div class="foot"><span class="menu-price">' + dinero2(m.precio) + '</span>' +
-            '<button type="button" class="btn-agregar" data-agregar-temp="' + esc(m.id) + '" aria-label="Agregar ' + esc(m.nombre) + ' a tu pedido">Lo quiero</button></div></article>';
+            tamanosMenuHtml(m) +
+            '<div class="foot"><span class="menu-price">' + precioCartaHtml(m) + '</span>' +
+            (agotada
+              ? '<button type="button" class="btn-agregar" disabled aria-label="' + esc(m.nombre) + ' está agotado ahorita">Agotado</button>'
+              : '<button type="button" class="btn-agregar" data-agregar-temp="' + esc(m.id) + '" aria-label="Agregar ' + esc(m.nombre) + ' a tu pedido">Lo quiero</button>') + '</div></article>';
         }).join("");
         box.innerHTML = '<div class="menu-grid">' + cards + '</div>' + barraCarritoHtml("cart-vaciar-temporada");
         Array.prototype.forEach.call(box.querySelectorAll("[data-agregar-temp]"), function (b) {
@@ -4880,7 +5156,7 @@
       function renglonesDetallePrecios() {
         return carrito.map(function (x) {
           return {
-            nombre: x.nombre, detalle: x.detalle || x.nombre,
+            id: String(x.id), nombre: x.nombre, detalle: x.detalle || x.nombre,
             categoria: x.categoria || "", cantidad: x.cantidad,
             precio: Number(x.precio) || 0, gratis: false
           };
@@ -4900,8 +5176,8 @@
         // Agotada por un insumo apagado: no se puede agregar (su botón
         // ya viene apagado; esto cubre cualquier otro camino).
         if (bebidaAgotada(m)) return;
-        // Las bebidas primero se personalizan en su hoja de variables;
-        // lo de acompañar y los cafés de temporada entran directo.
+        // Las bebidas primero se personalizan en su hoja de variables,
+        // el café de temporada incluido; lo de acompañar entra directo.
         if (tieneVars(m)) { abrirVars(m, { volverA: boton || null }); return; }
         agregarLineaCarrito(m, null, 1, null);
       }
@@ -5534,7 +5810,7 @@
           // Descuento de inventario según receta y variables: en la
           // base por el trigger, o en local si aún no hay columna.
           if (res.inventarioEnBase) invRefrescarTrasPedidoEnBase();
-          else invDescontarPedido(renglonesInvInv, fila.id || null, fila.folio, "Invitado: " + nombre);
+          invDescontarPedido(renglonesInvInv, fila.id || null, fila.folio, "Invitado: " + nombre);
           invitadoOk = {
             id: fila.id || "", creado_en: fila.creado_en || "",
             folio: String(fila.folio || "").trim(),
@@ -5679,7 +5955,7 @@
           // gratis incluido: en la base por el trigger, o en local si
           // aún no hay columna.
           if (res.inventarioEnBase) invRefrescarTrasPedidoEnBase();
-          else invDescontarPedido(renglonesInvPed, pedidoNuevo ? pedidoNuevo.id : null,
+          invDescontarPedido(renglonesInvPed, pedidoNuevo ? pedidoNuevo.id : null,
             pedidoNuevo ? pedidoNuevo.folio : "", cliente && cliente.nombre ? cliente.nombre : "Pedido directo");
           if (usaCarrito) { carrito = []; guardarCarrito(); renderMenuSeccion(); }
           propinaTexto = "";
@@ -5797,7 +6073,7 @@
       // Opciones del selector de “Regalar un café”: la bebida agotada
       // por un insumo apagado se ve marcada y no se puede elegir.
       function opcionesRegalarHtml() {
-        return menuItems.map(function (m) {
+        return menuItems.concat(temporadaItems).map(function (m) {
           var nombreRg = tieneVars(m) ? detalleVarsTexto(m, varsDefecto(m)) : m.nombre;
           var agotada = bebidaAgotada(m);
           return '<option value="' + esc(m.id) + '"' + (String(m.id) === String(rgCafeId) ? " selected" : "") + (agotada ? " disabled" : "") + '>' +
@@ -5818,10 +6094,10 @@
         if (!sec || !box) return;
         if (!cliente || soyEquipoSoloTrabajo()) { sec.classList.add("hidden"); box.innerHTML = ""; return; }
         sec.classList.remove("hidden");
-        if (!menuItems.some(function (m) { return String(m.id) === String(rgCafeId); })) {
+        if (!catalogoProductos().some(function (m) { return String(m.id) === String(rgCafeId); })) {
           rgCafeId = menuItems.length ? menuItems[0].id : "";
         }
-        var elegido = menuItems.find(function (m) { return String(m.id) === String(rgCafeId); });
+        var elegido = catalogoProductos().find(function (m) { return String(m.id) === String(rgCafeId); });
         var total = elegido ? dinero2(precioRegalar(elegido) * rgCantidad) : "$0.00";
         var opts = opcionesRegalarHtml();
         box.innerHTML = '<form class="form-card" id="form-regalo"><h3>Un café de regalo, hoy mismo</h3>' +
@@ -5860,7 +6136,7 @@
           '<button type="submit" class="btn btn-cacao" style="margin-top:1.5rem" id="btn-regalo">Regalar este café</button></form>';
         $("form-regalo").addEventListener("submit", onRegalar);
         function actualizarTotal() {
-          var m = menuItems.find(function (x) { return String(x.id) === String(rgCafeId); });
+          var m = catalogoProductos().find(function (x) { return String(x.id) === String(rgCafeId); });
           var t = $("rg-total");
           if (t && m) t.innerHTML = 'Total a pagar: <strong>' + dinero2(precioRegalar(m) * rgCantidad) + '</strong>';
         }
@@ -5906,7 +6182,7 @@
       function onRegalar(ev) {
         ev.preventDefault();
         if (soyEquipoSoloTrabajo()) return; // regalar un café es de cliente, no del equipo
-        var elegido = menuItems.find(function (m) { return String(m.id) === String(rgCafeId); });
+        var elegido = catalogoProductos().find(function (m) { return String(m.id) === String(rgCafeId); });
         var para = rgParaTxt.trim();
         var relacion = rgRelacionTxt.trim();
         var mensaje = rgMensajeTxt.trim();
@@ -5936,13 +6212,13 @@
           descuento: 0, noticia_id: null,
           // El precio exacto del café elegido, guardado en el pedido
           // para que su ticket no cambie si la carta cambia después.
-          detalle_precios: [{ nombre: elegido.nombre, detalle: detalleRg, categoria: elegido.categoria || "", cantidad: rgCantidad, precio: precioRegalar(elegido), gratis: false }]
+          detalle_precios: [{ id: String(elegido.id), nombre: elegido.nombre, detalle: detalleRg, categoria: elegido.categoria || "", cantidad: rgCantidad, precio: precioRegalar(elegido), gratis: false }]
         }, [{ m: elegido, vars: varsDefecto(elegido), cantidad: rgCantidad, detalle: detalleRg }]).then(function (resRg) {
           var filaRg = (resRg.rows && resRg.rows[0]) || {};
           // Descuento de inventario según la receta: en la base por
           // el trigger, o en local si aún no hay columna.
           if (resRg.inventarioEnBase) invRefrescarTrasPedidoEnBase();
-          else invDescontarPedido([{ m: elegido, vars: varsDefecto(elegido), cantidad: rgCantidad, detalle: detalleRg }],
+          invDescontarPedido([{ m: elegido, vars: varsDefecto(elegido), cantidad: rgCantidad, detalle: detalleRg }],
             filaRg.id || null, filaRg.folio, cliente && cliente.nombre ? cliente.nombre : "Regalo");
           var folioRg = String(filaRg.folio || "").trim();
           var totalRg = dinero2(precioRegalar(elegido) * rgCantidad);
@@ -6851,7 +7127,7 @@
             // se relee; en la copia sin tablas regresa en local. Ya
             // preparando, listo o en camino no, ya se consumió.
             if (estado === "cancelado" && invEnBase) invRefrescarTrasPedidoEnBase();
-            else if (pedido) invAlCambiarEstado(pedido, estado);
+            if (pedido) invAlCambiarEstado(pedido, estado);
             return r;
           });
       }
@@ -7028,6 +7304,377 @@
         if (no) no.addEventListener("click", function () { box.innerHTML = ""; });
         if (box.scrollIntoView) box.scrollIntoView({ block: "nearest" });
       }
+      /* ---------- Cafés de temporada en el panel de dueño ----------
+         Alta y edición con variables, marca, foto e insumo propio:
+         crear un insumo nuevo (nombre, unidad, existencia inicial y
+         nivel de referencia) o ligar uno que ya existe, con la
+         cantidad que descuenta por bebida. Quitar sigue existiendo y
+         sin ningún café la sección pública se ve en “Próximamente”.
+         Mientras las columnas nuevas no existan en Supabase, guardar
+         deja el café solo en esta copia (este navegador) y no escribe
+         nada en la base; con el SQL corrido, guarda en Supabase. */
+      function slugInsumoTemporada(nombre) {
+        var base = "temporada-" + String(nombre || "").toLowerCase().normalize("NFD")
+          .replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+        if (base === "temporada-") base = "temporada-insumo";
+        var id = base, n = 2;
+        while (invInsumo(id)) { id = base + "-" + n; n++; }
+        return id;
+      }
+      function opcionesSiNo(sel) {
+        return '<option value="si"' + (sel ? " selected" : "") + '>Sí</option>' +
+          '<option value="no"' + (!sel ? " selected" : "") + '>No</option>';
+      }
+      function marcaPartes(m) {
+        var partes = String((m && m.marca) || "").split("·").map(function (x) { return x.trim(); });
+        return { temperatura: partes[0] || (m && temporadaEsFrio(m.tipoTamano) ? "frío" : "caliente"),
+          dulzor: partes[1] || "sin azúcar" };
+      }
+      function temporadaFormHtml(prefijo, m) {
+        var marca = marcaPartes(m);
+        var tipo = m && m.configurada ? m.tipoTamano : "caliente";
+        var modoInsumo = m && m.insumoId ? "existente" : "nuevo";
+        var unidadCant = m && m.insumoUnidad ? m.insumoUnidad : "g";
+        function campo(id, etiqueta, control) {
+          return '<div class="field"><label class="label" for="' + prefijo + "-" + id + '">' + etiqueta + '</label>' + control + '</div>';
+        }
+        function texto(id, valor, placeholder, tipoInput, extra) {
+          return '<input id="' + prefijo + "-" + id + '" class="input" type="' + (tipoInput || "text") + '"' +
+            (placeholder ? ' placeholder="' + esc(placeholder) + '"' : "") +
+            (valor != null && valor !== "" ? ' value="' + esc(valor) + '"' : "") + (extra || "") + ' />';
+        }
+        function select(id, opciones) {
+          return '<select id="' + prefijo + "-" + id + '" class="input">' + opciones + '</select>';
+        }
+        var h = '<form id="form-' + prefijo + '" class="temp-form">' +
+          '<div class="temp-grid">' +
+          campo("nombre", "Nombre del café", texto("nombre", m ? m.nombre : "", "Ej. Latte de piloncillo")) +
+          campo("precio", "Precio base", texto("precio", m ? m.precio : "", "Ej. 70", "number", ' min="1" step="1"')) +
+          '</div>' +
+          '<p class="temp-ayuda">El precio base es el del mediano de 12 oz, el de 12 oz en frío o el del tamaño fijo. El chico baja $10 y el grande o el de 16 oz sube $10.</p>' +
+          campo("descripcion", "Descripción corta", texto("descripcion", m ? m.descripcion : "", "Una línea que lo describa")) +
+          campo("foto", m && m.foto_url ? "Cambiar la foto (opcional)" : "Foto (opcional)",
+            '<input id="' + prefijo + '-foto" class="input" type="file" accept="image/*,.png,.jpg,.jpeg,.gif,.webp" />' +
+            (m && m.foto_url ? '<div class="meta" style="margin-top:0.375rem">Si no eliges otra, se queda la foto actual.</div>' : "")) +
+          '<div class="temp-seccion"><p class="temp-seccion-t">Variables que puede mover el cliente</p>' +
+          '<div class="temp-grid">' +
+          campo("tipo", "Tamaños", select("tipo", TEMP_TAMANOS.map(function (t) {
+            return '<option value="' + t.id + '"' + (t.id === tipo ? " selected" : "") + '>' + esc(t.etiqueta) + '</option>';
+          }).join(""))) +
+          campo("leche", "¿Lleva leche?", select("leche", opcionesSiNo(m ? !!m.leche : true))) +
+          campo("jarabe", "¿Jarabe como extra (+$10)?", select("jarabe", opcionesSiNo(m ? !!m.jarabe : false))) +
+          campo("descafeinado", "¿Descafeinado sin costo?", select("descafeinado", opcionesSiNo(m ? !!m.descafeinado : false))) +
+          '</div>' +
+          '<p class="temp-ayuda">Con leche, la entera va incluida y deslactosada o light suman +$12 y avena +$15. El dulzor y la temperatura o el hielo se mueven sin costo.</p></div>' +
+          '<div class="temp-seccion"><p class="temp-seccion-t">Marca en la tarjeta</p>' +
+          '<div class="temp-grid">' +
+          campo("marca-temp", "Temperatura", select("marca-temp", ["caliente", "frío", "frío y caliente"].map(function (x) {
+            return '<option value="' + esc(x) + '"' + (x === marca.temperatura ? " selected" : "") + '>' + esc(x) + '</option>';
+          }).join(""))) +
+          campo("marca-dulzor", "Dulzor", select("marca-dulzor", ["sin azúcar", "poco dulce", "dulce"].map(function (x) {
+            return '<option value="' + esc(x) + '"' + (x === marca.dulzor ? " selected" : "") + '>' + esc(x) + '</option>';
+          }).join(""))) +
+          '</div></div>' +
+          '<div class="temp-seccion"><p class="temp-seccion-t">Su insumo de inventario</p>' +
+          campo("insumo-modo", "¿De dónde sale?", select("insumo-modo",
+            '<option value="nuevo"' + (modoInsumo === "nuevo" ? " selected" : "") + '>Crear un insumo nuevo</option>' +
+            '<option value="existente"' + (modoInsumo === "existente" ? " selected" : "") + '>Ligar un insumo que ya existe</option>')) +
+          '<div id="' + prefijo + '-insumo-nuevo-zona"' + (modoInsumo === "nuevo" ? "" : " hidden") + '><div class="temp-grid">' +
+          campo("insumo-nombre", "Nombre del insumo", texto("insumo-nombre", "", "Ej. Piloncillo")) +
+          campo("insumo-unidad", "Unidad", select("insumo-unidad",
+            ["g", "ml", "piezas"].map(function (u) { return '<option value="' + u + '">' + u + '</option>'; }).join(""))) +
+          campo("insumo-existencia", "Existencia inicial", texto("insumo-existencia", "", "Ej. 2000", "number", ' min="0" step="any"')) +
+          campo("insumo-referencia", "Nivel de referencia", texto("insumo-referencia", "", "Ej. 2000", "number", ' min="0" step="any"')) +
+          '</div><p class="temp-ayuda">El nivel de referencia es lo que normalmente se tiene: de ahí salen los avisos al 20%, 15%, 10% y 5%, y en cero el café se marca agotado solo.</p></div>' +
+          '<div id="' + prefijo + '-insumo-existente-zona"' + (modoInsumo === "existente" ? "" : " hidden") + '>' +
+          campo("insumo-existente", "Insumo", select("insumo-existente", INV_INSUMOS.map(function (i) {
+            return '<option value="' + esc(i.id) + '"' + (m && m.insumoId === i.id ? " selected" : "") + '>' +
+              esc(i.etiqueta) + ' · quedan ' + esc(invTexto(i.id, invCant(i.id))) + '</option>';
+          }).join(""))) + '</div>' +
+          campo("insumo-cantidad", "Cantidad que descuenta por bebida",
+            texto("insumo-cantidad", m && m.insumoCantidad ? m.insumoCantidad : "", "Ej. 15", "number", ' min="0" step="any" style="max-width:10rem"') +
+            ' <span class="meta" id="' + prefijo + '-insumo-cantidad-unidad">' + esc(unidadCant) + ' por bebida</span>') +
+          '</div>' +
+          '<div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:1.25rem">' +
+          '<button type="submit" class="btn btn-cafetal btn-sm" id="btn-' + prefijo + '">' +
+          (m ? "Guardar cambios" : "Agregar café de temporada") + '</button>' +
+          (m ? '<button type="button" class="btn btn-outline btn-sm" id="' + prefijo + '-cancelar">Cancelar</button>' : "") +
+          '</div></form>';
+        return h;
+      }
+      function resumenTemporada(m) {
+        if (!m.configurada) return "Sin variables ni insumo todavía: edítalo para completar su sección.";
+        var tipo = TEMP_TAMANOS.find(function (t) { return t.id === m.tipoTamano; });
+        var partes = [tipo ? tipo.etiqueta : m.tipoTamano,
+          m.leche ? "con leche" : "sin leche",
+          m.jarabe ? "jarabe +$10" : "sin jarabe",
+          m.descafeinado ? "descafeinado $0" : "sin descafeinado"];
+        if (m.insumoId) {
+          partes.push("descuenta " + invNum(m.insumoCantidad) + " " + (m.insumoUnidad || "") +
+            " de " + (m.insumoEtiqueta || m.insumoId) + " por bebida · quedan " + invTexto(m.insumoId, invCant(m.insumoId)));
+        }
+        return partes.join(" · ");
+      }
+      function filaTemporadaPanelHtml(m) {
+        if (String(temporadaEditandoId) === String(m.id)) {
+          return '<div class="row-card"><div style="width:100%">' +
+            '<strong>Editando “' + esc(m.nombre) + '”</strong>' +
+            temporadaFormHtml("temp-ed", m) + '</div></div>';
+        }
+        var agotada = bebidaAgotada(m);
+        return '<div class="row-card"><div>' +
+          (m.foto_url && esFotoUrl(m.foto_url) ? '<img class="panel-menu-foto" src="' + esc(m.foto_url) + '" alt="Foto de ' + esc(m.nombre) + '" loading="lazy" />' : "") +
+          '<strong>' + esc(m.nombre) + '</strong> <span class="chip chip-cafetal">' + dinero2(m.precio) + '</span>' +
+          (m.marca ? ' <span class="chip">' + esc(m.marca) + '</span>' : "") +
+          (m.local ? ' <span class="chip chip-sol">En esta copia</span>' : "") +
+          (agotada ? ' <span class="chip chip-sol">Agotado</span>' : "") +
+          (m.descripcion ? '<div class="meta">' + esc(m.descripcion) + '</div>' : "") +
+          '<div class="meta">' + esc(resumenTemporada(m)) + '</div></div>' +
+          '<div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap">' +
+          '<button type="button" class="toggle-btn" data-editar-temporada="' + esc(m.id) + '">Editar</button>' +
+          '<button type="button" class="toggle-btn" data-quitar-temporada="' + esc(m.id) + '">Quitar</button></div></div>';
+      }
+      function temporadaPanelHtml(lista) {
+        return '<div id="temporada-msg">' + (temporadaAviso ? '<p class="note note-ok" role="status" style="margin-top:1rem">' + esc(temporadaAviso) + '</p>' : "") + '</div>' +
+          '<div id="temporada-confirm"></div>' +
+          '<p style="margin-top:0.5rem;line-height:1.6;color:rgba(59,34,24,0.75);max-width:38rem">Cada café de temporada lleva sus variables, su marca y su insumo: al venderse descuenta inventario y al acabarse su insumo se marca agotado solo.</p>' +
+          temporadaFormHtml("temp", null) +
+          (lista.length
+            ? '<h4 class="font-display" style="margin-top:2rem;font-size:1.25rem;font-weight:800">En la carta ahorita</h4><div class="rows">' +
+              lista.map(filaTemporadaPanelHtml).join("") + '</div>'
+            : '<p class="mt-4 muted">Todavía no hay cafés de temporada: la sección se ve en “Próximamente”.</p>');
+      }
+      function leerFormTemporada(prefijo) {
+        function val(id) { var el = $(prefijo + "-" + id); return el ? String(el.value || "").trim() : ""; }
+        function num(id) { return Number(val(id).replace(",", ".")); }
+        var fotoInput = $(prefijo + "-foto");
+        var datos = {
+          nombre: val("nombre"), precio: num("precio"), descripcion: val("descripcion"),
+          tipo_tamano: val("tipo") || "caliente",
+          lleva_leche: val("leche") === "si", lleva_jarabe: val("jarabe") === "si",
+          descafeinado: val("descafeinado") === "si",
+          marca: (val("marca-temp") || "caliente") + " · " + (val("marca-dulzor") || "sin azúcar"),
+          insumo_modo: val("insumo-modo") || "nuevo",
+          insumo_cantidad: num("insumo-cantidad"),
+          fotoFile: fotoInput && fotoInput.files ? (fotoInput.files[0] || null) : null
+        };
+        if (!datos.nombre || !(datos.precio > 0)) return { error: "Ponle nombre y un precio base mayor a cero." };
+        if (!(datos.insumo_cantidad > 0)) return { error: "Escribe cuánto insumo descuenta cada bebida, mayor a cero." };
+        if (datos.insumo_modo === "nuevo") {
+          datos.insumo_nuevo = {
+            nombre: val("insumo-nombre"), unidad: val("insumo-unidad") || "g",
+            existencia: num("insumo-existencia"), referencia: num("insumo-referencia")
+          };
+          if (!datos.insumo_nuevo.nombre) return { error: "Ponle nombre al insumo nuevo." };
+          if (!(datos.insumo_nuevo.existencia >= 0) || !isFinite(datos.insumo_nuevo.existencia)) {
+            return { error: "Escribe la existencia inicial del insumo, cero o más." };
+          }
+          if (!(datos.insumo_nuevo.referencia > 0)) return { error: "Escribe el nivel de referencia del insumo, mayor a cero." };
+        } else {
+          datos.insumo_id = val("insumo-existente");
+          if (!datos.insumo_id || !invInsumo(datos.insumo_id)) return { error: "Elige el insumo que va a descontar." };
+        }
+        return { datos: datos };
+      }
+      function leerFotoLocal(file) {
+        return new Promise(function (resolve, reject) {
+          var lector = new FileReader();
+          lector.onload = function () { resolve(String(lector.result || "")); };
+          lector.onerror = function () { reject(new Error("No se pudo leer la foto.")); };
+          lector.readAsDataURL(file);
+        });
+      }
+      // Guarda el café: en Supabase si el esquema nuevo ya existe, o
+      // solo en esta copia si todavía no. Regresa una promesa.
+      function guardarTemporadaPanel(datos, existente) {
+        var orden = existente ? (Number(existente.orden) || 0)
+          : temporadaItems.reduce(function (a, t) { return Math.max(a, Number(t.orden) || 0); }, 0) + 1;
+        function filaBase(insumoId, fotoUrl) {
+          return {
+            nombre: datos.nombre, descripcion: datos.descripcion, precio: datos.precio,
+            orden: orden, foto_url: fotoUrl || null, marca: datos.marca,
+            tipo_tamano: datos.tipo_tamano, lleva_leche: datos.lleva_leche,
+            lleva_jarabe: datos.lleva_jarabe, descafeinado: datos.descafeinado,
+            insumo_id: insumoId, insumo_cantidad: datos.insumo_cantidad
+          };
+        }
+        if (!temporadaEsquemaNuevo) {
+          var fotoLocal = datos.fotoFile ? leerFotoLocal(datos.fotoFile)
+            : Promise.resolve(existente ? existente.foto_url : null);
+          return fotoLocal.then(function (fotoUrl) {
+            var insumoId = datos.insumo_id || "";
+            var fila;
+            if (datos.insumo_nuevo) {
+              insumoId = slugInsumoTemporada(datos.insumo_nuevo.nombre);
+              registrarInsumoDinamico({ id: insumoId, etiqueta: datos.insumo_nuevo.nombre,
+                unidad: datos.insumo_nuevo.unidad, grupo: "Temporada", dinamico: true, local: true,
+                existencia: datos.insumo_nuevo.existencia, referencia: datos.insumo_nuevo.referencia });
+              invExistencia[insumoId] = datos.insumo_nuevo.existencia;
+              invReferencia[insumoId] = datos.insumo_nuevo.referencia;
+            }
+            fila = filaBase(insumoId, fotoUrl);
+            fila.id = existente ? existente.id
+              : "temp-local-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
+            fila.creado_en = existente && existente.creado_en ? existente.creado_en : new Date().toISOString();
+            var ins = invInsumo(insumoId);
+            if (ins) { fila.insumo_etiqueta = ins.etiqueta; fila.insumo_unidad = ins.unidad; }
+            if (datos.insumo_nuevo) {
+              fila.insumo_existencia_inicial = datos.insumo_nuevo.existencia;
+              fila.insumo_referencia = datos.insumo_nuevo.referencia;
+            }
+            var idx = temporadaLocales.findIndex(function (r) { return String(r.id) === String(fila.id); });
+            if (idx >= 0) temporadaLocales[idx] = fila; else temporadaLocales.push(fila);
+            guardarTemporadaLocal();
+            temporadaItems = temporadaItems.filter(function (m) { return String(m.id) !== String(fila.id); });
+            temporadaItems.push(normalizarTemporada(fila, true));
+            temporadaItems.sort(function (a, b) { return (Number(a.orden) || 0) - (Number(b.orden) || 0); });
+            invGuardarLocal();
+            if (invSincronizarAgotados()) reflejarInsumosEnPantalla();
+            renderTemporada();
+            reconciliarCarritoConMenu();
+            renderMenuSeccion(); renderPedirForm();
+            temporadaAviso = "“" + datos.nombre + "” quedó en Cafés de temporada en esta copia, con su insumo. " +
+              "Para que lo vean todos los clientes falta correr el SQL de la sección y subir la página.";
+          });
+        }
+        var crearInsumo = Promise.resolve(datos.insumo_id || "");
+        if (datos.insumo_nuevo) {
+          var nuevoId = slugInsumoTemporada(datos.insumo_nuevo.nombre);
+          crearInsumo = sb("inventario_insumos", { method: "POST", prefer: "return=minimal", body: {
+            insumo: nuevoId, etiqueta: datos.insumo_nuevo.nombre, grupo: "Temporada",
+            unidad: datos.insumo_nuevo.unidad, existencia: datos.insumo_nuevo.existencia,
+            referencia: datos.insumo_nuevo.referencia
+          } }).then(function () {
+            registrarInsumoDinamico({ id: nuevoId, etiqueta: datos.insumo_nuevo.nombre,
+              unidad: datos.insumo_nuevo.unidad, grupo: "Temporada", dinamico: true, local: false,
+              existencia: datos.insumo_nuevo.existencia, referencia: datos.insumo_nuevo.referencia });
+            invExistencia[nuevoId] = datos.insumo_nuevo.existencia;
+            invReferencia[nuevoId] = datos.insumo_nuevo.referencia;
+            return nuevoId;
+          });
+        }
+        return crearInsumo.then(function (insumoId) {
+          var subir = datos.fotoFile ? subirFotoMenu(datos.fotoFile)
+            : Promise.resolve(existente ? existente.foto_url : null);
+          return subir.then(function (fotoUrl) {
+            var fila = filaBase(insumoId, fotoUrl);
+            if (existente && !existente.local) {
+              return sb("cafes_temporada?id=eq." + existente.id, { method: "PATCH", body: fila });
+            }
+            return sb("cafes_temporada", { method: "POST", prefer: "return=minimal", body: fila });
+          });
+        }).then(function () {
+          temporadaAviso = "“" + datos.nombre + "” ya está en Cafés de temporada, con su insumo.";
+          return cargarCafesTemporada();
+        });
+      }
+      function enlazarFormTemporada(prefijo, existente) {
+        var form = $("form-" + prefijo);
+        if (!form) return;
+        function sincronizar() {
+          var modo = ($(prefijo + "-insumo-modo") || {}).value || "nuevo";
+          var zn = $(prefijo + "-insumo-nuevo-zona"), ze = $(prefijo + "-insumo-existente-zona");
+          if (zn) zn.hidden = modo !== "nuevo";
+          if (ze) ze.hidden = modo !== "existente";
+          var unidad = "g";
+          if (modo === "nuevo") unidad = ($(prefijo + "-insumo-unidad") || {}).value || "g";
+          else {
+            var ins = invInsumo(($(prefijo + "-insumo-existente") || {}).value || "");
+            if (ins) unidad = ins.unidad;
+          }
+          var etiquetaUnidad = $(prefijo + "-insumo-cantidad-unidad");
+          if (etiquetaUnidad) etiquetaUnidad.textContent = unidad + " por bebida";
+        }
+        ["insumo-modo", "insumo-unidad", "insumo-existente"].forEach(function (id) {
+          var el = $(prefijo + "-" + id);
+          if (el) el.addEventListener("change", sincronizar);
+        });
+        var tipoEl = $(prefijo + "-tipo");
+        if (tipoEl) tipoEl.addEventListener("change", function () {
+          var marcaTemp = $(prefijo + "-marca-temp");
+          if (marcaTemp) marcaTemp.value = temporadaEsFrio(tipoEl.value) ? "frío" : "caliente";
+        });
+        sincronizar();
+        form.addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          var leido = leerFormTemporada(prefijo);
+          var msgT = $("temporada-msg");
+          if (leido.error) {
+            if (msgT) msgT.innerHTML = '<p class="note note-err" role="alert" style="margin-top:1rem">' + esc(leido.error) + '</p>';
+            return;
+          }
+          var d = leido.datos;
+          var tipoTxt = (TEMP_TAMANOS.find(function (t) { return t.id === d.tipo_tamano; }) || {}).etiqueta || d.tipo_tamano;
+          var insumoTxt = d.insumo_nuevo
+            ? "Insumo nuevo: " + d.insumo_nuevo.nombre + ", quedan " + invNum(d.insumo_nuevo.existencia) + " " + d.insumo_nuevo.unidad +
+              " (referencia " + invNum(d.insumo_nuevo.referencia) + " " + d.insumo_nuevo.unidad + ")"
+            : "Insumo ligado: " + (invInsumo(d.insumo_id) ? invInsumo(d.insumo_id).etiqueta : d.insumo_id);
+          mostrarConfirmacion("temporada-confirm",
+            existente ? "Vas a guardar estos cambios en “" + existente.nombre + "”:" : "Vas a agregar este café de temporada:", [
+              "Nombre: " + d.nombre,
+              "Precio base: " + dinero2(d.precio) + " · " + tipoTxt,
+              "Marca: " + d.marca,
+              (d.lleva_leche ? "Con leche" : "Sin leche") + " · " + (d.lleva_jarabe ? "jarabe +$10" : "sin jarabe") +
+                " · " + (d.descafeinado ? "descafeinado $0" : "sin descafeinado"),
+              insumoTxt + " · descuenta " + invNum(d.insumo_cantidad) + " por bebida",
+              d.fotoFile ? "Foto: sí, la que elegiste (" + d.fotoFile.name + ")" : "Foto: no, se verá su dibujo"
+            ], function () {
+              var btn = $("btn-" + prefijo);
+              if (btn) { btn.disabled = true; btn.textContent = "Guardando…"; }
+              guardarTemporadaPanel(d, existente).then(function () {
+                temporadaEditandoId = "";
+                cargarPanelAdmin();
+              }).catch(function (err) {
+                if (window.console && console.error) console.error("Cualli: no se pudo guardar el café de temporada.", err);
+                if (msgT) msgT.innerHTML = '<p class="note note-err" role="alert" style="margin-top:1rem">No pudimos guardar el café. Inténtalo de nuevo.</p>';
+                if (btn) { btn.disabled = false; btn.textContent = existente ? "Guardar cambios" : "Agregar café de temporada"; }
+              });
+            });
+        });
+        var cancelar = $(prefijo + "-cancelar");
+        if (cancelar) cancelar.addEventListener("click", function () {
+          temporadaEditandoId = "";
+          cargarPanelAdmin();
+        });
+      }
+      function enlazarTemporadaPanel(box, lista) {
+        enlazarFormTemporada("temp", null);
+        var editando = lista.find(function (m) { return String(m.id) === String(temporadaEditandoId); });
+        if (editando) enlazarFormTemporada("temp-ed", editando);
+        Array.prototype.forEach.call(box.querySelectorAll("[data-editar-temporada]"), function (b) {
+          b.addEventListener("click", function () {
+            temporadaEditandoId = b.getAttribute("data-editar-temporada");
+            cargarPanelAdmin();
+          });
+        });
+        Array.prototype.forEach.call(box.querySelectorAll("[data-quitar-temporada]"), function (b) {
+          b.addEventListener("click", function () {
+            var idQ = b.getAttribute("data-quitar-temporada");
+            var item = lista.find(function (m) { return String(m.id) === String(idQ); });
+            b.disabled = true;
+            if (item && item.local) {
+              temporadaLocales = temporadaLocales.filter(function (r) { return String(r.id) !== String(idQ); });
+              guardarTemporadaLocal();
+              temporadaItems = temporadaItems.filter(function (m) { return String(m.id) !== String(idQ); });
+              if (String(temporadaEditandoId) === String(idQ)) temporadaEditandoId = "";
+              temporadaAviso = "Café quitado de la temporada en esta copia. Su insumo se queda en Inventario.";
+              renderTemporada();
+              reconciliarCarritoConMenu();
+              renderMenuSeccion(); renderPedirForm();
+              cargarPanelAdmin();
+              return;
+            }
+            sb("cafes_temporada?id=eq." + idQ, { method: "DELETE" })
+              .then(function () {
+                temporadaAviso = "Café quitado de la temporada. Su insumo se queda en Inventario.";
+                if (String(temporadaEditandoId) === String(idQ)) temporadaEditandoId = "";
+                cargarCafesTemporada();
+                cargarPanelAdmin();
+              })
+              .catch(function () { b.disabled = false; cargarPanelAdmin(); });
+          });
+        });
+      }
       // Sección “Agotados” del módulo Menú del panel de dueño: un
       // interruptor por insumo, agrupados en Leches, Jarabes y De la
       // barra. Encendido = hay insumo y se ofrece; apagado = se acabó
@@ -7089,6 +7736,9 @@
         var manual = !!insumosAgotados[id];
         var agotado = insumoAgotado(id);
         reflejarInsumosEnPantalla();
+        // Insumo de temporada solo en la copia: el interruptor aplica
+        // en esta página y no se escribe en Supabase.
+        if (esInsumoLocal(id)) return;
         function guardar(body) {
           return sb("insumos_agotados", {
             method: "POST",
@@ -7455,7 +8105,7 @@
           sb("noticias?select=id,texto,tipo,descuento,estado,creado_en,cliente_id,clientes(nombre,apodo,iniciales)&order=creado_en.desc&limit=100"),
           sb("solicitudes_evento?select=id,nombre,correo,telefono,fecha,personas,tipo_evento,rotulados,tipo_rotulo,logo_url,estado,creado_en&order=creado_en.desc&limit=50").catch(function () { return []; }),
           sb("codigos_cuponera?select=id,codigo,usado,usado_por,usado_en,creado_en&order=creado_en.desc&limit=500").catch(function () { return []; }),
-          sb("cafes_temporada?select=id,nombre,descripcion,precio,orden,creado_en&order=orden.asc,creado_en.asc").catch(function () { return []; }),
+          leerCafesTemporada(),
           sb("menu?select=id,nombre,descripcion,categoria,precio,foto_url,activo&activo=eq.true&order=creado_en.asc").catch(function () { return []; }),
           sb("palabras_filtro?select=id,palabra,nivel,creado_en&order=palabra.asc&limit=500").catch(function () { return []; }),
           // Insumos agotados vigentes, para que los interruptores de
@@ -7471,7 +8121,9 @@
           // si no, sigue el estado local de esta página (la copia).
           invCargarRemoto()
         ]).then(function (res) {
-          var pedidos = res[0] || [], clientes = res[1] || [], noticias = res[2] || [], solicitudes = res[3] || [], codigos = res[4] || [], temporadaPanel = res[5] || [], menuPanel = res[6] || [], palabrasPanel = res[7] || [];
+          var pedidos = res[0] || [], clientes = res[1] || [], noticias = res[2] || [], solicitudes = res[3] || [], codigos = res[4] || [], menuPanel = res[6] || [], palabrasPanel = res[7] || [];
+          var temporadaPanel = res[5] ? mezclarTemporada(res[5]) : temporadaItems;
+          temporadaItems = temporadaPanel;
           // El estado guardado de los insumos manda si la tabla ya
           // existe; si no respondió (null), se queda el de la página.
           if (res[8]) aplicarInsumosAgotados(res[8]);
@@ -7633,26 +8285,10 @@
             }).join("") + '</div>' +
             '<div id="codigos-lotes"></div>';
           codigosAviso = "";
-          // Cafés de temporada: el Dueño los agrega y los quita aquí;
-          // cada café vigente abre su espacio en la sección pública y,
-          // si no hay ninguno, la sección se ve en “Próximamente”.
-          var temporadaHtml = '<div id="temporada-msg">' + (temporadaAviso ? '<p class="note note-ok" role="status" style="margin-top:1rem">' + esc(temporadaAviso) + '</p>' : "") + '</div>' +
-            '<div id="temporada-confirm"></div>' +
-            '<form id="form-temporada" style="margin-top:1rem;max-width:32rem">' +
-            '<div class="field"><label class="label" for="temp-nombre">Nombre del café</label>' +
-            '<input id="temp-nombre" class="input" type="text" placeholder="Ej. Café de temporada" /></div>' +
-            '<div class="field"><label class="label" for="temp-precio">Precio</label>' +
-            '<input id="temp-precio" class="input" type="number" min="1" step="1" placeholder="Ej. 65" style="max-width:10rem" /></div>' +
-            '<div class="field"><label class="label" for="temp-descripcion">Descripción corta</label>' +
-            '<input id="temp-descripcion" class="input" type="text" placeholder="Una línea que lo describa" /></div>' +
-            '<button type="submit" class="btn btn-cafetal btn-sm" id="btn-agregar-temporada" style="margin-top:1.25rem">Agregar café de temporada</button></form>' +
-            (temporadaPanel.length
-              ? '<div class="rows">' + temporadaPanel.map(function (t) {
-                  return '<div class="row-card"><div><strong>' + esc(t.nombre) + '</strong> <span class="chip chip-cafetal">' + dinero2(t.precio) + '</span>' +
-                    (t.descripcion ? '<div class="meta">' + esc(t.descripcion) + '</div>' : "") + '</div>' +
-                    '<button type="button" class="toggle-btn" data-quitar-temporada="' + t.id + '">Quitar</button></div>';
-                }).join("") + '</div>'
-              : '<p class="mt-4 muted">Todavía no hay cafés de temporada: la sección se ve en “Próximamente”.</p>');
+          // Cafés de temporada: alta y edición completas con
+          // variables e insumo (temporadaPanelHtml); sin ninguno, la
+          // sección pública se ve en “Próximamente”.
+          var temporadaHtml = temporadaPanelHtml(temporadaPanel);
           temporadaAviso = "";
           // Menú: el Dueño agrega, edita y quita los productos de la
           // carta (tabla public.menu), igual que maneja los cafés de
@@ -7766,37 +8402,7 @@
               pintarLotesCodigos();
             });
           });
-          var formTemp = $("form-temporada");
-          if (formTemp) formTemp.addEventListener("submit", function (ev) {
-            ev.preventDefault();
-            var nombre = (($("temp-nombre") || {}).value || "").trim();
-            var precio = Number((($("temp-precio") || {}).value || "").trim());
-            var descripcion = (($("temp-descripcion") || {}).value || "").trim();
-            var msgT = $("temporada-msg");
-            if (!nombre || !(precio > 0)) {
-              if (msgT) msgT.innerHTML = '<p class="note note-err" role="alert" style="margin-top:1rem">Ponle nombre y un precio mayor a cero.</p>';
-              return;
-            }
-            mostrarConfirmacion("temporada-confirm", "Vas a agregar este café de temporada:", [
-              "Nombre: " + nombre,
-              "Precio: " + dinero2(precio),
-              "Descripción: " + (descripcion || "Sin descripción")
-            ], function () {
-              var btnT = $("btn-agregar-temporada");
-              if (btnT) { btnT.disabled = true; btnT.textContent = "Agregando…"; }
-              var orden = temporadaPanel.reduce(function (a, t) { return Math.max(a, Number(t.orden) || 0); }, 0) + 1;
-              sb("cafes_temporada", { method: "POST", prefer: "return=minimal", body: { nombre: nombre, descripcion: descripcion, precio: precio, orden: orden } })
-                .then(function () {
-                  temporadaAviso = "“" + nombre + "” ya está en Cafés de temporada.";
-                  cargarCafesTemporada();
-                  cargarPanelAdmin();
-                })
-                .catch(function () {
-                  if (msgT) msgT.innerHTML = '<p class="note note-err" role="alert" style="margin-top:1rem">No pudimos agregar el café. Inténtalo de nuevo.</p>';
-                  if (btnT) { btnT.disabled = false; btnT.textContent = "Agregar café de temporada"; }
-                });
-            });
-          });
+          enlazarTemporadaPanel(box, temporadaPanel);
           var formMenuNuevo = $("form-menu-nuevo");
           if (formMenuNuevo) formMenuNuevo.addEventListener("submit", function (ev) {
             ev.preventDefault();
@@ -7890,18 +8496,6 @@
                   menuPanelAviso = "Producto quitado del menú.";
                   if (String(menuEditandoId) === String(idQ)) menuEditandoId = "";
                   cargarMenu();
-                  cargarPanelAdmin();
-                })
-                .catch(function () { b.disabled = false; cargarPanelAdmin(); });
-            });
-          });
-          Array.prototype.forEach.call(box.querySelectorAll("[data-quitar-temporada]"), function (b) {
-            b.addEventListener("click", function () {
-              b.disabled = true;
-              sb("cafes_temporada?id=eq." + b.getAttribute("data-quitar-temporada"), { method: "DELETE" })
-                .then(function () {
-                  temporadaAviso = "Café quitado de la temporada.";
-                  cargarCafesTemporada();
                   cargarPanelAdmin();
                 })
                 .catch(function () { b.disabled = false; cargarPanelAdmin(); });
@@ -8451,6 +9045,7 @@
       renderNoticiaForm();
       restaurarCarrito();
       invCargarLocal();
+      cargarTemporadaLocal();
       renderMenuSeccion();
       renderTemporada();
       renderPedirForm();
