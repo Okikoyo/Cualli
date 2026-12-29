@@ -980,8 +980,19 @@
       .cotiz-grid { display: grid; gap: 1rem; margin-top: 1.25rem; }
       @media (min-width: 640px) { .cotiz-grid { grid-template-columns: repeat(2, 1fr); } }
       @media (min-width: 1024px) { .cotiz-grid-4 { grid-template-columns: repeat(4, 1fr); } }
-      .cotiz-texto { width: 100%; box-sizing: border-box; border-radius: 1rem; border: 2px solid rgba(59,34,24,0.6); background: #fff; padding: 0.875rem 1rem; font-size: 1rem; line-height: 1.55; color: var(--cacao); font-family: var(--font-body); resize: vertical; }
-      .cotiz-texto:focus { border-color: var(--cacao); outline: none; }
+      /* Encabezado y condiciones: áreas de texto amplias, de varias
+         líneas y ancho completo, como se verán en la propuesta.
+         Envuelven el texto (nunca una sola línea que se desplace de
+         lado), respetan los párrafos y crecen solas al escribir
+         (ajustarAltoTextoCotiz); solo ruedan por dentro si el texto
+         ya es muy largo. */
+      .cotiz-texto { display: block; width: 100%; max-width: 100%; box-sizing: border-box; border-radius: 1rem; border: 2px solid rgba(59,34,24,0.6); background: #fffdf6; padding: 1rem 1.1rem; font-size: 1rem; line-height: 1.62; color: var(--cacao); font-family: var(--font-body); resize: vertical; white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: hidden; overflow-y: auto; min-height: 12rem; max-height: 70vh; field-sizing: content; }
+      .cotiz-texto--cierre { min-height: 20rem; }
+      @media (max-width: 639px) {
+        .cotiz-texto { min-height: 10.5rem; padding: 0.95rem 1rem; }
+        .cotiz-texto--cierre { min-height: 16rem; }
+      }
+      .cotiz-texto:focus { border-color: var(--cafetal); outline: 3px solid rgba(47,107,79,0.28); outline-offset: 1px; }
       .cotiz-bebidas { margin-top: 1.25rem; border-radius: 1rem; background: rgba(242,168,29,0.22); padding: 0.875rem 1rem; font-weight: 600; line-height: 1.55; }
       .cotiz-vacia { margin-top: 1rem; border-radius: 1rem; border: 2px dashed rgba(59,34,24,0.35); padding: 1rem; line-height: 1.55; color: rgba(59,34,24,0.8); }
       .cotiz-tabla { width: 100%; border-collapse: collapse; margin-top: 1.25rem; }
@@ -1025,42 +1036,122 @@
       .cotiz-paquete h4 { font-family: var(--font-display); font-size: 1.05rem; font-weight: 800; margin: 0 0 0.75rem; }
       .cotiz-paquete .field { margin-top: 0.75rem; }
       .cotiz-paquete .input { border-radius: 1rem; padding: 0.625rem 0.75rem; }
-      /* Cotización lista para imprimir: papel limpio, en color o en
-         blanco y negro (texto siempre oscuro sobre blanco). */
-      #vista-cotizacion-imprimir { position: fixed; inset: 0; z-index: 98; background: #fff; color: var(--cacao); overflow-y: auto; padding: 1.5rem 1rem calc(3rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
-      .cotiz-papel-wrap { max-width: 48rem; margin: 0 auto; }
-      .cotiz-papel { border: 2px solid var(--cacao); border-radius: 1rem; background: radial-gradient(110% 55% at 50% 0%, rgba(242,168,29,0.10), rgba(242,168,29,0) 60%), linear-gradient(170deg, #fffdf8 0%, #fff8e8 55%, #ffffff 100%); padding: 2rem 1.5rem; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      @media (min-width: 640px) { .cotiz-papel { padding: 2.5rem; } }
-      .cotiz-papel-cabecera { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: flex-start; justify-content: space-between; }
-      .cotiz-papel-cabecera h2 { margin-top: 0; }
-      .cotiz-papel-marca { display: flex; align-items: center; gap: 0.625rem; }
-      .cotiz-papel-marca img { width: 2.75rem; height: auto; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .cotiz-papel-marca .nombre { font-family: var(--font-display); font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; }
-      .cotiz-papel-marca .lema { margin: 0; color: rgba(59,34,24,0.7); font-size: 0.9rem; }
-      .cotiz-papel h2 { font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; margin: 1.5rem 0 0; }
-      .cotiz-papel h3 { font-family: var(--font-display); font-size: 1.2rem; font-weight: 800; margin: 1.75rem 0 0; }
-      .cotiz-papel p { line-height: 1.6; overflow-wrap: anywhere; }
-      .cotiz-papel-tabla { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 1rem; font-size: 0.92rem; }
-      .cotiz-papel-tabla th { font-family: var(--font-display); font-weight: 800; text-align: left; padding: 0.45rem 0.4rem; border-bottom: 3px solid var(--cempasuchil); overflow-wrap: anywhere; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .cotiz-papel-tabla td { padding: 0.45rem 0.4rem; border-bottom: 1px solid rgba(59,34,24,0.18); vertical-align: top; overflow-wrap: anywhere; }
-      .cotiz-papel-tabla .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-      @media (max-width: 559px) { .cotiz-papel-tabla { font-size: 0.78rem; } .cotiz-papel-tabla th, .cotiz-papel-tabla td { padding: 0.35rem 0.25rem; } }
+      /* Cotización lista para imprimir / PDF: hoja carta con la
+         identidad de Cualli (masa degradada, marca de agua, tabla
+         cafetal, folio y total destacados), parecida a la muestra
+         que aprobó el dueño. Todo el interior va en em sobre el
+         cuerpo de la hoja: en pantalla se lee cómodo y al imprimir
+         la escala elegida (--cp-cuerpo) achica o agranda la hoja
+         completa sin romper el diseño. */
+      #vista-cotizacion-imprimir { position: fixed; inset: 0; z-index: 98; background: linear-gradient(170deg, #fff8e8 0%, var(--masa) 55%, #ffedb8 100%); color: var(--cacao); overflow-y: auto; padding: 1.5rem 1rem calc(3rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+      .cotiz-papel-wrap { max-width: 50rem; margin: 0 auto; }
+      .cotiz-papel { position: relative; overflow: hidden; border: 2px solid rgba(59,34,24,0.85); border-radius: 1.25rem; background: radial-gradient(90% 42% at 100% 0%, rgba(242,168,29,0.28), rgba(242,168,29,0) 62%), radial-gradient(80% 40% at 0% 100%, rgba(47,107,79,0.16), rgba(47,107,79,0) 65%), linear-gradient(165deg, #fffdf6 0%, var(--masa) 52%, #ffefc4 100%); padding: 1.7rem 1.5rem 1.5rem; font-size: 15px; line-height: 1.42; color: var(--cacao); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .cotiz-papel, .cotiz-papel * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      @media (min-width: 640px) { .cotiz-papel { padding: 2.2rem 2.4rem 2rem; } }
+      @media (max-width: 639px) { .cotiz-papel { font-size: 13px; padding: 1.35rem 0.95rem 1.25rem; border-radius: 1rem; } }
+      /* Franjas de color arriba y abajo, como el borde de la muestra */
+      .cotiz-papel::before, .cotiz-papel::after { content: ""; position: absolute; left: 0; right: 0; height: 0.55em; z-index: 2; pointer-events: none; }
+      .cotiz-papel::before { top: 0; background: linear-gradient(90deg, var(--cafetal) 0 52%, var(--cempasuchil) 52% 84%, var(--chile) 84% 100%); }
+      .cotiz-papel::after { bottom: 0; background: linear-gradient(90deg, var(--chile) 0 16%, var(--cempasuchil) 16% 48%, var(--cafetal) 48% 100%); }
+      .cotiz-papel > .cp-marca-agua { position: absolute; z-index: 0; top: 52%; left: 50%; transform: translate(-50%, -50%); width: 28em; max-width: 74%; height: auto; opacity: 0.09; pointer-events: none; }
+      .cp-contenido { position: relative; z-index: 1; }
+      /* Encabezado grande: marca a la izquierda, título y folio a la derecha */
+      .cp-cabecera { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 1em; align-items: start; }
+      .cp-marca { display: flex; align-items: center; gap: 0.55em; min-width: 0; }
+      .cp-marca img { width: 3.1em; height: auto; flex-shrink: 0; }
+      .cp-marca .nombre { font-family: var(--font-display); font-size: 2.7em; font-weight: 800; letter-spacing: -0.03em; line-height: 0.95; }
+      .cp-marca .lema { margin: 0.45em 0 0; font-size: 0.68em; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--cafetal); white-space: nowrap; }
+      .cp-titulo { text-align: right; min-width: 0; }
+      .cp-folio { display: inline-flex; align-items: center; gap: 0.45em; background: var(--cempasuchil); color: var(--cacao); font-weight: 800; font-size: 0.8em; line-height: 1.2; padding: 0.38em 0.8em; border-radius: 999px; overflow-wrap: anywhere; }
+      .cp-folio svg { width: 1.05em; height: 1.05em; flex-shrink: 0; }
+      .cp-titulo h2 { margin: 0.2em 0 0; font-family: var(--font-display); font-size: 2.02em; font-weight: 800; letter-spacing: -0.02em; line-height: 0.98; }
+      .cp-titulo h2 span { display: block; color: var(--cafetal); }
+      .cp-titulo-linea { width: 72%; height: 0.16em; margin: 0.42em 0 0 auto; border-radius: 999px; background: var(--cempasuchil); }
+      @media (max-width: 639px) {
+        .cp-marca img { width: 2.3em; }
+        .cp-marca .nombre { font-size: 1.95em; }
+        .cp-marca .lema { font-size: 0.56em; letter-spacing: 0.1em; }
+        .cp-folio { font-size: 0.66em; padding: 0.4em 0.65em; }
+        .cp-titulo h2 { font-size: 1.5em; }
+      }
+      /* Frase del encabezado (texto editable del dueño), con comilla */
+      .cp-intro { margin-top: 0.8em; font-size: 0.98em; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.45em; }
+      .cp-intro .comilla { font-family: var(--font-display); font-size: 2.1em; font-weight: 800; line-height: 0.75; color: var(--cempasuchil); }
+      .cp-intro p { margin: 0; overflow-wrap: anywhere; }
+      .cp-intro p + p { margin-top: 0.38em; }
+      /* Tarjeta de datos del evento con iconos simples */
+      .cp-datos { margin-top: 0.8em; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55em 1.3em; background: rgba(255,253,246,0.8); border: 1px solid rgba(47,107,79,0.3); border-radius: 1em; padding: 0.7em 0.95em; }
+      .cp-dato { display: flex; align-items: center; gap: 0.65em; min-width: 0; }
+      .cp-dato.ancho { grid-column: 1 / -1; }
+      .cp-dato-icono { flex-shrink: 0; width: 2.2em; height: 2.2em; border-radius: 50%; background: rgba(242,168,29,0.34); display: inline-flex; align-items: center; justify-content: center; }
+      .cp-dato-icono svg { width: 1.3em; height: 1.3em; fill: none; stroke: var(--cafetal); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+      .cp-dato .k { display: block; font-size: 0.7em; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: rgba(59,34,24,0.66); }
+      .cp-dato .v { display: block; font-size: 1.03em; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+      .cp-bebidas { margin-top: 0.65em; background: rgba(47,107,79,0.13); border: 1px solid rgba(47,107,79,0.28); border-radius: 0.8em; padding: 0.5em 0.8em; font-weight: 650; overflow-wrap: anywhere; }
+      /* Tabla cafetal de conceptos */
+      .cp-tabla-wrap { margin-top: 0.8em; border: 1px solid rgba(47,107,79,0.5); border-radius: 1em; overflow: hidden; background: rgba(255,255,255,0.82); }
+      .cotiz-papel-tabla { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: 0.92em; }
+      .cotiz-papel-tabla th { background: var(--cafetal); color: var(--masa); font-family: var(--font-display); font-weight: 800; text-align: center; padding: 0.52em 0.35em; line-height: 1.15; overflow-wrap: anywhere; vertical-align: middle; }
+      .cotiz-papel-tabla th.concepto { text-align: left; padding-left: 0.75em; }
+      .cotiz-papel-tabla th.importe { text-align: right; padding-right: 0.75em; }
+      .cotiz-papel-tabla td { padding: 0.44em 0.35em; border-top: 1px solid rgba(59,34,24,0.1); vertical-align: middle; line-height: 1.3; overflow-wrap: anywhere; background: rgba(255,255,255,0.55); }
+      .cotiz-papel-tabla tbody tr:nth-child(even) td { background: rgba(255,244,220,0.66); }
+      .cotiz-papel-tabla td.item { text-align: center; }
+      .cp-item-num { display: inline-flex; align-items: center; justify-content: center; width: 1.78em; height: 1.78em; border-radius: 50%; font-family: var(--font-display); font-weight: 800; line-height: 1; }
+      .cp-item-num.sol { background: var(--cempasuchil); color: var(--cacao); }
+      .cp-item-num.verde { background: var(--cafetal); color: var(--masa); }
+      .cotiz-papel-tabla td.concepto { font-weight: 650; padding-left: 0.75em; }
+      .cotiz-papel-tabla td.centro { text-align: center; }
+      .cotiz-papel-tabla td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .cotiz-papel-tabla td.importe { font-weight: 800; padding-right: 0.75em; }
+      .cp-iva { display: inline-block; background: rgba(47,107,79,0.17); color: #1e4a35; font-weight: 800; padding: 0.2em 0.6em; border-radius: 999px; white-space: nowrap; }
+      @media (max-width: 639px) {
+        .cotiz-papel-tabla { font-size: 0.82em; }
+        .cotiz-papel-tabla th, .cotiz-papel-tabla td { padding: 0.45em 0.22em; }
+        .cotiz-papel-tabla th.concepto, .cotiz-papel-tabla td.concepto { padding-left: 0.45em; }
+        .cotiz-papel-tabla th.importe, .cotiz-papel-tabla td.importe { padding-right: 0.45em; }
+        .cotiz-papel-tabla td.num { white-space: normal; }
+      }
+      /* Vigencia a la izquierda y totales con banda verde a la derecha */
+      .cp-cierre-cuentas { margin-top: 0.8em; display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr); gap: 1em; align-items: stretch; }
+      @media (max-width: 639px) { .cp-cierre-cuentas { grid-template-columns: minmax(0, 1fr); } }
+      .cp-vigencia { background: rgba(242,168,29,0.32); border: 1px solid rgba(242,168,29,0.7); border-radius: 1em; padding: 0.7em 0.9em; display: flex; align-items: center; gap: 0.75em; }
+      .cp-vigencia-icono { flex-shrink: 0; width: 2.4em; height: 2.4em; border-radius: 50%; background: var(--cafetal); display: inline-flex; align-items: center; justify-content: center; }
+      .cp-vigencia-icono svg { width: 1.45em; height: 1.45em; fill: none; stroke: var(--masa); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .cp-vigencia p { margin: 0; overflow-wrap: anywhere; }
+      .cp-vigencia strong { display: block; font-size: 1.04em; }
+      .cp-totales { background: rgba(255,255,255,0.74); border: 1px solid rgba(59,34,24,0.15); border-radius: 1em; padding: 0.5em 0.8em 0.65em; }
+      .cp-totales .fila { display: flex; justify-content: space-between; align-items: center; gap: 1em; padding: 0.16em 0.1em; line-height: 1.3; font-variant-numeric: tabular-nums; }
+      .cp-totales .fila + .fila { border-top: 1px dashed rgba(59,34,24,0.22); }
+      .cp-total-banda { margin-top: 0.42em; background: var(--cafetal); color: var(--masa); border-radius: 0.75em; padding: 0.42em 0.75em; display: flex; justify-content: space-between; align-items: center; gap: 1em; font-family: var(--font-display); font-variant-numeric: tabular-nums; }
+      .cp-total-banda .k { font-size: 1.18em; font-weight: 800; }
+      .cp-total-banda .v { font-size: 1.5em; font-weight: 800; line-height: 1.1; white-space: nowrap; }
+      /* Condiciones completas y cierre */
+      .cp-condiciones { margin-top: 0.9em; }
+      .cp-condiciones h3 { margin: 0; font-family: var(--font-display); font-size: 1.28em; font-weight: 800; line-height: 1.15; display: flex; align-items: center; gap: 0.65em; }
+      .cp-condiciones h3::after { content: ""; flex: 1; height: 0.14em; border-radius: 999px; background: var(--cempasuchil); }
+      .cp-condiciones p.condicion { margin: 0.38em 0 0; font-size: 0.93em; line-height: 1.36; overflow-wrap: anywhere; orphans: 2; widows: 2; }
+      .cp-condiciones p.condicion:first-of-type { margin-top: 0.5em; }
+      .cp-gracias { margin-top: 0.72em; display: flex; justify-content: space-between; align-items: flex-end; gap: 1em; }
+      .cp-gracias .gracias { font-family: var(--font-display); font-size: 1.6em; font-weight: 800; line-height: 1.05; }
+      .cp-gracias .firma { text-align: right; font-size: 0.72em; font-weight: 800; letter-spacing: 0.13em; text-transform: uppercase; color: var(--cafetal); overflow-wrap: anywhere; }
       /* Aviso en pantalla (nunca impreso) cuando la cotización es tan
          larga que ni con la letra más chica legible cabe en una hoja. */
       .cotiz-imprimir-aviso { flex-basis: 100%; margin: 0; border: 2px solid var(--chile); border-radius: 1rem; padding: 0.75rem 1rem; background: #fff; color: var(--cacao); font-weight: 600; line-height: 1.5; }
       /* Escala de impresión según el largo del contenido: la elige
          escalaImpresionCotiz() y solo se aplica al imprimir, para
          que en pantalla la vista siga cómoda. La última escala es
-         el mínimo legible (cuerpo 9pt, tabla 8.5pt); de ahí no baja. */
-      .cotiz-papel { --cp-cuerpo: 10.5pt; --cp-condiciones: 10pt; --cp-interlineado: 1.42; --cp-tabla: 9.6pt; --cp-seccion: 14pt; --cp-parrafo: 6pt; --cp-celda: 4.5pt; --cp-marca: 32pt; --cp-titulo: 18pt; --cp-subtitulo: 13pt; }
-      .cotiz-papel--d0 { --cp-cuerpo: 11pt; --cp-condiciones: 10.5pt; --cp-interlineado: 1.45; --cp-tabla: 10pt; --cp-seccion: 16pt; --cp-parrafo: 7pt; --cp-celda: 5pt; --cp-marca: 34pt; --cp-titulo: 19pt; --cp-subtitulo: 13.5pt; }
-      .cotiz-papel--d1 { --cp-cuerpo: 10.5pt; --cp-condiciones: 10pt; --cp-interlineado: 1.42; --cp-tabla: 9.6pt; --cp-seccion: 14pt; --cp-parrafo: 6pt; --cp-celda: 4.5pt; --cp-marca: 32pt; --cp-titulo: 18pt; --cp-subtitulo: 13pt; }
-      .cotiz-papel--d2 { --cp-cuerpo: 10pt; --cp-condiciones: 9.5pt; --cp-interlineado: 1.38; --cp-tabla: 9.2pt; --cp-seccion: 12pt; --cp-parrafo: 5pt; --cp-celda: 4pt; --cp-marca: 30pt; --cp-titulo: 17pt; --cp-subtitulo: 12.5pt; }
-      .cotiz-papel--d3 { --cp-cuerpo: 9.5pt; --cp-condiciones: 9pt; --cp-interlineado: 1.32; --cp-tabla: 8.8pt; --cp-seccion: 8pt; --cp-parrafo: 3pt; --cp-celda: 2.5pt; --cp-marca: 27pt; --cp-titulo: 16pt; --cp-subtitulo: 12pt; }
-      .cotiz-papel--d4 { --cp-cuerpo: 9pt; --cp-condiciones: 8.5pt; --cp-interlineado: 1.26; --cp-tabla: 8.5pt; --cp-seccion: 6pt; --cp-parrafo: 2.5pt; --cp-celda: 2pt; --cp-marca: 22pt; --cp-titulo: 15pt; --cp-subtitulo: 10.5pt; }
+         el mínimo legible (cuerpo 9pt, condiciones 8.5pt); de ahí
+         no baja, y el aviso avisa si pasa a dos hojas. */
+      .cotiz-papel { --cp-cuerpo: 10pt; --cp-interlineado: 1.37; --cp-parrafo: 0.37em; }
+      .cotiz-papel--d0 { --cp-cuerpo: 11pt; --cp-interlineado: 1.42; --cp-parrafo: 0.42em; }
+      .cotiz-papel--d1 { --cp-cuerpo: 10.5pt; --cp-interlineado: 1.4; --cp-parrafo: 0.4em; }
+      .cotiz-papel--d2 { --cp-cuerpo: 10pt; --cp-interlineado: 1.37; --cp-parrafo: 0.37em; }
+      .cotiz-papel--d3 { --cp-cuerpo: 9.5pt; --cp-interlineado: 1.34; --cp-parrafo: 0.33em; }
+      .cotiz-papel--d4 { --cp-cuerpo: 9pt; --cp-interlineado: 1.3; --cp-parrafo: 0.29em; }
       /* Hoja tamaño carta con márgenes seguros, solo para la
          cotización (página con nombre: no toca ticket ni tarjetas). */
-      @page cotizacion-carta { size: Letter portrait; margin: 10mm 12mm; }
+      @page cotizacion-carta { size: Letter portrait; margin: 5mm 6mm; }
       @media print {
         /* Solo la cotización entra a la hoja: el resto del portal no
            ocupa páginas en blanco. */
@@ -1069,38 +1160,23 @@
         body.imprimiendo-cotizacion #vista-cotizacion-imprimir { position: static; overflow: visible; padding: 0; background: #fff; }
         body.imprimiendo-cotizacion #vista-cotizacion-imprimir .no-print { display: none !important; }
         body.imprimiendo-cotizacion .cotiz-papel-wrap { max-width: none; margin: 0; }
-        body.imprimiendo-cotizacion .cotiz-papel { page: cotizacion-carta; border: none; border-radius: 0; padding: 0; color: var(--cacao); font-size: var(--cp-cuerpo); line-height: var(--cp-interlineado); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-        body.imprimiendo-cotizacion .cotiz-papel-cabecera { flex-wrap: nowrap; border-bottom: 2.5pt solid var(--cempasuchil); padding-bottom: 5pt; }
-        body.imprimiendo-cotizacion .cotiz-papel-titulo { text-align: right; }
-        body.imprimiendo-cotizacion .cotiz-papel-marca img { width: var(--cp-marca); }
-        body.imprimiendo-cotizacion .cotiz-papel-marca .nombre { font-size: calc(var(--cp-titulo) * 1.05); line-height: 1.1; }
-        body.imprimiendo-cotizacion .cotiz-papel-marca .lema { font-size: 8.5pt; color: rgba(59,34,24,0.72); }
-        body.imprimiendo-cotizacion .cotiz-papel h2 { font-size: var(--cp-titulo); line-height: 1.12; margin: 0; }
-        body.imprimiendo-cotizacion .cotiz-papel-titulo p { margin: 2pt 0 0; }
-        body.imprimiendo-cotizacion .cotiz-papel h3 { font-size: var(--cp-subtitulo); line-height: 1.18; margin: var(--cp-seccion) 0 0; break-after: avoid; }
-        body.imprimiendo-cotizacion .cotiz-papel p { margin: var(--cp-parrafo) 0 0; line-height: var(--cp-interlineado); overflow-wrap: anywhere; orphans: 2; widows: 2; }
-        body.imprimiendo-cotizacion .cotiz-datos { grid-template-columns: repeat(3, 1fr); gap: 3pt 14pt; margin-top: calc(var(--cp-seccion) * 0.7); font-size: var(--cp-cuerpo); }
-        body.imprimiendo-cotizacion .cotiz-datos p { margin: 0; }
-        body.imprimiendo-cotizacion .cotiz-papel-tabla { font-size: var(--cp-tabla); margin-top: 7pt; }
+        body.imprimiendo-cotizacion .cotiz-papel { page: cotizacion-carta; overflow: visible; border-width: 1.2pt; border-radius: 14pt; padding: 0.8em 0.95em 0.72em; font-size: var(--cp-cuerpo); line-height: var(--cp-interlineado); }
+        body.imprimiendo-cotizacion .cp-intro p + p { margin-top: var(--cp-parrafo); }
+        body.imprimiendo-cotizacion .cp-condiciones p.condicion { margin-top: var(--cp-parrafo); line-height: calc(var(--cp-interlineado) - 0.05); }
+        /* Nada se corta: descripciones y montos envuelven en su columna */
+        body.imprimiendo-cotizacion .cotiz-papel-tabla td.num { white-space: normal; overflow-wrap: anywhere; }
+        body.imprimiendo-cotizacion .cp-total-banda .v { white-space: normal; overflow-wrap: anywhere; text-align: right; }
+        /* La tabla puede seguir en la segunda hoja solo en el caso
+           extremo: el encabezado se repite y ninguna fila se parte. */
+        body.imprimiendo-cotizacion .cp-tabla-wrap { overflow: visible; }
         body.imprimiendo-cotizacion .cotiz-papel-tabla thead { display: table-header-group; }
         body.imprimiendo-cotizacion .cotiz-papel-tabla tr { break-inside: avoid; }
-        body.imprimiendo-cotizacion .cotiz-papel-tabla th { padding: var(--cp-celda) 4pt; line-height: 1.22; }
-        body.imprimiendo-cotizacion .cotiz-papel p.condicion { font-size: var(--cp-condiciones); line-height: calc(var(--cp-interlineado) - 0.04); }
-        body.imprimiendo-cotizacion .cotiz-papel-tabla td { padding: var(--cp-celda) 4pt; line-height: 1.28; }
-        /* Las descripciones envuelven dentro de su columna y ningún
-           monto se sale de la hoja, aunque sea muy largo. */
-        body.imprimiendo-cotizacion .cotiz-papel-tabla td.concepto,
-        body.imprimiendo-cotizacion .cotiz-papel-tabla td.unidad { overflow-wrap: anywhere; }
-        body.imprimiendo-cotizacion .cotiz-papel-tabla .num { white-space: normal; overflow-wrap: anywhere; }
-        /* Totales en una línea, con la vigencia a la izquierda:
-           el cuerpo queda claro sin gastar alto de la hoja. */
-        body.imprimiendo-cotizacion .cotiz-papel-cierre { display: flex; justify-content: space-between; align-items: flex-end; gap: 18pt; margin-top: 7pt; break-inside: avoid; }
-        body.imprimiendo-cotizacion .cotiz-papel-cierre .vigencia { order: -1; margin: 0; }
-        body.imprimiendo-cotizacion .cotiz-totales { display: flex; gap: 20pt; margin: 0; max-width: none; font-size: var(--cp-cuerpo); }
-        body.imprimiendo-cotizacion .cotiz-totales .fila { gap: 8pt; padding: 0; }
-        body.imprimiendo-cotizacion .cotiz-totales .fila.total { border-top: none; font-size: var(--cp-subtitulo); }
+        body.imprimiendo-cotizacion .cp-cabecera,
+        body.imprimiendo-cotizacion .cp-datos,
+        body.imprimiendo-cotizacion .cp-cierre-cuentas,
+        body.imprimiendo-cotizacion .cp-gracias { break-inside: avoid; }
+        body.imprimiendo-cotizacion .cp-condiciones h3 { break-after: avoid; }
       }
-
       footer.site { background: var(--cacao); color: var(--masa); }
       .footer-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 2rem; padding-bottom: 2rem; }
       footer.site nav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; font-size: 0.875rem; font-weight: 500; }
@@ -1590,8 +1666,11 @@
     <div id="vista-cotizacion-imprimir" class="hidden" role="dialog" aria-modal="true" aria-label="Cotización para imprimir">
       <div class="vi-bar no-print">
         <h2>Cotización</h2>
-        <p style="margin:0;color:rgba(59,34,24,0.7)" id="cotizacion-imprimir-instruccion">Imprímela desde tu navegador (Ctrl+P o ⌘P): sale en tamaño carta, en una sola hoja.</p>
-        <button type="button" class="btn btn-outline btn-sm" id="btn-cotizacion-imprimir-volver">Volver a la cotización</button>
+        <p style="margin:0;color:rgba(59,34,24,0.7)" id="cotizacion-imprimir-instruccion">Toca Descargar PDF y elige “Guardar como PDF”: sale en tamaño carta.</p>
+        <span style="display:flex;flex-wrap:wrap;gap:0.75rem">
+          <button type="button" class="btn btn-sol btn-sm" id="btn-cotizacion-descargar-pdf">Descargar PDF</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-cotizacion-imprimir-volver">Volver a la cotización</button>
+        </span>
         <p class="cotiz-imprimir-aviso hidden" id="cotizacion-imprimir-aviso" role="status"></p>
       </div>
       <div id="cotizacion-imprimir-contenido"></div>
@@ -12269,6 +12348,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var cotizLista = [];        // versiones recientes, con conceptos
       var cotizAviso = "";        // aviso tras guardar la referencia por sector
       var cotizacionAbierta = null; // estado del editor abierto
+      var tituloAntesCotiz = null;  // título de la pestaña antes de la hoja PDF
       var cotizPanelSucio = false;  // al cerrar, refrescar el panel
       var cotizPlantilla = null;    // plantilla guardada vigente o null
       var cotizPlantillaHistorial = []; // versiones de la plantilla
@@ -12452,26 +12532,38 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (d.cierre) lineas.push(d.cierre);
         return lineas.join("\n");
       }
+      // Si un texto guardado trae los saltos como "\n" escritos
+      // (sin saltos reales), se vuelven párrafos de verdad: en el
+      // editor y en la propuesta se ve en varias líneas, nunca
+      // como una sola línea recta.
+      function normalizarTextoCotiz(texto) {
+        var t = String(texto == null ? "" : texto);
+        if (t.indexOf("\n") < 0 && t.indexOf("\\n") >= 0) {
+          t = t.replace(/\\r\\n|\\n|\\r/g, "\n");
+        }
+        return t.replace(/\r\n?/g, "\n");
+      }
       // Impresión en una hoja tamaño carta (8.5 × 11 in) con
-      // márgenes de 10mm arriba/abajo y 12mm a los lados: quedan
-      // 544pt de ancho y 735pt de alto útil. Según el largo de los
-      // textos y los conceptos se elige la escala más holgada que
-      // quepa; la última (cuerpo 9pt, condiciones y tabla 8.5pt)
-      // es el mínimo legible y no se baja de ahí. Si ni así cabe,
-      // extrema=true y la vista avisa en pantalla que puede pasar
-      // a dos hojas, sin recortar ni traslapar nada. Los valores
-      // espejan las variables --cp-* de .cotiz-papel--d0..d4.
+      // márgenes de 5mm arriba/abajo y 6mm a los lados, y el
+      // relleno de la hoja: quedan unos 562pt de ancho y 746pt de
+      // alto útil. Según el largo de los textos y los conceptos se
+      // elige la escala más holgada que quepa; la última (cuerpo
+      // 9pt, condiciones 8.5pt) es el mínimo legible y no se baja
+      // de ahí. Si ni así cabe, extrema=true y la vista avisa en
+      // pantalla que puede pasar a dos hojas, sin recortar ni
+      // traslapar nada. Los valores espejan el diseño en em de
+      // .cotiz-papel y las variables --cp-* de cada escala.
       var NIVELES_IMPRESION_COTIZ = [
-        { cuerpo: 11, condiciones: 10.5, interlineado: 1.45, tabla: 10, seccion: 16, parrafo: 7, celda: 5, marca: 34, titulo: 19, subtitulo: 13.5 },
-        { cuerpo: 10.5, condiciones: 10, interlineado: 1.42, tabla: 9.6, seccion: 14, parrafo: 6, celda: 4.5, marca: 32, titulo: 18, subtitulo: 13 },
-        { cuerpo: 10, condiciones: 9.5, interlineado: 1.38, tabla: 9.2, seccion: 12, parrafo: 5, celda: 4, marca: 30, titulo: 17, subtitulo: 12.5 },
-        { cuerpo: 9.5, condiciones: 9, interlineado: 1.32, tabla: 8.8, seccion: 8, parrafo: 3, celda: 2.5, marca: 27, titulo: 16, subtitulo: 12 },
-        { cuerpo: 9, condiciones: 8.5, interlineado: 1.26, tabla: 8.5, seccion: 6, parrafo: 2.5, celda: 2, marca: 22, titulo: 15, subtitulo: 10.5 }
+        { cuerpo: 11, condiciones: 10.2, interlineado: 1.42, tabla: 10.1, parrafo: 0.42 },
+        { cuerpo: 10.5, condiciones: 9.8, interlineado: 1.4, tabla: 9.7, parrafo: 0.4 },
+        { cuerpo: 10, condiciones: 9.3, interlineado: 1.37, tabla: 9.2, parrafo: 0.37 },
+        { cuerpo: 9.5, condiciones: 8.8, interlineado: 1.34, tabla: 8.7, parrafo: 0.33 },
+        { cuerpo: 9, condiciones: 8.4, interlineado: 1.3, tabla: 8.3, parrafo: 0.29 }
       ];
-      var ALTO_CARTA_COTIZ = 730; // pt útiles con un respiro de seguridad
+      var ALTO_CARTA_COTIZ = 740; // pt útiles con un respiro de seguridad
       function lineasTextoCotiz(texto, caracteresPorLinea) {
         var lineas = 0;
-        String(texto || "").split(/\n{2,}/).forEach(function (parrafo) {
+        normalizarTextoCotiz(texto).split(/\n{2,}/).forEach(function (parrafo) {
           parrafo.split("\n").forEach(function (parte) {
             lineas += Math.max(1, Math.ceil(parte.length / caracteresPorLinea));
           });
@@ -12479,64 +12571,81 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         return lineas;
       }
       function parrafosCotiz(texto) {
-        return String(texto || "").split(/\n{2,}/).filter(function (p) {
+        return normalizarTextoCotiz(texto).split(/\n{2,}/).filter(function (p) {
           return p.trim();
         }).length;
       }
       // Alto estimado en pt de la cotización impresa en una escala.
-      // d: { intro, cierre, bebidasTxt, datos: [textos], conceptos,
-      // vigencia: bool, version: bool }. Ancho útil 544pt; la
-      // columna Concepto es 33% y Unidad 13% (ver colgroup).
-      // Ancho medio de carácter medido en navegador real con DM
-      // Sans: 0.46em en el cuerpo y 0.49em en la tabla (las
-      // descripciones envuelven con palabras largas). Con eso el
-      // alto estimado quedó a unos pt del alto real impreso.
+      // d: { intro, cierre, bebidasTxt, datos: [{t, cols}] o textos,
+      // conceptos, vigencia: bool }. Ancho útil 562pt; la columna
+      // Concepto es 30% y Unidad 13% (ver colgroup). Ancho medio de
+      // carácter medido en navegador real con DM Sans: 0.46em en el
+      // cuerpo y 0.49em en la tabla (las descripciones envuelven
+      // con palabras largas).
       function alturaImpresionCotiz(d, nivel) {
         var n = NIVELES_IMPRESION_COTIZ[nivel];
-        var ancho = 544;
-        var cpl = ancho / (n.cuerpo * 0.46);
-        var alto = 0;
-        // Cabecera en una fila: marca a la izquierda, título y
-        // versión a la derecha, con su línea cempasúchil.
-        alto += Math.max(
-          n.marca, n.titulo * 1.05 * 1.1 + 8.5 * 1.3,
-          n.titulo * 1.12 + (d.version ? 2 + n.cuerpo * n.interlineado : 0)) + 7.5;
-        // Datos del evento en tres columnas.
-        var cplDatos = (ancho / 3 - 10) / (n.cuerpo * 0.46);
-        var datos = d.datos || [];
-        alto += n.seccion * 0.7;
-        for (var i = 0; i < datos.length; i += 3) {
-          var lineasDatos = 1;
-          for (var j = i; j < Math.min(i + 3, datos.length); j++) {
-            lineasDatos = Math.max(lineasDatos, lineasTextoCotiz(datos[j], cplDatos));
-          }
-          alto += lineasDatos * n.cuerpo * n.interlineado + (i ? 3 : 0);
+        var c = n.cuerpo;
+        var ancho = 562;
+        var alto = 1.6 * c; // relleno de la hoja arriba y abajo
+        // Cabecera grande: pastilla de folio, título en dos líneas
+        // y su línea cempasúchil (la marca es más baja).
+        alto += 5.75 * c;
+        // Frase del encabezado con comilla a la izquierda.
+        var cplIntro = (ancho - 30) / (c * 0.46);
+        alto += 0.8 * c + lineasTextoCotiz(d.intro, cplIntro) * c * n.interlineado +
+          Math.max(0, parrafosCotiz(d.intro) - 1) * n.parrafo * c;
+        // Tarjeta de datos en dos columnas (un dato ancho ocupa la fila).
+        var datos = (d.datos || []).map(function (x) {
+          return typeof x === "string" ? { t: x, cols: 1 } : x;
+        });
+        alto += 0.8 * c + 1.4 * c; // margen y relleno de la tarjeta
+        var filaDatos = [];
+        function cerrarFilaDatos() {
+          if (!filaDatos.length) return;
+          var altoFila = 2.2 * c;
+          filaDatos.forEach(function (dato) {
+            var anchoDato = dato.cols === 2 ? ancho - 90 : ancho / 2 - 78;
+            var lineas = lineasTextoCotiz(dato.t,
+              Math.max(8, anchoDato / (c * 1.06 * 0.46)));
+            altoFila = Math.max(altoFila, 0.82 * c + lineas * 1.03 * c * 1.25);
+          });
+          alto += altoFila + 0.55 * c;
+          filaDatos = [];
         }
-        // 1. Encabezado y 3. Condiciones (los tres títulos h3).
-        // Las condiciones van un punto más chicas que el cuerpo.
-        alto += 3 * (n.seccion + n.subtitulo * 1.18);
-        alto += lineasTextoCotiz(d.intro, cpl) * n.cuerpo * n.interlineado +
-          parrafosCotiz(d.intro) * n.parrafo;
+        datos.forEach(function (dato) {
+          if (dato.cols === 2) { cerrarFilaDatos(); filaDatos = [dato]; cerrarFilaDatos(); return; }
+          filaDatos.push(dato);
+          if (filaDatos.length === 2) cerrarFilaDatos();
+        });
+        cerrarFilaDatos();
+        alto -= 0.55 * c; // la última fila no lleva hueco debajo
+        // Nota de bebidas incluidas, si va.
+        if (d.bebidasTxt) {
+          alto += 0.65 * c + 1.0 * c +
+            lineasTextoCotiz(d.bebidasTxt, ancho / (c * 0.46)) * c * n.interlineado;
+        }
+        // Tabla cafetal: encabezado en dos líneas y filas con
+        // círculo numerado; el concepto envuelve en su columna.
+        alto += 0.8 * c + 3.05 * c;
+        var cplConcepto = (ancho * 0.3 - 14) / (n.tabla * 0.49);
+        var cplUnidad = (ancho * 0.13 - 10) / (n.tabla * 0.49);
+        (d.conceptos || []).forEach(function (con) {
+          var lineas = Math.max(1,
+            lineasTextoCotiz(con.concepto, cplConcepto),
+            lineasTextoCotiz(con.unidad, cplUnidad));
+          alto += Math.max(1.78 * n.tabla, lineas * n.tabla * 1.3) +
+            0.88 * n.tabla + 0.75;
+        });
+        // Vigencia y totales con banda verde, en una sola fila.
+        alto += 0.8 * c + 6.45 * c;
+        // Condiciones completas, un punto más chicas que el cuerpo.
+        alto += 0.9 * c + 1.45 * c;
         var cplCond = ancho / (n.condiciones * 0.46);
         alto += lineasTextoCotiz(d.cierre, cplCond) *
-          n.condiciones * (n.interlineado - 0.04) +
-          parrafosCotiz(d.cierre) * n.parrafo;
-        // 2. Descripción: bebidas, tabla y totales.
-        if (d.bebidasTxt) {
-          alto += n.parrafo + lineasTextoCotiz(d.bebidasTxt, cpl) * n.cuerpo * n.interlineado;
-        }
-        alto += 7; // margen de la tabla
-        alto += 2 * n.tabla * 1.22 + 2 * n.celda + 2.5; // encabezado en dos líneas
-        var cplConcepto = (ancho * 0.33 - 8) / (n.tabla * 0.49);
-        var cplUnidad = (ancho * 0.13 - 8) / (n.tabla * 0.49);
-        (d.conceptos || []).forEach(function (c) {
-          var lineas = Math.max(1,
-            lineasTextoCotiz(c.concepto, cplConcepto),
-            lineasTextoCotiz(c.unidad, cplUnidad));
-          alto += lineas * n.tabla * 1.28 + 2 * n.celda + 0.75;
-        });
-        // Totales y vigencia en una sola línea.
-        alto += 7 + Math.max(n.subtitulo * 1.25, n.cuerpo * n.interlineado);
+          n.condiciones * (n.interlineado - 0.05) +
+          parrafosCotiz(d.cierre) * n.parrafo * c;
+        // Cierre “¡Gracias!” Cualli.
+        alto += 0.8 * c + 1.7 * c;
         return alto;
       }
       function escalaImpresionCotiz(d) {
@@ -12865,6 +12974,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         var vista = $("vista-cotizacion-imprimir");
         if (vista) vista.classList.add("hidden");
         document.body.classList.remove("imprimiendo-cotizacion");
+        if (tituloAntesCotiz != null) {
+          document.title = tituloAntesCotiz;
+          tituloAntesCotiz = null;
+        }
       }
       // Lo que falta para terminarla: solo los apartados que el
       // dueño escribió y los datos básicos. Sector, paquete y
@@ -13100,10 +13213,29 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           actualizarCotizacion();
         });
       }
+      // El área de texto crece con lo escrito para que los párrafos
+      // se vean completos, sin rodar por dentro hasta que el texto
+      // ya es muy largo. Solo se reajusta si el texto cambió.
+      function ajustarAltoTextoCotiz(el) {
+        if (!el) return;
+        if (el._cotizValor === el.value && el.style.height) return;
+        el._cotizValor = el.value;
+        el.style.height = "auto";
+        var maximo = Math.min(Math.round(window.innerHeight * 0.7), 680);
+        var alto = el.scrollHeight + 4;
+        el.style.height = Math.min(alto, maximo) + "px";
+        el.style.overflowY = alto > maximo ? "auto" : "hidden";
+      }
+      function ajustarTextosCotizacion() {
+        ajustarAltoTextoCotiz($("cotiz-intro"));
+        ajustarAltoTextoCotiz($("cotiz-cierre"));
+      }
       function pintarCotizacion() {
         var est = cotizacionAbierta;
         var cont = $("cotizacion-contenido");
         if (!est || !cont) return;
+        est.intro = normalizarTextoCotiz(est.intro);
+        est.cierre = normalizarTextoCotiz(est.cierre);
         var s = est.solicitud;
         var estadoEditable = est.guardada && est.guardada.esActual !== false &&
           est.guardada.estado === "cotizada";
@@ -13157,9 +13289,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           (vasosCotizTxt(s) ? '<p><span class="k">' + esc(vasosCotizTxt(s).split(":")[0]) + ':</span>' + esc(vasosCotizTxt(s).slice(vasosCotizTxt(s).indexOf(":") + 1)) + '</p>' : "") +
           '</div>' +
           '<div class="field"><label class="label" for="cotiz-intro">Texto del encabezado</label>' +
-          '<textarea id="cotiz-intro" class="cotiz-texto" rows="9">' + esc(est.intro) + '</textarea>' +
+          '<textarea id="cotiz-intro" class="cotiz-texto" rows="10" wrap="soft" spellcheck="true">' + esc(est.intro) + '</textarea>' +
           '<p class="cotiz-contador" id="cotiz-intro-contador"></p>' +
-          '<p class="hint">Los datos de la solicitud ya vienen llenados. Edítalo para este cliente si lo necesitas; tu plantilla guardada no cambia hasta que toques Guardar textos como plantilla, abajo.</p></div>' +
+          '<p class="hint">Se ve tal cual saldrá en la propuesta: deja una línea en blanco entre párrafos. Los datos de la solicitud ya vienen llenados; tu plantilla guardada no cambia hasta que toques Guardar textos como plantilla, abajo.</p></div>' +
           '</section>' +
           '<section class="cotiz-seccion" aria-label="Descripción de la cotización">' +
           '<h3>2. Descripción de la cotización</h3>' +
@@ -13207,9 +13339,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           '<section class="cotiz-seccion" aria-label="Condiciones de contratación">' +
           '<h3>3. Condiciones de contratación</h3>' +
           '<div class="field"><label class="label" for="cotiz-cierre">Texto de las condiciones</label>' +
-          '<textarea id="cotiz-cierre" class="cotiz-texto" rows="16">' + esc(est.cierre) + '</textarea>' +
+          '<textarea id="cotiz-cierre" class="cotiz-texto cotiz-texto--cierre" rows="18" wrap="soft" spellcheck="true">' + esc(est.cierre) + '</textarea>' +
           '<p class="cotiz-contador" id="cotiz-cierre-contador"></p>' +
-          '<p class="hint">Lo que va entre corchetes es lo que falta que definas: anticipo, pago, horas, traslado y cancelación. Edítalo aquí y guárdalo como plantilla para no repetirlo en cada cotización.</p></div>' +
+          '<p class="hint">Cada condición en su párrafo, como saldrá en la propuesta. Lo que va entre corchetes es lo que falta que definas: anticipo, pago, horas, traslado y cancelación. Guárdalo como plantilla para no repetirlo en cada cotización.</p></div>' +
           '<div class="cotiz-plantilla"><h4>Plantilla de textos</h4>' +
           '<div id="cotiz-plantilla-info">' + infoPlantillaCotizacionHtml() + '</div>' +
           '<div class="cotiz-plantilla-botones">' +
@@ -13224,13 +13356,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           '<button type="button" class="btn btn-outline btn-sm" id="btn-cotiz-copiar">Copiar texto</button>' +
           '<a class="btn btn-outline btn-sm" id="btn-cotiz-correo" href="#">Enviar por correo</a>' +
           '<a class="btn btn-outline btn-sm" id="btn-cotiz-whatsapp" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a>' +
-          '<button type="button" class="btn btn-sol btn-sm" id="btn-cotiz-imprimir">Vista para imprimir</button>' +
+          '<button type="button" class="btn btn-outline btn-sm" id="btn-cotiz-imprimir">Vista para imprimir</button>' +
+          '<button type="button" class="btn btn-sol btn-sm" id="btn-cotiz-pdf">Descargar PDF</button>' +
+          '<span class="hint" style="flex-basis:100%;margin:0">Descargar PDF abre la hoja lista en tamaño carta; en la ventana que sale eliges “Guardar como PDF”.</span>' +
           '</div>' +
           '<div class="cotiz-historial" id="cotiz-historial">' + historialCotizacionHtml() + '</div>' +
           '</div>';
         enlazarCotizacion();
         enlazarHistorialCotizacion();
         actualizarCotizacion();
+        ajustarTextosCotizacion();
+        if (window.requestAnimationFrame) {
+          window.requestAnimationFrame(ajustarTextosCotizacion);
+        }
       }
       // Recalcula importes y totales sin repintar: escribir en la
       // tabla no pierde el foco ni lo que llevas a medias.
@@ -13292,9 +13430,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             String(est.intro || "").length > MAX_TEXTO_COTIZ ||
             String(est.cierre || "").length > MAX_TEXTO_COTIZ;
         }
-        ["btn-cotiz-copiar", "btn-cotiz-imprimir"].forEach(function (id) {
+        ["btn-cotiz-copiar", "btn-cotiz-imprimir", "btn-cotiz-pdf"].forEach(function (id) {
           var b = $(id); if (b) b.disabled = !lista;
         });
+        ajustarTextosCotizacion();
         var texto = lista ? textoCotizacionCotiz(datosTextoCotizacion(est)) : "";
         var correo = $("btn-cotiz-correo");
         if (correo) {
@@ -13448,6 +13587,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           });
         });
         $("btn-cotiz-imprimir").addEventListener("click", abrirImprimibleCotizacion);
+        $("btn-cotiz-pdf").addEventListener("click", function () {
+          descargarPdfCotizacion();
+        });
       }
       function guardarCotizacionEvento() {
         var est = cotizacionAbierta;
@@ -13510,85 +13652,174 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           est.msgOk = false; actualizarCotizacion();
         });
       }
+      // Iconos simples de línea para la tarjeta de datos y la
+      // vigencia (dibujados aquí, sin dependencias ni orígenes).
+      function iconoCotiz(nombre) {
+        var trazos = {
+          persona: '<circle cx="12" cy="8" r="3.6" /><path d="M4.5 20c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5" />',
+          calendario: '<rect x="3.5" y="5" width="17" height="15.5" rx="2" /><path d="M3.5 9.8h17M8 3v4M16 3v4" /><path d="M7.5 13.5h.01M12 13.5h.01M16.5 13.5h.01M7.5 17h.01M12 17h.01" />',
+          personas: '<circle cx="9" cy="8.5" r="3.2" /><path d="M3 19.5c1.1-3 3.3-4.5 6-4.5s4.9 1.5 6 4.5" /><circle cx="17" cy="9.5" r="2.6" /><path d="M16.8 15.2c2 .3 3.5 1.7 4.2 4" />',
+          corazon: '<path d="M12 20s-7.2-4.6-9.3-9.2C1.3 7.6 3.3 4.5 6.6 4.5c2 0 3.9 1.1 5.4 3 1.5-1.9 3.4-3 5.4-3 3.3 0 5.3 3.1 3.9 6.3C19.2 15.4 12 20 12 20z" />',
+          reloj: '<circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3.2 2" />',
+          vaso: '<path d="M6 4h12l-1.4 16.5H7.4L6 4z" /><path d="M6.7 9.5h10.6" />',
+          documento: '<path d="M7 3.5h7L19 8.5v12H7z" /><path d="M14 3.5v5h5M10 13h6M10 16.5h6" />'
+        };
+        return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+          (trazos[nombre] || "") + '</svg>';
+      }
+      // Fecha larga para la hoja (“14 de febrero de 2027”), como en
+      // la muestra; el resto del portal sigue con la fecha corta.
+      function fechaLargaCotiz(iso) {
+        var m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (!m) return iso ? formatFechaDia(iso) : "";
+        var meses = ["enero", "febrero", "marzo", "abril", "mayo", "junio",
+          "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+        return Number(m[3]) + " de " + meses[Number(m[2]) - 1] + " de " + m[1];
+      }
+      // Nombre con el que el navegador guarda el PDF: el título de
+      // la pestaña, con el folio cuando la cotización ya se guardó.
+      function tituloPdfCotizacion(est) {
+        var folio = est && est.guardada && est.guardada.folio
+          ? String(est.guardada.folio).replace(/[^\wáéíóúñÁÉÍÓÚÑ-]+/g, "-")
+          : "";
+        return "Cotización Cualli de evento" + (folio ? " " + folio : "");
+      }
+      // Botón “Descargar PDF”: abre la hoja lista y manda a la
+      // ventana de impresión del navegador, donde se elige
+      // “Guardar como PDF”. Sin librerías ni orígenes nuevos.
+      function descargarPdfCotizacion() {
+        var vista = $("vista-cotizacion-imprimir");
+        var yaAbierta = vista && !vista.classList.contains("hidden");
+        if (!yaAbierta && !abrirImprimibleCotizacion()) return;
+        // Un respiro para que la hoja, la marca de agua y las
+        // fuentes estén pintadas antes de abrir la ventana.
+        window.setTimeout(function () {
+          try { window.print(); } catch (e) { /* la hoja queda en pantalla */ }
+        }, yaAbierta ? 60 : 420);
+      }
       function abrirImprimibleCotizacion() {
         var est = cotizacionAbierta;
-        if (!est || problemasCotizacion(est).length) return;
+        if (!est || problemasCotizacion(est).length) return false;
         var s = est.solicitud;
         var t = totalesCotizacion(est.conceptos);
+        est.intro = normalizarTextoCotiz(est.intro);
+        est.cierre = normalizarTextoCotiz(est.cierre);
         function parrafos(txt, clase) {
-          return String(txt || "").split(/\n{2,}/).map(function (p) {
-            return '<p' + (clase ? ' class="' + clase + '"' : "") + '>' +
-              esc(p).replace(/\n/g, "<br />") + '</p>';
+          return normalizarTextoCotiz(txt).split(/\n{2,}/).filter(function (p) {
+            return p.trim();
+          }).map(function (p) {
+            var html = esc(p.trim()).replace(/\n/g, "<br />");
+            // En las condiciones, el arranque numerado va en negrita.
+            if (clase === "condicion") {
+              html = html.replace(/^(\d+\.\s+[^.<]{1,60}\.)/, "<strong>$1</strong>");
+            }
+            return '<p' + (clase ? ' class="' + clase + '"' : "") + '>' + html + '</p>';
           }).join("");
         }
         var filas = est.conceptos.map(function (c, i) {
           var f = importeConceptoCotiz(c);
-          return '<tr><td class="num">' + (i + 1) + '</td><td class="concepto">' + esc(c.concepto) + '</td>' +
-            '<td class="num">' + esc(c.cantidad) + '</td><td class="unidad">' + esc(c.unidad || "") + '</td>' +
+          return '<tr><td class="item"><span class="cp-item-num ' +
+            (i % 2 ? "verde" : "sol") + '">' + (i + 1) + '</span></td>' +
+            '<td class="concepto">' + esc(c.concepto) + '</td>' +
+            '<td class="centro">' + esc(c.cantidad) + '</td>' +
+            '<td class="centro">' + esc(c.unidad || "") + '</td>' +
             '<td class="num">' + esc(dinero2(c.precio)) + '</td>' +
-            '<td class="num">' + esc(Number(c.iva) || 0) + '%</td>' +
-            '<td class="num"><strong>' + esc(dinero2(f.importe)) + '</strong></td></tr>';
+            '<td class="centro"><span class="cp-iva">' +
+            esc(Number(c.iva) || 0) + '%</span></td>' +
+            '<td class="num importe">' + esc(dinero2(f.importe)) + '</td></tr>';
         }).join("");
+        // Datos de la tarjeta, en el orden de la muestra.
+        var datos = [
+          { icono: "persona", k: "Cliente", v: s.nombre || "Por definir", cols: 1 },
+          { icono: "personas", k: "Personas", v: String(est.personas || ""), cols: 1 },
+          { icono: "calendario", k: "Fecha", v: s.fecha ? fechaLargaCotiz(s.fecha) : "Por definir", cols: 1 },
+          { icono: "corazon", k: "Tipo de evento", v: s.tipo_evento || "Por definir", cols: 1 }
+        ];
+        if (vasosCotizTxt(s)) {
+          var vasos = vasosCotizTxt(s);
+          datos.push({
+            icono: "vaso", cols: 2,
+            k: vasos.split(":")[0],
+            v: vasos.slice(vasos.indexOf(":") + 1).trim()
+          });
+        }
         // Escala para que salga en una hoja tamaño carta: se mide el
         // largo de textos y conceptos y se elige la más holgada que
         // quepa (ver escalaImpresionCotiz). En pantalla no cambia.
-        var datosTxt = ["Cliente: " + (s.nombre || "")];
-        if (s.fecha) datosTxt.push("Fecha del evento: " + formatFechaDia(s.fecha));
-        if (est.personas) datosTxt.push("Personas: " + est.personas);
-        if (s.tipo_evento) datosTxt.push("Tipo de evento: " + s.tipo_evento);
-        if (vasosCotizTxt(s)) datosTxt.push(vasosCotizTxt(s));
         var escala = escalaImpresionCotiz({
           intro: est.intro, cierre: est.cierre,
-          bebidasTxt: bebidasCotizTxt(est), datos: datosTxt,
-          conceptos: est.conceptos,
-          vigencia: !!est.vigencia, version: !!est.guardada
+          bebidasTxt: bebidasCotizTxt(est),
+          datos: datos.map(function (d) {
+            return { t: d.v, cols: d.cols };
+          }),
+          conceptos: est.conceptos, vigencia: !!est.vigencia
         });
         var avisoImp = $("cotizacion-imprimir-aviso");
         if (avisoImp) {
           avisoImp.textContent = escala.extrema
-            ? "Ojo: esta cotización es muy larga para una sola hoja carta. Se imprime con la letra más chica que sigue siendo legible y puede pasar a dos hojas; si la quieres en una, acorta los textos o los conceptos."
+            ? "Ojo: esta cotización es muy larga para una sola hoja carta. Se genera con la letra más chica que sigue siendo legible y puede pasar a dos hojas; si la quieres en una, acorta los textos o los conceptos."
             : "";
           avisoImp.classList.toggle("hidden", !escala.extrema);
         }
         var instruccionImp = $("cotizacion-imprimir-instruccion");
         if (instruccionImp) {
           instruccionImp.textContent = escala.extrema
-            ? "Imprímela desde tu navegador (Ctrl+P o ⌘P): sale en tamaño carta."
-            : "Imprímela desde tu navegador (Ctrl+P o ⌘P): sale en tamaño carta, en una sola hoja.";
+            ? "Toca Descargar PDF y elige “Guardar como PDF”: sale en tamaño carta. Si no salen los colores, activa “Gráficos de fondo”."
+            : "Toca Descargar PDF y elige “Guardar como PDF”: sale en tamaño carta, en una sola hoja. Si no salen los colores, activa “Gráficos de fondo”.";
         }
+        var folioTxt = est.guardada
+          ? est.guardada.folio + " · versión " + est.guardada.version
+          : "Cotización nueva";
         $("cotizacion-imprimir-contenido").innerHTML =
           '<div class="cotiz-papel-wrap"><div class="cotiz-papel cotiz-papel--d' + escala.nivel + '">' +
-          '<div class="cotiz-papel-cabecera">' +
-          '<div class="cotiz-papel-marca"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NDQiIGhlaWdodD0iOTAyIiB2aWV3Qm94PSIwIDAgOTQ0IDkwMiI+Cjx0aXRsZT5DdWFsbGkgQ2Fmw6kgLSBpc290aXBvIGdyYW5vIGRlIGNhZsOpPC90aXRsZT4KPGRlc2M+R3Jhbm8gZGUgY2Fmw6kgbWFycsOzbiBvc2N1cm8gY29uIGzDrW5lYSBjZW50cmFsIGN1cnZhIGVuIG5lZ2F0aXZvIHkgdHJlcyBkZXN0ZWxsb3MgY29sb3IgY2Fmw6kgY2xhcm8uIEZvbmRvIHRyYW5zcGFyZW50ZS48L2Rlc2M+CjxnIGZpbGw9IiM0NjMzMjEiPgo8cGF0aCBkPSJNIDM1Mi4wMCwyMDkuMDAgQyAzNTEuMDAsMjEwLjMzIDM1MC4zMywyMDkuODMgMzU0LjAwLDIxMi4wMCBDIDM1Ny42NywyMTQuMTcgMzY2LjgzLDIxNy42NyAzNzQuMDAsMjIyLjAwIEMgMzgxLjE3LDIyNi4zMyAzODYuODMsMjI5LjE3IDM5Ny4wMCwyMzguMDAgQyA0MDcuMTcsMjQ2LjgzIDQyNC44MywyNjQuMTcgNDM1LjAwLDI3NS4wMCBDIDQ0NS4xNywyODUuODMgNDUwLjMzLDI5Mi4xNyA0NTguMDAsMzAzLjAwIEMgNDY1LjY3LDMxMy44MyA0NzUuNTAsMzMwLjE3IDQ4MS4wMCwzNDAuMDAgQyA0ODYuNTAsMzQ5LjgzIDQ4OC44MywzNTcuODMgNDkxLjAwLDM2Mi4wMCBDIDQ5My4xNywzNjYuMTcgNDkyLjY3LDM2MS42NyA0OTQuMDAsMzY1LjAwIEMgNDk1LjMzLDM2OC4zMyA0OTcuNjcsMzc4LjgzIDQ5OS4wMCwzODIuMDAgQyA1MDAuMzMsMzg1LjE3IDUwMS4zMywzODIuMzMgNTAyLjAwLDM4NC4wMCBDIDUwMi42NywzODUuNjcgNTAxLjY3LDM4OC4wMCA1MDMuMDAsMzkyLjAwIEMgNTA0LjMzLDM5Ni4wMCA1MDguNjcsNDAzLjUwIDUxMC4wMCw0MDguMDAgQyA1MTEuMzMsNDEyLjUwIDUxMC4zMyw0MTYuMzMgNTExLjAwLDQxOS4wMCBDIDUxMS42Nyw0MjEuNjcgNTEyLjgzLDQxOS44MyA1MTQuMDAsNDI0LjAwIEMgNTE1LjE3LDQyOC4xNyA1MTcuMDAsNDM3LjUwIDUxOC4wMCw0NDQuMDAgQyA1MTkuMDAsNDUwLjUwIDUxOS4zMyw0NTkuMTcgNTIwLjAwLDQ2My4wMCBDIDUyMC42Nyw0NjYuODMgNTIwLjgzLDQ1My42NyA1MjIuMDAsNDY3LjAwIEMgNTIzLjE3LDQ4MC4zMyA1MjQuMTcsNTIwLjgzIDUyNy4wMCw1NDMuMDAgQyA1MjkuODMsNTY1LjE3IDUzNi42Nyw1OTAuMTcgNTM5LjAwLDYwMC4wMCBDIDU0MS4zMyw2MDkuODMgNTM5LjAwLDU5Ni4wMCA1NDEuMDAsNjAyLjAwIEMgNTQzLjAwLDYwOC4wMCA1NDkuMDAsNjMwLjE3IDU1MS4wMCw2MzYuMDAgQyA1NTMuMDAsNjQxLjgzIDU1MC4zMyw2MzEuNjcgNTUzLjAwLDYzNy4wMCBDIDU1NS42Nyw2NDIuMzMgNTYyLjAwLDY1OC41MCA1NjcuMDAsNjY4LjAwIEMgNTcyLjAwLDY3Ny41MCA1NzYuMzMsNjg0LjUwIDU4My4wMCw2OTQuMDAgQyA1ODkuNjcsNzAzLjUwIDU5OS42Nyw3MTYuMzMgNjA3LjAwLDcyNS4wMCBDIDYxNC4zMyw3MzMuNjcgNjE5LjAwLDczOC42NyA2MjcuMDAsNzQ2LjAwIEMgNjM1LjAwLDc1My4zMyA2NDYuNjcsNzYzLjAwIDY1NS4wMCw3NjkuMDAgQyA2NjMuMzMsNzc1LjAwIDY3My4wMCw3NzkuMzMgNjc3LjAwLDc4Mi4wMCBDIDY4MS4wMCw3ODQuNjcgNjc2LjMzLDc4My4xNyA2NzkuMDAsNzg1LjAwIEMgNjgxLjY3LDc4Ni44MyA2ODkuODMsNzkxLjUwIDY5My4wMCw3OTMuMDAgQyA2OTYuMTcsNzk0LjUwIDY5Ny4wMCw3OTMuNTAgNjk4LjAwLDc5NC4wMCBDIDY5OS4wMCw3OTQuNTAgNjg1LjUwLDc4OC4xNyA2OTkuMDAsNzk2LjAwIEMgNzEyLjUwLDgwMy44MyA3NjAuNTAsODMwLjgzIDc3OS4wMCw4NDEuMDAgQyA3OTcuNTAsODUxLjE3IDgwMy42Nyw4NTQuMzMgODEwLjAwLDg1Ny4wMCBDIDgxNi4zMyw4NTkuNjcgODE1LjE3LDg1Ny44MyA4MTcuMDAsODU3LjAwIEMgODE4LjgzLDg1Ni4xNyA4MjAuNTAsODU0LjMzIDgyMS4wMCw4NTIuMDAgQyA4MjEuNTAsODQ5LjY3IDgyMy4zMyw4NDkuODMgODIwLjAwLDg0My4wMCBDIDgxNi42Nyw4MzYuMTcgODA1LjY3LDgxOS42NyA4MDEuMDAsODExLjAwIEMgNzk2LjMzLDgwMi4zMyA3OTYuMTcsNzk4LjgzIDc5Mi4wMCw3OTEuMDAgQyA3ODcuODMsNzgzLjE3IDc3OC42Nyw3NjkuMDAgNzc2LjAwLDc2NC4wMCBDIDc3My4zMyw3NTkuMDAgNzc2LjUwLDc2Mi4wMCA3NzYuMDAsNzYxLjAwIEMgNzc1LjUwLDc2MC4wMCA3NzguMDAsNzY3LjMzIDc3My4wMCw3NTguMDAgQyA3NjguMDAsNzQ4LjY3IDc0OS4zMyw3MTcuMzMgNzQ2LjAwLDcwNS4wMCBDIDc0Mi42Nyw2OTIuNjcgNzUxLjUwLDY4Ny42NyA3NTMuMDAsNjg0LjAwIEMgNzU0LjUwLDY4MC4zMyA3NTMuNjcsNjg3LjAwIDc1NS4wMCw2ODMuMDAgQyA3NTYuMzMsNjc5LjAwIDc1OS42Nyw2NjQuMTcgNzYxLjAwLDY2MC4wMCBDIDc2Mi4zMyw2NTUuODMgNzYxLjE3LDY2NS4wMCA3NjMuMDAsNjU4LjAwIEMgNzY0LjgzLDY1MS4wMCA3NjkuODMsNjMxLjY3IDc3Mi4wMCw2MTguMDAgQyA3NzQuMTcsNjA0LjMzIDc3NS4zMyw1ODcuNjcgNzc2LjAwLDU3Ni4wMCBDIDc3Ni42Nyw1NjQuMzMgNzc2LjY3LDU1OS42NyA3NzYuMDAsNTQ4LjAwIEMgNzc1LjMzLDUzNi4zMyA3NzMuMzMsNTE1LjMzIDc3Mi4wMCw1MDYuMDAgQyA3NzAuNjcsNDk2LjY3IDc2OC44Myw0OTYuMzMgNzY4LjAwLDQ5Mi4wMCBDIDc2Ny4xNyw0ODcuNjcgNzY3LjY3LDQ4My4wMCA3NjcuMDAsNDgwLjAwIEMgNzY2LjMzLDQ3Ny4wMCA3NjQuNjcsNDc2LjgzIDc2NC4wMCw0NzQuMDAgQyA3NjMuMzMsNDcxLjE3IDc2My41MCw0NjUuMTcgNzYzLjAwLDQ2My4wMCBDIDc2Mi41MCw0NjAuODMgNzYzLjY3LDQ2OS4wMCA3NjEuMDAsNDYxLjAwIEMgNzU4LjMzLDQ1My4wMCA3NTMuMzMsNDMxLjE3IDc0Ny4wMCw0MTUuMDAgQyA3NDAuNjcsMzk4LjgzIDczMS4wMCwzNzguODMgNzIzLjAwLDM2NC4wMCBDIDcxNS4wMCwzNDkuMTcgNzA5LjY3LDM0MC41MCA2OTkuMDAsMzI2LjAwIEMgNjg4LjMzLDMxMS41MCA2NzEuNjcsMjkwLjUwIDY1OS4wMCwyNzcuMDAgQyA2NDYuMzMsMjYzLjUwIDYzNi4xNywyNTUuMDAgNjIzLjAwLDI0NS4wMCBDIDYwOS44MywyMzUuMDAgNTkxLjUwLDIyMy44MyA1ODAuMDAsMjE3LjAwIEMgNTY4LjUwLDIxMC4xNyA1NjEuMzMsMjA3LjAwIDU1NC4wMCwyMDQuMDAgQyA1NDYuNjcsMjAxLjAwIDUzOS42NywyMDAuMzMgNTM2LjAwLDE5OS4wMCBDIDUzMi4zMywxOTcuNjcgNTQxLjAwLDE5OC4zMyA1MzIuMDAsMTk2LjAwIEMgNTIzLjAwLDE5My42NyA0OTcuNTAsMTg3LjAwIDQ4Mi4wMCwxODUuMDAgQyA0NjYuNTAsMTgzLjAwIDQ1My42NywxODIuODMgNDM5LjAwLDE4NC4wMCBDIDQyNC4zMywxODUuMTcgNDA1LjAwLDE4OS4zMyAzOTQuMDAsMTkyLjAwIEMgMzgzLjAwLDE5NC42NyAzNzcuMTcsMTk4LjY3IDM3My4wMCwyMDAuMDAgQyAzNjguODMsMjAxLjMzIDM3MC4xNywxOTkuNTAgMzY5LjAwLDIwMC4wMCBDIDM2Ny44MywyMDAuNTAgMzY3LjUwLDIwMi4zMyAzNjYuMDAsMjAzLjAwIEMgMzY0LjUwLDIwMy42NyAzNjIuMzMsMjAzLjAwIDM2MC4wMCwyMDQuMDAgQyAzNTcuNjcsMjA1LjAwIDM1My4wMCwyMDcuNjcgMzUyLjAwLDIwOS4wMCBaIi8+PHBhdGggZD0iTSAzMTUuMDAsMjM0LjAwIEMgMzEyLjgzLDIzNS4xNyAzMTEuNjcsMjM1LjUwIDMwNy4wMCwyNDAuMDAgQyAzMDIuMzMsMjQ0LjUwIDI5My42NywyNTIuNjcgMjg3LjAwLDI2MS4wMCBDIDI4MC4zMywyNjkuMzMgMjcyLjUwLDI4MC44MyAyNjcuMDAsMjkwLjAwIEMgMjYxLjUwLDI5OS4xNyAyNTYuMTcsMzExLjAwIDI1NC4wMCwzMTYuMDAgQyAyNTEuODMsMzIxLjAwIDI1NC42NywzMTguMzMgMjU0LjAwLDMyMC4wMCBDIDI1My4zMywzMjEuNjcgMjUwLjY3LDMyNC4zMyAyNTAuMDAsMzI2LjAwIEMgMjQ5LjMzLDMyNy42NyAyNTAuNjcsMzI4LjE3IDI1MC4wMCwzMzAuMDAgQyAyNDkuMzMsMzMxLjgzIDI0OC4wMCwzMzEuMzMgMjQ2LjAwLDMzNy4wMCBDIDI0NC4wMCwzNDIuNjcgMjQwLjUwLDM1My4xNyAyMzguMDAsMzY0LjAwIEMgMjM1LjUwLDM3NC44MyAyMzIuMzMsMzgzLjgzIDIzMS4wMCw0MDIuMDAgQyAyMjkuNjcsNDIwLjE3IDIyOS41MCw0NTUuODMgMjMwLjAwLDQ3My4wMCBDIDIzMC41MCw0OTAuMTcgMjMyLjMzLDQ5NS4xNyAyMzQuMDAsNTA1LjAwIEMgMjM1LjY3LDUxNC44MyAyMzguNjcsNTI3LjE3IDI0MC4wMCw1MzIuMDAgQyAyNDEuMzMsNTM2LjgzIDI0MS41MCw1MzIuMDAgMjQyLjAwLDUzNC4wMCBDIDI0Mi41MCw1MzYuMDAgMjQyLjMzLDU0MS41MCAyNDMuMDAsNTQ0LjAwIEMgMjQzLjY3LDU0Ni41MCAyNDUuMzMsNTQ2LjUwIDI0Ni4wMCw1NDkuMDAgQyAyNDYuNjcsNTUxLjUwIDI0Ni41MCw1NTcuMTcgMjQ3LjAwLDU1OS4wMCBDIDI0Ny41MCw1NjAuODMgMjQ3LjY3LDU1Ni4wMCAyNDkuMDAsNTYwLjAwIEMgMjUwLjMzLDU2NC4wMCAyNTIuMTcsNTc1LjAwIDI1NS4wMCw1ODMuMDAgQyAyNTcuODMsNTkxLjAwIDI2NC4wMCw2MDIuODMgMjY2LjAwLDYwOC4wMCBDIDI2OC4wMCw2MTMuMTcgMjY2LjMzLDYxMi41MCAyNjcuMDAsNjE0LjAwIEMgMjY3LjY3LDYxNS41MCAyNjkuMzMsNjE1LjY3IDI3MC4wMCw2MTcuMDAgQyAyNzAuNjcsNjE4LjMzIDI2Ny41MCw2MTQuODMgMjcxLjAwLDYyMi4wMCBDIDI3NC41MCw2MjkuMTcgMjgyLjUwLDY0Ni4xNyAyOTEuMDAsNjYwLjAwIEMgMjk5LjUwLDY3My44MyAzMTMuODMsNjk0LjAwIDMyMi4wMCw3MDUuMDAgQyAzMzAuMTcsNzE2LjAwIDMzMS42Nyw3MTcuMzMgMzQwLjAwLDcyNi4wMCBDIDM0OC4zMyw3MzQuNjcgMzYxLjgzLDc0OC4zMyAzNzIuMDAsNzU3LjAwIEMgMzgyLjE3LDc2NS42NyAzOTIuMzMsNzcyLjE3IDQwMS4wMCw3NzguMDAgQyA0MDkuNjcsNzgzLjgzIDQxNC4xNyw3ODcuMDAgNDI0LjAwLDc5Mi4wMCBDIDQzMy44Myw3OTcuMDAgNDQ5LjE3LDgwMy44MyA0NjAuMDAsODA4LjAwIEMgNDcwLjgzLDgxMi4xNyA0ODIuMDAsODE1LjMzIDQ4OS4wMCw4MTcuMDAgQyA0OTYuMDAsODE4LjY3IDQ5OS4wMCw4MTcuMzMgNTAyLjAwLDgxOC4wMCBDIDUwNS4wMCw4MTguNjcgNDk4LjE3LDgyMC4wMCA1MDcuMDAsODIxLjAwIEMgNTE1LjgzLDgyMi4wMCA1NDIuMDAsODI0LjAwIDU1NS4wMCw4MjQuMDAgQyA1NjguMDAsODI0LjAwIDU3OC44Myw4MjIuMDAgNTg1LjAwLDgyMS4wMCBDIDU5MS4xNyw4MjAuMDAgNTg5LjAwLDgxOC42NyA1OTIuMDAsODE4LjAwIEMgNTk1LjAwLDgxNy4zMyA2MDAuMTcsODE3LjY3IDYwMy4wMCw4MTcuMDAgQyA2MDUuODMsODE2LjMzIDYwNi42Nyw4MTQuNjcgNjA5LjAwLDgxNC4wMCBDIDYxMS4zMyw4MTMuMzMgNjExLjE3LDgxNS4xNyA2MTcuMDAsODEzLjAwIEMgNjIyLjgzLDgxMC44MyA2MzkuNTAsODAzLjY3IDY0NC4wMCw4MDEuMDAgQyA2NDguNTAsNzk4LjMzIDY0NS41MCw3OTguNTAgNjQ0LjAwLDc5Ny4wMCBDIDY0Mi41MCw3OTUuNTAgNjM3LjE3LDc5Mi44MyA2MzUuMDAsNzkyLjAwIEMgNjMyLjgzLDc5MS4xNyA2MzIuMDAsNzkyLjUwIDYzMS4wMCw3OTIuMDAgQyA2MzAuMDAsNzkxLjUwIDYzMS4zMyw3OTAuNTAgNjI5LjAwLDc4OS4wMCBDIDYyNi42Nyw3ODcuNTAgNjIyLjUwLDc4Ni41MCA2MTcuMDAsNzgzLjAwIEMgNjExLjUwLDc3OS41MCA2MDMuNTAsNzc0LjMzIDU5Ni4wMCw3NjguMDAgQyA1ODguNTAsNzYxLjY3IDU4MS4zMyw3NTUuMzMgNTcyLjAwLDc0NS4wMCBDIDU2Mi42Nyw3MzQuNjcgNTQ5LjgzLDcyMC41MCA1NDAuMDAsNzA2LjAwIEMgNTMwLjE3LDY5MS41MCA1MjAuMTcsNjcyLjgzIDUxMy4wMCw2NTguMDAgQyA1MDUuODMsNjQzLjE3IDUwMS42Nyw2MzIuMDAgNDk3LjAwLDYxNy4wMCBDIDQ5Mi4zMyw2MDIuMDAgNDg3LjgzLDU4Mi4wMCA0ODUuMDAsNTY4LjAwIEMgNDgyLjE3LDU1NC4wMCA0ODAuODMsNTQyLjUwIDQ4MC4wMCw1MzMuMDAgQyA0NzkuMTcsNTIzLjUwIDQ4MC42Nyw1MjEuNjcgNDgwLjAwLDUxMS4wMCBDIDQ3OS4zMyw1MDAuMzMgNDc3LjMzLDQ3OC41MCA0NzYuMDAsNDY5LjAwIEMgNDc0LjY3LDQ1OS41MCA0NzIuODMsNDU4LjUwIDQ3Mi4wMCw0NTQuMDAgQyA0NzEuMTcsNDQ5LjUwIDQ3MS42Nyw0NDQuODMgNDcxLjAwLDQ0Mi4wMCBDIDQ3MC4zMyw0MzkuMTcgNDY4LjY3LDQzOS42NyA0NjguMDAsNDM3LjAwIEMgNDY3LjMzLDQzNC4zMyA0NjcuNjcsNDI4LjY3IDQ2Ny4wMCw0MjYuMDAgQyA0NjYuMzMsNDIzLjMzIDQ2NS4zMyw0MjUuNTAgNDY0LjAwLDQyMS4wMCBDIDQ2Mi42Nyw0MTYuNTAgNDYxLjY3LDQwNi4zMyA0NTkuMDAsMzk5LjAwIEMgNDU2LjMzLDM5MS42NyA0NDkuODMsMzgxLjMzIDQ0OC4wMCwzNzcuMDAgQyA0NDYuMTcsMzcyLjY3IDQ0OC42NywzNzQuNTAgNDQ4LjAwLDM3My4wMCBDIDQ0Ny4zMywzNzEuNTAgNDQ2LjgzLDM3My41MCA0NDQuMDAsMzY4LjAwIEMgNDQxLjE3LDM2Mi41MCA0MzguNTAsMzUyLjMzIDQzMS4wMCwzNDAuMDAgQyA0MjMuNTAsMzI3LjY3IDQwNy44MywzMDUuMzMgMzk5LjAwLDI5NC4wMCBDIDM5MC4xNywyODIuNjcgMzg0LjUwLDI3OC4zMyAzNzguMDAsMjcyLjAwIEMgMzcxLjUwLDI2NS42NyAzNjcuMDAsMjYxLjMzIDM2MC4wMCwyNTYuMDAgQyAzNTMuMDAsMjUwLjY3IDM0Mi42NywyNDMuODMgMzM2LjAwLDI0MC4wMCBDIDMyOS4zMywyMzYuMTcgMzIzLjUwLDIzNC4wMCAzMjAuMDAsMjMzLjAwIEMgMzE2LjUwLDIzMi4wMCAzMTcuMTcsMjMyLjgzIDMxNS4wMCwyMzQuMDAgWiIvPgo8L2c+CjxnIGZpbGw9IiNCNjhGNjgiPgo8cGF0aCBkPSJNIDIwMC4wMCw2NC4wMCBDIDE5Ni44Myw2NS4zMyAxOTMuMzMsNjguMzMgMTkyLjAwLDcyLjAwIEMgMTkwLjY3LDc1LjY3IDE5MS4xNyw4Mi42NyAxOTIuMDAsODYuMDAgQyAxOTIuODMsODkuMzMgMTkxLjE3LDgxLjgzIDE5Ny4wMCw5Mi4wMCBDIDIwMi44MywxMDIuMTcgMjE5LjUwLDEzNC4xNyAyMjcuMDAsMTQ3LjAwIEMgMjM0LjUwLDE1OS44MyAyMzcuMzMsMTYxLjAwIDI0Mi4wMCwxNjkuMDAgQyAyNDYuNjcsMTc3LjAwIDI1MS4xNywxODkuNjcgMjU1LjAwLDE5NS4wMCBDIDI1OC44MywyMDAuMzMgMjYyLjE3LDIwMC4wMCAyNjUuMDAsMjAxLjAwIEMgMjY3LjgzLDIwMi4wMCAyNjkuNTAsMjAxLjgzIDI3Mi4wMCwyMDEuMDAgQyAyNzQuNTAsMjAwLjE3IDI3OC4wMCwxOTguMzMgMjgwLjAwLDE5Ni4wMCBDIDI4Mi4wMCwxOTMuNjcgMjg0LjAwLDE5MC42NyAyODQuMDAsMTg3LjAwIEMgMjg0LjAwLDE4My4zMyAyOTAuODMsMTkzLjUwIDI4MC4wMCwxNzQuMDAgQyAyNjkuMTcsMTU0LjUwIDIzMC41MCw4OC4zMyAyMTkuMDAsNzAuMDAgQyAyMDcuNTAsNTEuNjcgMjE0LjE3LDY1LjAwIDIxMS4wMCw2NC4wMCBDIDIwNy44Myw2My4wMCAyMDMuMTcsNjIuNjcgMjAwLjAwLDY0LjAwIFoiLz48cGF0aCBkPSJNIDM1MC4wMCwyMC4wMCBDIDM0Ni44MywyMC41MCAzNDQuNTAsMjIuNjcgMzQzLjAwLDI0LjAwIEMgMzQxLjUwLDI1LjMzIDM0MS41MCwyNS4xNyAzNDEuMDAsMjguMDAgQyAzNDAuNTAsMzAuODMgMzM5LjgzLDM1LjUwIDM0MC4wMCw0MS4wMCBDIDM0MC4xNyw0Ni41MCAzNDEuMDAsNTQuODMgMzQyLjAwLDYxLjAwIEMgMzQzLjAwLDY3LjE3IDM0NS4xNyw3MS42NyAzNDYuMDAsNzguMDAgQyAzNDYuODMsODQuMzMgMzQ1LjY3LDg2LjY3IDM0Ny4wMCw5OS4wMCBDIDM0OC4zMywxMTEuMzMgMzUxLjgzLDE0Mi4wMCAzNTQuMDAsMTUyLjAwIEMgMzU2LjE3LDE2Mi4wMCAzNTguMDAsMTU3LjMzIDM2MC4wMCwxNTkuMDAgQyAzNjIuMDAsMTYwLjY3IDM2My4xNywxNjEuNjcgMzY2LjAwLDE2Mi4wMCBDIDM2OC44MywxNjIuMzMgMzc0LjAwLDE2Mi41MCAzNzcuMDAsMTYxLjAwIEMgMzgwLjAwLDE1OS41MCAzODIuNjcsMTU2LjUwIDM4NC4wMCwxNTMuMDAgQyAzODUuMzMsMTQ5LjUwIDM4NS42NywxNDYuNjcgMzg1LjAwLDE0MC4wMCBDIDM4NC4zMywxMzMuMzMgMzgwLjgzLDExOS4xNyAzODAuMDAsMTEzLjAwIEMgMzc5LjE3LDEwNi44MyAzODAuNTAsMTA2LjMzIDM4MC4wMCwxMDMuMDAgQyAzNzkuNTAsOTkuNjcgMzc4LjgzLDEwNS42NyAzNzcuMDAsOTMuMDAgQyAzNzUuMTcsODAuMzMgMzcxLjUwLDM5LjAwIDM2OS4wMCwyNy4wMCBDIDM2Ni41MCwxNS4wMCAzNjUuMTcsMjIuMTcgMzYyLjAwLDIxLjAwIEMgMzU4LjgzLDE5LjgzIDM1My4xNywxOS41MCAzNTAuMDAsMjAuMDAgWiIvPjxwYXRoIGQ9Ik0gODMuMDAsMTg4LjAwIEMgODEuODMsMTkxLjMzIDgxLjgzLDE5Ni41MCA4My4wMCwyMDAuMDAgQyA4NC4xNywyMDMuNTAgODEuMzMsMjAyLjY3IDkwLjAwLDIwOS4wMCBDIDk4LjY3LDIxNS4zMyAxMjQuMzMsMjMwLjY3IDEzNS4wMCwyMzguMDAgQyAxNDUuNjcsMjQ1LjMzIDE1MC4wMCwyNTAuMzMgMTU0LjAwLDI1My4wMCBDIDE1OC4wMCwyNTUuNjcgMTU2LjY3LDI1Mi41MCAxNTkuMDAsMjU0LjAwIEMgMTYxLjMzLDI1NS41MCAxNjQuMzMsMjU5LjUwIDE2OC4wMCwyNjIuMDAgQyAxNzEuNjcsMjY0LjUwIDE3Ny4xNywyNjcuODMgMTgxLjAwLDI2OS4wMCBDIDE4NC44MywyNzAuMTcgMTg4LjAwLDI3MC4xNyAxOTEuMDAsMjY5LjAwIEMgMTk0LjAwLDI2Ny44MyAxOTcuNTAsMjY1LjUwIDE5OS4wMCwyNjIuMDAgQyAyMDAuNTAsMjU4LjUwIDIwMC42NywyNTEuNTAgMjAwLjAwLDI0OC4wMCBDIDE5OS4zMywyNDQuNTAgMjA0LjE3LDI0Ny42NyAxOTUuMDAsMjQxLjAwIEMgMTg1LjgzLDIzNC4zMyAxNTYuNjcsMjE2LjE3IDE0NS4wMCwyMDguMDAgQyAxMzMuMzMsMTk5LjgzIDEzMi4xNywxOTYuODMgMTI1LjAwLDE5Mi4wMCBDIDExNy44MywxODcuMTcgMTA3LjgzLDE4MS4wMCAxMDIuMDAsMTc5LjAwIEMgOTYuMTcsMTc3LjAwIDkzLjE3LDE3OC41MCA5MC4wMCwxODAuMDAgQyA4Ni44MywxODEuNTAgODQuMTcsMTg0LjY3IDgzLjAwLDE4OC4wMCBaIi8+CjwvZz4KPC9zdmc+" alt="" aria-hidden="true" />' +
-          '<div><span class="nombre">Cualli</span><p class="lema">Café de buenas noticias</p></div></div>' +
-          '<div class="cotiz-papel-titulo"><h2>Cotización' + (est.guardada ? ' ' + esc(est.guardada.folio) : "") + '</h2>' +
-          (est.guardada ? '<p style="margin:0.25rem 0 0">Versión ' + esc(est.guardada.version) + '</p>' : "") +
-          '</div></div>' +
-          '<div class="cotiz-datos">' +
-          '<p><span class="k">Cliente:</span> ' + esc(s.nombre || "") + '</p>' +
-          (s.fecha ? '<p><span class="k">Fecha del evento:</span> ' + esc(formatFechaDia(s.fecha)) + '</p>' : "") +
-          (est.personas ? '<p><span class="k">Personas:</span> ' + esc(est.personas) + '</p>' : "") +
-          (s.tipo_evento ? '<p><span class="k">Tipo de evento:</span> ' + esc(s.tipo_evento) + '</p>' : "") +
-          (vasosCotizTxt(s) ? '<p>' + esc(vasosCotizTxt(s)) + '</p>' : "") +
+          '<img class="cp-marca-agua" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NDQiIGhlaWdodD0iOTAyIiB2aWV3Qm94PSIwIDAgOTQ0IDkwMiI+Cjx0aXRsZT5DdWFsbGkgQ2Fmw6kgLSBpc290aXBvIGdyYW5vIGRlIGNhZsOpPC90aXRsZT4KPGRlc2M+R3Jhbm8gZGUgY2Fmw6kgbWFycsOzbiBvc2N1cm8gY29uIGzDrW5lYSBjZW50cmFsIGN1cnZhIGVuIG5lZ2F0aXZvIHkgdHJlcyBkZXN0ZWxsb3MgY29sb3IgY2Fmw6kgY2xhcm8uIEZvbmRvIHRyYW5zcGFyZW50ZS48L2Rlc2M+CjxnIGZpbGw9IiM0NjMzMjEiPgo8cGF0aCBkPSJNIDM1Mi4wMCwyMDkuMDAgQyAzNTEuMDAsMjEwLjMzIDM1MC4zMywyMDkuODMgMzU0LjAwLDIxMi4wMCBDIDM1Ny42NywyMTQuMTcgMzY2LjgzLDIxNy42NyAzNzQuMDAsMjIyLjAwIEMgMzgxLjE3LDIyNi4zMyAzODYuODMsMjI5LjE3IDM5Ny4wMCwyMzguMDAgQyA0MDcuMTcsMjQ2LjgzIDQyNC44MywyNjQuMTcgNDM1LjAwLDI3NS4wMCBDIDQ0NS4xNywyODUuODMgNDUwLjMzLDI5Mi4xNyA0NTguMDAsMzAzLjAwIEMgNDY1LjY3LDMxMy44MyA0NzUuNTAsMzMwLjE3IDQ4MS4wMCwzNDAuMDAgQyA0ODYuNTAsMzQ5LjgzIDQ4OC44MywzNTcuODMgNDkxLjAwLDM2Mi4wMCBDIDQ5My4xNywzNjYuMTcgNDkyLjY3LDM2MS42NyA0OTQuMDAsMzY1LjAwIEMgNDk1LjMzLDM2OC4zMyA0OTcuNjcsMzc4LjgzIDQ5OS4wMCwzODIuMDAgQyA1MDAuMzMsMzg1LjE3IDUwMS4zMywzODIuMzMgNTAyLjAwLDM4NC4wMCBDIDUwMi42NywzODUuNjcgNTAxLjY3LDM4OC4wMCA1MDMuMDAsMzkyLjAwIEMgNTA0LjMzLDM5Ni4wMCA1MDguNjcsNDAzLjUwIDUxMC4wMCw0MDguMDAgQyA1MTEuMzMsNDEyLjUwIDUxMC4zMyw0MTYuMzMgNTExLjAwLDQxOS4wMCBDIDUxMS42Nyw0MjEuNjcgNTEyLjgzLDQxOS44MyA1MTQuMDAsNDI0LjAwIEMgNTE1LjE3LDQyOC4xNyA1MTcuMDAsNDM3LjUwIDUxOC4wMCw0NDQuMDAgQyA1MTkuMDAsNDUwLjUwIDUxOS4zMyw0NTkuMTcgNTIwLjAwLDQ2My4wMCBDIDUyMC42Nyw0NjYuODMgNTIwLjgzLDQ1My42NyA1MjIuMDAsNDY3LjAwIEMgNTIzLjE3LDQ4MC4zMyA1MjQuMTcsNTIwLjgzIDUyNy4wMCw1NDMuMDAgQyA1MjkuODMsNTY1LjE3IDUzNi42Nyw1OTAuMTcgNTM5LjAwLDYwMC4wMCBDIDU0MS4zMyw2MDkuODMgNTM5LjAwLDU5Ni4wMCA1NDEuMDAsNjAyLjAwIEMgNTQzLjAwLDYwOC4wMCA1NDkuMDAsNjMwLjE3IDU1MS4wMCw2MzYuMDAgQyA1NTMuMDAsNjQxLjgzIDU1MC4zMyw2MzEuNjcgNTUzLjAwLDYzNy4wMCBDIDU1NS42Nyw2NDIuMzMgNTYyLjAwLDY1OC41MCA1NjcuMDAsNjY4LjAwIEMgNTcyLjAwLDY3Ny41MCA1NzYuMzMsNjg0LjUwIDU4My4wMCw2OTQuMDAgQyA1ODkuNjcsNzAzLjUwIDU5OS42Nyw3MTYuMzMgNjA3LjAwLDcyNS4wMCBDIDYxNC4zMyw3MzMuNjcgNjE5LjAwLDczOC42NyA2MjcuMDAsNzQ2LjAwIEMgNjM1LjAwLDc1My4zMyA2NDYuNjcsNzYzLjAwIDY1NS4wMCw3NjkuMDAgQyA2NjMuMzMsNzc1LjAwIDY3My4wMCw3NzkuMzMgNjc3LjAwLDc4Mi4wMCBDIDY4MS4wMCw3ODQuNjcgNjc2LjMzLDc4My4xNyA2NzkuMDAsNzg1LjAwIEMgNjgxLjY3LDc4Ni44MyA2ODkuODMsNzkxLjUwIDY5My4wMCw3OTMuMDAgQyA2OTYuMTcsNzk0LjUwIDY5Ny4wMCw3OTMuNTAgNjk4LjAwLDc5NC4wMCBDIDY5OS4wMCw3OTQuNTAgNjg1LjUwLDc4OC4xNyA2OTkuMDAsNzk2LjAwIEMgNzEyLjUwLDgwMy44MyA3NjAuNTAsODMwLjgzIDc3OS4wMCw4NDEuMDAgQyA3OTcuNTAsODUxLjE3IDgwMy42Nyw4NTQuMzMgODEwLjAwLDg1Ny4wMCBDIDgxNi4zMyw4NTkuNjcgODE1LjE3LDg1Ny44MyA4MTcuMDAsODU3LjAwIEMgODE4LjgzLDg1Ni4xNyA4MjAuNTAsODU0LjMzIDgyMS4wMCw4NTIuMDAgQyA4MjEuNTAsODQ5LjY3IDgyMy4zMyw4NDkuODMgODIwLjAwLDg0My4wMCBDIDgxNi42Nyw4MzYuMTcgODA1LjY3LDgxOS42NyA4MDEuMDAsODExLjAwIEMgNzk2LjMzLDgwMi4zMyA3OTYuMTcsNzk4LjgzIDc5Mi4wMCw3OTEuMDAgQyA3ODcuODMsNzgzLjE3IDc3OC42Nyw3NjkuMDAgNzc2LjAwLDc2NC4wMCBDIDc3My4zMyw3NTkuMDAgNzc2LjUwLDc2Mi4wMCA3NzYuMDAsNzYxLjAwIEMgNzc1LjUwLDc2MC4wMCA3NzguMDAsNzY3LjMzIDc3My4wMCw3NTguMDAgQyA3NjguMDAsNzQ4LjY3IDc0OS4zMyw3MTcuMzMgNzQ2LjAwLDcwNS4wMCBDIDc0Mi42Nyw2OTIuNjcgNzUxLjUwLDY4Ny42NyA3NTMuMDAsNjg0LjAwIEMgNzU0LjUwLDY4MC4zMyA3NTMuNjcsNjg3LjAwIDc1NS4wMCw2ODMuMDAgQyA3NTYuMzMsNjc5LjAwIDc1OS42Nyw2NjQuMTcgNzYxLjAwLDY2MC4wMCBDIDc2Mi4zMyw2NTUuODMgNzYxLjE3LDY2NS4wMCA3NjMuMDAsNjU4LjAwIEMgNzY0LjgzLDY1MS4wMCA3NjkuODMsNjMxLjY3IDc3Mi4wMCw2MTguMDAgQyA3NzQuMTcsNjA0LjMzIDc3NS4zMyw1ODcuNjcgNzc2LjAwLDU3Ni4wMCBDIDc3Ni42Nyw1NjQuMzMgNzc2LjY3LDU1OS42NyA3NzYuMDAsNTQ4LjAwIEMgNzc1LjMzLDUzNi4zMyA3NzMuMzMsNTE1LjMzIDc3Mi4wMCw1MDYuMDAgQyA3NzAuNjcsNDk2LjY3IDc2OC44Myw0OTYuMzMgNzY4LjAwLDQ5Mi4wMCBDIDc2Ny4xNyw0ODcuNjcgNzY3LjY3LDQ4My4wMCA3NjcuMDAsNDgwLjAwIEMgNzY2LjMzLDQ3Ny4wMCA3NjQuNjcsNDc2LjgzIDc2NC4wMCw0NzQuMDAgQyA3NjMuMzMsNDcxLjE3IDc2My41MCw0NjUuMTcgNzYzLjAwLDQ2My4wMCBDIDc2Mi41MCw0NjAuODMgNzYzLjY3LDQ2OS4wMCA3NjEuMDAsNDYxLjAwIEMgNzU4LjMzLDQ1My4wMCA3NTMuMzMsNDMxLjE3IDc0Ny4wMCw0MTUuMDAgQyA3NDAuNjcsMzk4LjgzIDczMS4wMCwzNzguODMgNzIzLjAwLDM2NC4wMCBDIDcxNS4wMCwzNDkuMTcgNzA5LjY3LDM0MC41MCA2OTkuMDAsMzI2LjAwIEMgNjg4LjMzLDMxMS41MCA2NzEuNjcsMjkwLjUwIDY1OS4wMCwyNzcuMDAgQyA2NDYuMzMsMjYzLjUwIDYzNi4xNywyNTUuMDAgNjIzLjAwLDI0NS4wMCBDIDYwOS44MywyMzUuMDAgNTkxLjUwLDIyMy44MyA1ODAuMDAsMjE3LjAwIEMgNTY4LjUwLDIxMC4xNyA1NjEuMzMsMjA3LjAwIDU1NC4wMCwyMDQuMDAgQyA1NDYuNjcsMjAxLjAwIDUzOS42NywyMDAuMzMgNTM2LjAwLDE5OS4wMCBDIDUzMi4zMywxOTcuNjcgNTQxLjAwLDE5OC4zMyA1MzIuMDAsMTk2LjAwIEMgNTIzLjAwLDE5My42NyA0OTcuNTAsMTg3LjAwIDQ4Mi4wMCwxODUuMDAgQyA0NjYuNTAsMTgzLjAwIDQ1My42NywxODIuODMgNDM5LjAwLDE4NC4wMCBDIDQyNC4zMywxODUuMTcgNDA1LjAwLDE4OS4zMyAzOTQuMDAsMTkyLjAwIEMgMzgzLjAwLDE5NC42NyAzNzcuMTcsMTk4LjY3IDM3My4wMCwyMDAuMDAgQyAzNjguODMsMjAxLjMzIDM3MC4xNywxOTkuNTAgMzY5LjAwLDIwMC4wMCBDIDM2Ny44MywyMDAuNTAgMzY3LjUwLDIwMi4zMyAzNjYuMDAsMjAzLjAwIEMgMzY0LjUwLDIwMy42NyAzNjIuMzMsMjAzLjAwIDM2MC4wMCwyMDQuMDAgQyAzNTcuNjcsMjA1LjAwIDM1My4wMCwyMDcuNjcgMzUyLjAwLDIwOS4wMCBaIi8+PHBhdGggZD0iTSAzMTUuMDAsMjM0LjAwIEMgMzEyLjgzLDIzNS4xNyAzMTEuNjcsMjM1LjUwIDMwNy4wMCwyNDAuMDAgQyAzMDIuMzMsMjQ0LjUwIDI5My42NywyNTIuNjcgMjg3LjAwLDI2MS4wMCBDIDI4MC4zMywyNjkuMzMgMjcyLjUwLDI4MC44MyAyNjcuMDAsMjkwLjAwIEMgMjYxLjUwLDI5OS4xNyAyNTYuMTcsMzExLjAwIDI1NC4wMCwzMTYuMDAgQyAyNTEuODMsMzIxLjAwIDI1NC42NywzMTguMzMgMjU0LjAwLDMyMC4wMCBDIDI1My4zMywzMjEuNjcgMjUwLjY3LDMyNC4zMyAyNTAuMDAsMzI2LjAwIEMgMjQ5LjMzLDMyNy42NyAyNTAuNjcsMzI4LjE3IDI1MC4wMCwzMzAuMDAgQyAyNDkuMzMsMzMxLjgzIDI0OC4wMCwzMzEuMzMgMjQ2LjAwLDMzNy4wMCBDIDI0NC4wMCwzNDIuNjcgMjQwLjUwLDM1My4xNyAyMzguMDAsMzY0LjAwIEMgMjM1LjUwLDM3NC44MyAyMzIuMzMsMzgzLjgzIDIzMS4wMCw0MDIuMDAgQyAyMjkuNjcsNDIwLjE3IDIyOS41MCw0NTUuODMgMjMwLjAwLDQ3My4wMCBDIDIzMC41MCw0OTAuMTcgMjMyLjMzLDQ5NS4xNyAyMzQuMDAsNTA1LjAwIEMgMjM1LjY3LDUxNC44MyAyMzguNjcsNTI3LjE3IDI0MC4wMCw1MzIuMDAgQyAyNDEuMzMsNTM2LjgzIDI0MS41MCw1MzIuMDAgMjQyLjAwLDUzNC4wMCBDIDI0Mi41MCw1MzYuMDAgMjQyLjMzLDU0MS41MCAyNDMuMDAsNTQ0LjAwIEMgMjQzLjY3LDU0Ni41MCAyNDUuMzMsNTQ2LjUwIDI0Ni4wMCw1NDkuMDAgQyAyNDYuNjcsNTUxLjUwIDI0Ni41MCw1NTcuMTcgMjQ3LjAwLDU1OS4wMCBDIDI0Ny41MCw1NjAuODMgMjQ3LjY3LDU1Ni4wMCAyNDkuMDAsNTYwLjAwIEMgMjUwLjMzLDU2NC4wMCAyNTIuMTcsNTc1LjAwIDI1NS4wMCw1ODMuMDAgQyAyNTcuODMsNTkxLjAwIDI2NC4wMCw2MDIuODMgMjY2LjAwLDYwOC4wMCBDIDI2OC4wMCw2MTMuMTcgMjY2LjMzLDYxMi41MCAyNjcuMDAsNjE0LjAwIEMgMjY3LjY3LDYxNS41MCAyNjkuMzMsNjE1LjY3IDI3MC4wMCw2MTcuMDAgQyAyNzAuNjcsNjE4LjMzIDI2Ny41MCw2MTQuODMgMjcxLjAwLDYyMi4wMCBDIDI3NC41MCw2MjkuMTcgMjgyLjUwLDY0Ni4xNyAyOTEuMDAsNjYwLjAwIEMgMjk5LjUwLDY3My44MyAzMTMuODMsNjk0LjAwIDMyMi4wMCw3MDUuMDAgQyAzMzAuMTcsNzE2LjAwIDMzMS42Nyw3MTcuMzMgMzQwLjAwLDcyNi4wMCBDIDM0OC4zMyw3MzQuNjcgMzYxLjgzLDc0OC4zMyAzNzIuMDAsNzU3LjAwIEMgMzgyLjE3LDc2NS42NyAzOTIuMzMsNzcyLjE3IDQwMS4wMCw3NzguMDAgQyA0MDkuNjcsNzgzLjgzIDQxNC4xNyw3ODcuMDAgNDI0LjAwLDc5Mi4wMCBDIDQzMy44Myw3OTcuMDAgNDQ5LjE3LDgwMy44MyA0NjAuMDAsODA4LjAwIEMgNDcwLjgzLDgxMi4xNyA0ODIuMDAsODE1LjMzIDQ4OS4wMCw4MTcuMDAgQyA0OTYuMDAsODE4LjY3IDQ5OS4wMCw4MTcuMzMgNTAyLjAwLDgxOC4wMCBDIDUwNS4wMCw4MTguNjcgNDk4LjE3LDgyMC4wMCA1MDcuMDAsODIxLjAwIEMgNTE1LjgzLDgyMi4wMCA1NDIuMDAsODI0LjAwIDU1NS4wMCw4MjQuMDAgQyA1NjguMDAsODI0LjAwIDU3OC44Myw4MjIuMDAgNTg1LjAwLDgyMS4wMCBDIDU5MS4xNyw4MjAuMDAgNTg5LjAwLDgxOC42NyA1OTIuMDAsODE4LjAwIEMgNTk1LjAwLDgxNy4zMyA2MDAuMTcsODE3LjY3IDYwMy4wMCw4MTcuMDAgQyA2MDUuODMsODE2LjMzIDYwNi42Nyw4MTQuNjcgNjA5LjAwLDgxNC4wMCBDIDYxMS4zMyw4MTMuMzMgNjExLjE3LDgxNS4xNyA2MTcuMDAsODEzLjAwIEMgNjIyLjgzLDgxMC44MyA2MzkuNTAsODAzLjY3IDY0NC4wMCw4MDEuMDAgQyA2NDguNTAsNzk4LjMzIDY0NS41MCw3OTguNTAgNjQ0LjAwLDc5Ny4wMCBDIDY0Mi41MCw3OTUuNTAgNjM3LjE3LDc5Mi44MyA2MzUuMDAsNzkyLjAwIEMgNjMyLjgzLDc5MS4xNyA2MzIuMDAsNzkyLjUwIDYzMS4wMCw3OTIuMDAgQyA2MzAuMDAsNzkxLjUwIDYzMS4zMyw3OTAuNTAgNjI5LjAwLDc4OS4wMCBDIDYyNi42Nyw3ODcuNTAgNjIyLjUwLDc4Ni41MCA2MTcuMDAsNzgzLjAwIEMgNjExLjUwLDc3OS41MCA2MDMuNTAsNzc0LjMzIDU5Ni4wMCw3NjguMDAgQyA1ODguNTAsNzYxLjY3IDU4MS4zMyw3NTUuMzMgNTcyLjAwLDc0NS4wMCBDIDU2Mi42Nyw3MzQuNjcgNTQ5LjgzLDcyMC41MCA1NDAuMDAsNzA2LjAwIEMgNTMwLjE3LDY5MS41MCA1MjAuMTcsNjcyLjgzIDUxMy4wMCw2NTguMDAgQyA1MDUuODMsNjQzLjE3IDUwMS42Nyw2MzIuMDAgNDk3LjAwLDYxNy4wMCBDIDQ5Mi4zMyw2MDIuMDAgNDg3LjgzLDU4Mi4wMCA0ODUuMDAsNTY4LjAwIEMgNDgyLjE3LDU1NC4wMCA0ODAuODMsNTQyLjUwIDQ4MC4wMCw1MzMuMDAgQyA0NzkuMTcsNTIzLjUwIDQ4MC42Nyw1MjEuNjcgNDgwLjAwLDUxMS4wMCBDIDQ3OS4zMyw1MDAuMzMgNDc3LjMzLDQ3OC41MCA0NzYuMDAsNDY5LjAwIEMgNDc0LjY3LDQ1OS41MCA0NzIuODMsNDU4LjUwIDQ3Mi4wMCw0NTQuMDAgQyA0NzEuMTcsNDQ5LjUwIDQ3MS42Nyw0NDQuODMgNDcxLjAwLDQ0Mi4wMCBDIDQ3MC4zMyw0MzkuMTcgNDY4LjY3LDQzOS42NyA0NjguMDAsNDM3LjAwIEMgNDY3LjMzLDQzNC4zMyA0NjcuNjcsNDI4LjY3IDQ2Ny4wMCw0MjYuMDAgQyA0NjYuMzMsNDIzLjMzIDQ2NS4zMyw0MjUuNTAgNDY0LjAwLDQyMS4wMCBDIDQ2Mi42Nyw0MTYuNTAgNDYxLjY3LDQwNi4zMyA0NTkuMDAsMzk5LjAwIEMgNDU2LjMzLDM5MS42NyA0NDkuODMsMzgxLjMzIDQ0OC4wMCwzNzcuMDAgQyA0NDYuMTcsMzcyLjY3IDQ0OC42NywzNzQuNTAgNDQ4LjAwLDM3My4wMCBDIDQ0Ny4zMywzNzEuNTAgNDQ2LjgzLDM3My41MCA0NDQuMDAsMzY4LjAwIEMgNDQxLjE3LDM2Mi41MCA0MzguNTAsMzUyLjMzIDQzMS4wMCwzNDAuMDAgQyA0MjMuNTAsMzI3LjY3IDQwNy44MywzMDUuMzMgMzk5LjAwLDI5NC4wMCBDIDM5MC4xNywyODIuNjcgMzg0LjUwLDI3OC4zMyAzNzguMDAsMjcyLjAwIEMgMzcxLjUwLDI2NS42NyAzNjcuMDAsMjYxLjMzIDM2MC4wMCwyNTYuMDAgQyAzNTMuMDAsMjUwLjY3IDM0Mi42NywyNDMuODMgMzM2LjAwLDI0MC4wMCBDIDMyOS4zMywyMzYuMTcgMzIzLjUwLDIzNC4wMCAzMjAuMDAsMjMzLjAwIEMgMzE2LjUwLDIzMi4wMCAzMTcuMTcsMjMyLjgzIDMxNS4wMCwyMzQuMDAgWiIvPgo8L2c+CjxnIGZpbGw9IiNCNjhGNjgiPgo8cGF0aCBkPSJNIDIwMC4wMCw2NC4wMCBDIDE5Ni44Myw2NS4zMyAxOTMuMzMsNjguMzMgMTkyLjAwLDcyLjAwIEMgMTkwLjY3LDc1LjY3IDE5MS4xNyw4Mi42NyAxOTIuMDAsODYuMDAgQyAxOTIuODMsODkuMzMgMTkxLjE3LDgxLjgzIDE5Ny4wMCw5Mi4wMCBDIDIwMi44MywxMDIuMTcgMjE5LjUwLDEzNC4xNyAyMjcuMDAsMTQ3LjAwIEMgMjM0LjUwLDE1OS44MyAyMzcuMzMsMTYxLjAwIDI0Mi4wMCwxNjkuMDAgQyAyNDYuNjcsMTc3LjAwIDI1MS4xNywxODkuNjcgMjU1LjAwLDE5NS4wMCBDIDI1OC44MywyMDAuMzMgMjYyLjE3LDIwMC4wMCAyNjUuMDAsMjAxLjAwIEMgMjY3LjgzLDIwMi4wMCAyNjkuNTAsMjAxLjgzIDI3Mi4wMCwyMDEuMDAgQyAyNzQuNTAsMjAwLjE3IDI3OC4wMCwxOTguMzMgMjgwLjAwLDE5Ni4wMCBDIDI4Mi4wMCwxOTMuNjcgMjg0LjAwLDE5MC42NyAyODQuMDAsMTg3LjAwIEMgMjg0LjAwLDE4My4zMyAyOTAuODMsMTkzLjUwIDI4MC4wMCwxNzQuMDAgQyAyNjkuMTcsMTU0LjUwIDIzMC41MCw4OC4zMyAyMTkuMDAsNzAuMDAgQyAyMDcuNTAsNTEuNjcgMjE0LjE3LDY1LjAwIDIxMS4wMCw2NC4wMCBDIDIwNy44Myw2My4wMCAyMDMuMTcsNjIuNjcgMjAwLjAwLDY0LjAwIFoiLz48cGF0aCBkPSJNIDM1MC4wMCwyMC4wMCBDIDM0Ni44MywyMC41MCAzNDQuNTAsMjIuNjcgMzQzLjAwLDI0LjAwIEMgMzQxLjUwLDI1LjMzIDM0MS41MCwyNS4xNyAzNDEuMDAsMjguMDAgQyAzNDAuNTAsMzAuODMgMzM5LjgzLDM1LjUwIDM0MC4wMCw0MS4wMCBDIDM0MC4xNyw0Ni41MCAzNDEuMDAsNTQuODMgMzQyLjAwLDYxLjAwIEMgMzQzLjAwLDY3LjE3IDM0NS4xNyw3MS42NyAzNDYuMDAsNzguMDAgQyAzNDYuODMsODQuMzMgMzQ1LjY3LDg2LjY3IDM0Ny4wMCw5OS4wMCBDIDM0OC4zMywxMTEuMzMgMzUxLjgzLDE0Mi4wMCAzNTQuMDAsMTUyLjAwIEMgMzU2LjE3LDE2Mi4wMCAzNTguMDAsMTU3LjMzIDM2MC4wMCwxNTkuMDAgQyAzNjIuMDAsMTYwLjY3IDM2My4xNywxNjEuNjcgMzY2LjAwLDE2Mi4wMCBDIDM2OC44MywxNjIuMzMgMzc0LjAwLDE2Mi41MCAzNzcuMDAsMTYxLjAwIEMgMzgwLjAwLDE1OS41MCAzODIuNjcsMTU2LjUwIDM4NC4wMCwxNTMuMDAgQyAzODUuMzMsMTQ5LjUwIDM4NS42NywxNDYuNjcgMzg1LjAwLDE0MC4wMCBDIDM4NC4zMywxMzMuMzMgMzgwLjgzLDExOS4xNyAzODAuMDAsMTEzLjAwIEMgMzc5LjE3LDEwNi44MyAzODAuNTAsMTA2LjMzIDM4MC4wMCwxMDMuMDAgQyAzNzkuNTAsOTkuNjcgMzc4LjgzLDEwNS42NyAzNzcuMDAsOTMuMDAgQyAzNzUuMTcsODAuMzMgMzcxLjUwLDM5LjAwIDM2OS4wMCwyNy4wMCBDIDM2Ni41MCwxNS4wMCAzNjUuMTcsMjIuMTcgMzYyLjAwLDIxLjAwIEMgMzU4LjgzLDE5LjgzIDM1My4xNywxOS41MCAzNTAuMDAsMjAuMDAgWiIvPjxwYXRoIGQ9Ik0gODMuMDAsMTg4LjAwIEMgODEuODMsMTkxLjMzIDgxLjgzLDE5Ni41MCA4My4wMCwyMDAuMDAgQyA4NC4xNywyMDMuNTAgODEuMzMsMjAyLjY3IDkwLjAwLDIwOS4wMCBDIDk4LjY3LDIxNS4zMyAxMjQuMzMsMjMwLjY3IDEzNS4wMCwyMzguMDAgQyAxNDUuNjcsMjQ1LjMzIDE1MC4wMCwyNTAuMzMgMTU0LjAwLDI1My4wMCBDIDE1OC4wMCwyNTUuNjcgMTU2LjY3LDI1Mi41MCAxNTkuMDAsMjU0LjAwIEMgMTYxLjMzLDI1NS41MCAxNjQuMzMsMjU5LjUwIDE2OC4wMCwyNjIuMDAgQyAxNzEuNjcsMjY0LjUwIDE3Ny4xNywyNjcuODMgMTgxLjAwLDI2OS4wMCBDIDE4NC44MywyNzAuMTcgMTg4LjAwLDI3MC4xNyAxOTEuMDAsMjY5LjAwIEMgMTk0LjAwLDI2Ny44MyAxOTcuNTAsMjY1LjUwIDE5OS4wMCwyNjIuMDAgQyAyMDAuNTAsMjU4LjUwIDIwMC42NywyNTEuNTAgMjAwLjAwLDI0OC4wMCBDIDE5OS4zMywyNDQuNTAgMjA0LjE3LDI0Ny42NyAxOTUuMDAsMjQxLjAwIEMgMTg1LjgzLDIzNC4zMyAxNTYuNjcsMjE2LjE3IDE0NS4wMCwyMDguMDAgQyAxMzMuMzMsMTk5LjgzIDEzMi4xNywxOTYuODMgMTI1LjAwLDE5Mi4wMCBDIDExNy44MywxODcuMTcgMTA3LjgzLDE4MS4wMCAxMDIuMDAsMTc5LjAwIEMgOTYuMTcsMTc3LjAwIDkzLjE3LDE3OC41MCA5MC4wMCwxODAuMDAgQyA4Ni44MywxODEuNTAgODQuMTcsMTg0LjY3IDgzLjAwLDE4OC4wMCBaIi8+CjwvZz4KPC9zdmc+" alt="" aria-hidden="true" />' +
+          '<div class="cp-contenido">' +
+          '<div class="cp-cabecera">' +
+          '<div class="cp-marca"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NDQiIGhlaWdodD0iOTAyIiB2aWV3Qm94PSIwIDAgOTQ0IDkwMiI+Cjx0aXRsZT5DdWFsbGkgQ2Fmw6kgLSBpc290aXBvIGdyYW5vIGRlIGNhZsOpPC90aXRsZT4KPGRlc2M+R3Jhbm8gZGUgY2Fmw6kgbWFycsOzbiBvc2N1cm8gY29uIGzDrW5lYSBjZW50cmFsIGN1cnZhIGVuIG5lZ2F0aXZvIHkgdHJlcyBkZXN0ZWxsb3MgY29sb3IgY2Fmw6kgY2xhcm8uIEZvbmRvIHRyYW5zcGFyZW50ZS48L2Rlc2M+CjxnIGZpbGw9IiM0NjMzMjEiPgo8cGF0aCBkPSJNIDM1Mi4wMCwyMDkuMDAgQyAzNTEuMDAsMjEwLjMzIDM1MC4zMywyMDkuODMgMzU0LjAwLDIxMi4wMCBDIDM1Ny42NywyMTQuMTcgMzY2LjgzLDIxNy42NyAzNzQuMDAsMjIyLjAwIEMgMzgxLjE3LDIyNi4zMyAzODYuODMsMjI5LjE3IDM5Ny4wMCwyMzguMDAgQyA0MDcuMTcsMjQ2LjgzIDQyNC44MywyNjQuMTcgNDM1LjAwLDI3NS4wMCBDIDQ0NS4xNywyODUuODMgNDUwLjMzLDI5Mi4xNyA0NTguMDAsMzAzLjAwIEMgNDY1LjY3LDMxMy44MyA0NzUuNTAsMzMwLjE3IDQ4MS4wMCwzNDAuMDAgQyA0ODYuNTAsMzQ5LjgzIDQ4OC44MywzNTcuODMgNDkxLjAwLDM2Mi4wMCBDIDQ5My4xNywzNjYuMTcgNDkyLjY3LDM2MS42NyA0OTQuMDAsMzY1LjAwIEMgNDk1LjMzLDM2OC4zMyA0OTcuNjcsMzc4LjgzIDQ5OS4wMCwzODIuMDAgQyA1MDAuMzMsMzg1LjE3IDUwMS4zMywzODIuMzMgNTAyLjAwLDM4NC4wMCBDIDUwMi42NywzODUuNjcgNTAxLjY3LDM4OC4wMCA1MDMuMDAsMzkyLjAwIEMgNTA0LjMzLDM5Ni4wMCA1MDguNjcsNDAzLjUwIDUxMC4wMCw0MDguMDAgQyA1MTEuMzMsNDEyLjUwIDUxMC4zMyw0MTYuMzMgNTExLjAwLDQxOS4wMCBDIDUxMS42Nyw0MjEuNjcgNTEyLjgzLDQxOS44MyA1MTQuMDAsNDI0LjAwIEMgNTE1LjE3LDQyOC4xNyA1MTcuMDAsNDM3LjUwIDUxOC4wMCw0NDQuMDAgQyA1MTkuMDAsNDUwLjUwIDUxOS4zMyw0NTkuMTcgNTIwLjAwLDQ2My4wMCBDIDUyMC42Nyw0NjYuODMgNTIwLjgzLDQ1My42NyA1MjIuMDAsNDY3LjAwIEMgNTIzLjE3LDQ4MC4zMyA1MjQuMTcsNTIwLjgzIDUyNy4wMCw1NDMuMDAgQyA1MjkuODMsNTY1LjE3IDUzNi42Nyw1OTAuMTcgNTM5LjAwLDYwMC4wMCBDIDU0MS4zMyw2MDkuODMgNTM5LjAwLDU5Ni4wMCA1NDEuMDAsNjAyLjAwIEMgNTQzLjAwLDYwOC4wMCA1NDkuMDAsNjMwLjE3IDU1MS4wMCw2MzYuMDAgQyA1NTMuMDAsNjQxLjgzIDU1MC4zMyw2MzEuNjcgNTUzLjAwLDYzNy4wMCBDIDU1NS42Nyw2NDIuMzMgNTYyLjAwLDY1OC41MCA1NjcuMDAsNjY4LjAwIEMgNTcyLjAwLDY3Ny41MCA1NzYuMzMsNjg0LjUwIDU4My4wMCw2OTQuMDAgQyA1ODkuNjcsNzAzLjUwIDU5OS42Nyw3MTYuMzMgNjA3LjAwLDcyNS4wMCBDIDYxNC4zMyw3MzMuNjcgNjE5LjAwLDczOC42NyA2MjcuMDAsNzQ2LjAwIEMgNjM1LjAwLDc1My4zMyA2NDYuNjcsNzYzLjAwIDY1NS4wMCw3NjkuMDAgQyA2NjMuMzMsNzc1LjAwIDY3My4wMCw3NzkuMzMgNjc3LjAwLDc4Mi4wMCBDIDY4MS4wMCw3ODQuNjcgNjc2LjMzLDc4My4xNyA2NzkuMDAsNzg1LjAwIEMgNjgxLjY3LDc4Ni44MyA2ODkuODMsNzkxLjUwIDY5My4wMCw3OTMuMDAgQyA2OTYuMTcsNzk0LjUwIDY5Ny4wMCw3OTMuNTAgNjk4LjAwLDc5NC4wMCBDIDY5OS4wMCw3OTQuNTAgNjg1LjUwLDc4OC4xNyA2OTkuMDAsNzk2LjAwIEMgNzEyLjUwLDgwMy44MyA3NjAuNTAsODMwLjgzIDc3OS4wMCw4NDEuMDAgQyA3OTcuNTAsODUxLjE3IDgwMy42Nyw4NTQuMzMgODEwLjAwLDg1Ny4wMCBDIDgxNi4zMyw4NTkuNjcgODE1LjE3LDg1Ny44MyA4MTcuMDAsODU3LjAwIEMgODE4LjgzLDg1Ni4xNyA4MjAuNTAsODU0LjMzIDgyMS4wMCw4NTIuMDAgQyA4MjEuNTAsODQ5LjY3IDgyMy4zMyw4NDkuODMgODIwLjAwLDg0My4wMCBDIDgxNi42Nyw4MzYuMTcgODA1LjY3LDgxOS42NyA4MDEuMDAsODExLjAwIEMgNzk2LjMzLDgwMi4zMyA3OTYuMTcsNzk4LjgzIDc5Mi4wMCw3OTEuMDAgQyA3ODcuODMsNzgzLjE3IDc3OC42Nyw3NjkuMDAgNzc2LjAwLDc2NC4wMCBDIDc3My4zMyw3NTkuMDAgNzc2LjUwLDc2Mi4wMCA3NzYuMDAsNzYxLjAwIEMgNzc1LjUwLDc2MC4wMCA3NzguMDAsNzY3LjMzIDc3My4wMCw3NTguMDAgQyA3NjguMDAsNzQ4LjY3IDc0OS4zMyw3MTcuMzMgNzQ2LjAwLDcwNS4wMCBDIDc0Mi42Nyw2OTIuNjcgNzUxLjUwLDY4Ny42NyA3NTMuMDAsNjg0LjAwIEMgNzU0LjUwLDY4MC4zMyA3NTMuNjcsNjg3LjAwIDc1NS4wMCw2ODMuMDAgQyA3NTYuMzMsNjc5LjAwIDc1OS42Nyw2NjQuMTcgNzYxLjAwLDY2MC4wMCBDIDc2Mi4zMyw2NTUuODMgNzYxLjE3LDY2NS4wMCA3NjMuMDAsNjU4LjAwIEMgNzY0LjgzLDY1MS4wMCA3NjkuODMsNjMxLjY3IDc3Mi4wMCw2MTguMDAgQyA3NzQuMTcsNjA0LjMzIDc3NS4zMyw1ODcuNjcgNzc2LjAwLDU3Ni4wMCBDIDc3Ni42Nyw1NjQuMzMgNzc2LjY3LDU1OS42NyA3NzYuMDAsNTQ4LjAwIEMgNzc1LjMzLDUzNi4zMyA3NzMuMzMsNTE1LjMzIDc3Mi4wMCw1MDYuMDAgQyA3NzAuNjcsNDk2LjY3IDc2OC44Myw0OTYuMzMgNzY4LjAwLDQ5Mi4wMCBDIDc2Ny4xNyw0ODcuNjcgNzY3LjY3LDQ4My4wMCA3NjcuMDAsNDgwLjAwIEMgNzY2LjMzLDQ3Ny4wMCA3NjQuNjcsNDc2LjgzIDc2NC4wMCw0NzQuMDAgQyA3NjMuMzMsNDcxLjE3IDc2My41MCw0NjUuMTcgNzYzLjAwLDQ2My4wMCBDIDc2Mi41MCw0NjAuODMgNzYzLjY3LDQ2OS4wMCA3NjEuMDAsNDYxLjAwIEMgNzU4LjMzLDQ1My4wMCA3NTMuMzMsNDMxLjE3IDc0Ny4wMCw0MTUuMDAgQyA3NDAuNjcsMzk4LjgzIDczMS4wMCwzNzguODMgNzIzLjAwLDM2NC4wMCBDIDcxNS4wMCwzNDkuMTcgNzA5LjY3LDM0MC41MCA2OTkuMDAsMzI2LjAwIEMgNjg4LjMzLDMxMS41MCA2NzEuNjcsMjkwLjUwIDY1OS4wMCwyNzcuMDAgQyA2NDYuMzMsMjYzLjUwIDYzNi4xNywyNTUuMDAgNjIzLjAwLDI0NS4wMCBDIDYwOS44MywyMzUuMDAgNTkxLjUwLDIyMy44MyA1ODAuMDAsMjE3LjAwIEMgNTY4LjUwLDIxMC4xNyA1NjEuMzMsMjA3LjAwIDU1NC4wMCwyMDQuMDAgQyA1NDYuNjcsMjAxLjAwIDUzOS42NywyMDAuMzMgNTM2LjAwLDE5OS4wMCBDIDUzMi4zMywxOTcuNjcgNTQxLjAwLDE5OC4zMyA1MzIuMDAsMTk2LjAwIEMgNTIzLjAwLDE5My42NyA0OTcuNTAsMTg3LjAwIDQ4Mi4wMCwxODUuMDAgQyA0NjYuNTAsMTgzLjAwIDQ1My42NywxODIuODMgNDM5LjAwLDE4NC4wMCBDIDQyNC4zMywxODUuMTcgNDA1LjAwLDE4OS4zMyAzOTQuMDAsMTkyLjAwIEMgMzgzLjAwLDE5NC42NyAzNzcuMTcsMTk4LjY3IDM3My4wMCwyMDAuMDAgQyAzNjguODMsMjAxLjMzIDM3MC4xNywxOTkuNTAgMzY5LjAwLDIwMC4wMCBDIDM2Ny44MywyMDAuNTAgMzY3LjUwLDIwMi4zMyAzNjYuMDAsMjAzLjAwIEMgMzY0LjUwLDIwMy42NyAzNjIuMzMsMjAzLjAwIDM2MC4wMCwyMDQuMDAgQyAzNTcuNjcsMjA1LjAwIDM1My4wMCwyMDcuNjcgMzUyLjAwLDIwOS4wMCBaIi8+PHBhdGggZD0iTSAzMTUuMDAsMjM0LjAwIEMgMzEyLjgzLDIzNS4xNyAzMTEuNjcsMjM1LjUwIDMwNy4wMCwyNDAuMDAgQyAzMDIuMzMsMjQ0LjUwIDI5My42NywyNTIuNjcgMjg3LjAwLDI2MS4wMCBDIDI4MC4zMywyNjkuMzMgMjcyLjUwLDI4MC44MyAyNjcuMDAsMjkwLjAwIEMgMjYxLjUwLDI5OS4xNyAyNTYuMTcsMzExLjAwIDI1NC4wMCwzMTYuMDAgQyAyNTEuODMsMzIxLjAwIDI1NC42NywzMTguMzMgMjU0LjAwLDMyMC4wMCBDIDI1My4zMywzMjEuNjcgMjUwLjY3LDMyNC4zMyAyNTAuMDAsMzI2LjAwIEMgMjQ5LjMzLDMyNy42NyAyNTAuNjcsMzI4LjE3IDI1MC4wMCwzMzAuMDAgQyAyNDkuMzMsMzMxLjgzIDI0OC4wMCwzMzEuMzMgMjQ2LjAwLDMzNy4wMCBDIDI0NC4wMCwzNDIuNjcgMjQwLjUwLDM1My4xNyAyMzguMDAsMzY0LjAwIEMgMjM1LjUwLDM3NC44MyAyMzIuMzMsMzgzLjgzIDIzMS4wMCw0MDIuMDAgQyAyMjkuNjcsNDIwLjE3IDIyOS41MCw0NTUuODMgMjMwLjAwLDQ3My4wMCBDIDIzMC41MCw0OTAuMTcgMjMyLjMzLDQ5NS4xNyAyMzQuMDAsNTA1LjAwIEMgMjM1LjY3LDUxNC44MyAyMzguNjcsNTI3LjE3IDI0MC4wMCw1MzIuMDAgQyAyNDEuMzMsNTM2LjgzIDI0MS41MCw1MzIuMDAgMjQyLjAwLDUzNC4wMCBDIDI0Mi41MCw1MzYuMDAgMjQyLjMzLDU0MS41MCAyNDMuMDAsNTQ0LjAwIEMgMjQzLjY3LDU0Ni41MCAyNDUuMzMsNTQ2LjUwIDI0Ni4wMCw1NDkuMDAgQyAyNDYuNjcsNTUxLjUwIDI0Ni41MCw1NTcuMTcgMjQ3LjAwLDU1OS4wMCBDIDI0Ny41MCw1NjAuODMgMjQ3LjY3LDU1Ni4wMCAyNDkuMDAsNTYwLjAwIEMgMjUwLjMzLDU2NC4wMCAyNTIuMTcsNTc1LjAwIDI1NS4wMCw1ODMuMDAgQyAyNTcuODMsNTkxLjAwIDI2NC4wMCw2MDIuODMgMjY2LjAwLDYwOC4wMCBDIDI2OC4wMCw2MTMuMTcgMjY2LjMzLDYxMi41MCAyNjcuMDAsNjE0LjAwIEMgMjY3LjY3LDYxNS41MCAyNjkuMzMsNjE1LjY3IDI3MC4wMCw2MTcuMDAgQyAyNzAuNjcsNjE4LjMzIDI2Ny41MCw2MTQuODMgMjcxLjAwLDYyMi4wMCBDIDI3NC41MCw2MjkuMTcgMjgyLjUwLDY0Ni4xNyAyOTEuMDAsNjYwLjAwIEMgMjk5LjUwLDY3My44MyAzMTMuODMsNjk0LjAwIDMyMi4wMCw3MDUuMDAgQyAzMzAuMTcsNzE2LjAwIDMzMS42Nyw3MTcuMzMgMzQwLjAwLDcyNi4wMCBDIDM0OC4zMyw3MzQuNjcgMzYxLjgzLDc0OC4zMyAzNzIuMDAsNzU3LjAwIEMgMzgyLjE3LDc2NS42NyAzOTIuMzMsNzcyLjE3IDQwMS4wMCw3NzguMDAgQyA0MDkuNjcsNzgzLjgzIDQxNC4xNyw3ODcuMDAgNDI0LjAwLDc5Mi4wMCBDIDQzMy44Myw3OTcuMDAgNDQ5LjE3LDgwMy44MyA0NjAuMDAsODA4LjAwIEMgNDcwLjgzLDgxMi4xNyA0ODIuMDAsODE1LjMzIDQ4OS4wMCw4MTcuMDAgQyA0OTYuMDAsODE4LjY3IDQ5OS4wMCw4MTcuMzMgNTAyLjAwLDgxOC4wMCBDIDUwNS4wMCw4MTguNjcgNDk4LjE3LDgyMC4wMCA1MDcuMDAsODIxLjAwIEMgNTE1LjgzLDgyMi4wMCA1NDIuMDAsODI0LjAwIDU1NS4wMCw4MjQuMDAgQyA1NjguMDAsODI0LjAwIDU3OC44Myw4MjIuMDAgNTg1LjAwLDgyMS4wMCBDIDU5MS4xNyw4MjAuMDAgNTg5LjAwLDgxOC42NyA1OTIuMDAsODE4LjAwIEMgNTk1LjAwLDgxNy4zMyA2MDAuMTcsODE3LjY3IDYwMy4wMCw4MTcuMDAgQyA2MDUuODMsODE2LjMzIDYwNi42Nyw4MTQuNjcgNjA5LjAwLDgxNC4wMCBDIDYxMS4zMyw4MTMuMzMgNjExLjE3LDgxNS4xNyA2MTcuMDAsODEzLjAwIEMgNjIyLjgzLDgxMC44MyA2MzkuNTAsODAzLjY3IDY0NC4wMCw4MDEuMDAgQyA2NDguNTAsNzk4LjMzIDY0NS41MCw3OTguNTAgNjQ0LjAwLDc5Ny4wMCBDIDY0Mi41MCw3OTUuNTAgNjM3LjE3LDc5Mi44MyA2MzUuMDAsNzkyLjAwIEMgNjMyLjgzLDc5MS4xNyA2MzIuMDAsNzkyLjUwIDYzMS4wMCw3OTIuMDAgQyA2MzAuMDAsNzkxLjUwIDYzMS4zMyw3OTAuNTAgNjI5LjAwLDc4OS4wMCBDIDYyNi42Nyw3ODcuNTAgNjIyLjUwLDc4Ni41MCA2MTcuMDAsNzgzLjAwIEMgNjExLjUwLDc3OS41MCA2MDMuNTAsNzc0LjMzIDU5Ni4wMCw3NjguMDAgQyA1ODguNTAsNzYxLjY3IDU4MS4zMyw3NTUuMzMgNTcyLjAwLDc0NS4wMCBDIDU2Mi42Nyw3MzQuNjcgNTQ5LjgzLDcyMC41MCA1NDAuMDAsNzA2LjAwIEMgNTMwLjE3LDY5MS41MCA1MjAuMTcsNjcyLjgzIDUxMy4wMCw2NTguMDAgQyA1MDUuODMsNjQzLjE3IDUwMS42Nyw2MzIuMDAgNDk3LjAwLDYxNy4wMCBDIDQ5Mi4zMyw2MDIuMDAgNDg3LjgzLDU4Mi4wMCA0ODUuMDAsNTY4LjAwIEMgNDgyLjE3LDU1NC4wMCA0ODAuODMsNTQyLjUwIDQ4MC4wMCw1MzMuMDAgQyA0NzkuMTcsNTIzLjUwIDQ4MC42Nyw1MjEuNjcgNDgwLjAwLDUxMS4wMCBDIDQ3OS4zMyw1MDAuMzMgNDc3LjMzLDQ3OC41MCA0NzYuMDAsNDY5LjAwIEMgNDc0LjY3LDQ1OS41MCA0NzIuODMsNDU4LjUwIDQ3Mi4wMCw0NTQuMDAgQyA0NzEuMTcsNDQ5LjUwIDQ3MS42Nyw0NDQuODMgNDcxLjAwLDQ0Mi4wMCBDIDQ3MC4zMyw0MzkuMTcgNDY4LjY3LDQzOS42NyA0NjguMDAsNDM3LjAwIEMgNDY3LjMzLDQzNC4zMyA0NjcuNjcsNDI4LjY3IDQ2Ny4wMCw0MjYuMDAgQyA0NjYuMzMsNDIzLjMzIDQ2NS4zMyw0MjUuNTAgNDY0LjAwLDQyMS4wMCBDIDQ2Mi42Nyw0MTYuNTAgNDYxLjY3LDQwNi4zMyA0NTkuMDAsMzk5LjAwIEMgNDU2LjMzLDM5MS42NyA0NDkuODMsMzgxLjMzIDQ0OC4wMCwzNzcuMDAgQyA0NDYuMTcsMzcyLjY3IDQ0OC42NywzNzQuNTAgNDQ4LjAwLDM3My4wMCBDIDQ0Ny4zMywzNzEuNTAgNDQ2LjgzLDM3My41MCA0NDQuMDAsMzY4LjAwIEMgNDQxLjE3LDM2Mi41MCA0MzguNTAsMzUyLjMzIDQzMS4wMCwzNDAuMDAgQyA0MjMuNTAsMzI3LjY3IDQwNy44MywzMDUuMzMgMzk5LjAwLDI5NC4wMCBDIDM5MC4xNywyODIuNjcgMzg0LjUwLDI3OC4zMyAzNzguMDAsMjcyLjAwIEMgMzcxLjUwLDI2NS42NyAzNjcuMDAsMjYxLjMzIDM2MC4wMCwyNTYuMDAgQyAzNTMuMDAsMjUwLjY3IDM0Mi42NywyNDMuODMgMzM2LjAwLDI0MC4wMCBDIDMyOS4zMywyMzYuMTcgMzIzLjUwLDIzNC4wMCAzMjAuMDAsMjMzLjAwIEMgMzE2LjUwLDIzMi4wMCAzMTcuMTcsMjMyLjgzIDMxNS4wMCwyMzQuMDAgWiIvPgo8L2c+CjxnIGZpbGw9IiNCNjhGNjgiPgo8cGF0aCBkPSJNIDIwMC4wMCw2NC4wMCBDIDE5Ni44Myw2NS4zMyAxOTMuMzMsNjguMzMgMTkyLjAwLDcyLjAwIEMgMTkwLjY3LDc1LjY3IDE5MS4xNyw4Mi42NyAxOTIuMDAsODYuMDAgQyAxOTIuODMsODkuMzMgMTkxLjE3LDgxLjgzIDE5Ny4wMCw5Mi4wMCBDIDIwMi44MywxMDIuMTcgMjE5LjUwLDEzNC4xNyAyMjcuMDAsMTQ3LjAwIEMgMjM0LjUwLDE1OS44MyAyMzcuMzMsMTYxLjAwIDI0Mi4wMCwxNjkuMDAgQyAyNDYuNjcsMTc3LjAwIDI1MS4xNywxODkuNjcgMjU1LjAwLDE5NS4wMCBDIDI1OC44MywyMDAuMzMgMjYyLjE3LDIwMC4wMCAyNjUuMDAsMjAxLjAwIEMgMjY3LjgzLDIwMi4wMCAyNjkuNTAsMjAxLjgzIDI3Mi4wMCwyMDEuMDAgQyAyNzQuNTAsMjAwLjE3IDI3OC4wMCwxOTguMzMgMjgwLjAwLDE5Ni4wMCBDIDI4Mi4wMCwxOTMuNjcgMjg0LjAwLDE5MC42NyAyODQuMDAsMTg3LjAwIEMgMjg0LjAwLDE4My4zMyAyOTAuODMsMTkzLjUwIDI4MC4wMCwxNzQuMDAgQyAyNjkuMTcsMTU0LjUwIDIzMC41MCw4OC4zMyAyMTkuMDAsNzAuMDAgQyAyMDcuNTAsNTEuNjcgMjE0LjE3LDY1LjAwIDIxMS4wMCw2NC4wMCBDIDIwNy44Myw2My4wMCAyMDMuMTcsNjIuNjcgMjAwLjAwLDY0LjAwIFoiLz48cGF0aCBkPSJNIDM1MC4wMCwyMC4wMCBDIDM0Ni44MywyMC41MCAzNDQuNTAsMjIuNjcgMzQzLjAwLDI0LjAwIEMgMzQxLjUwLDI1LjMzIDM0MS41MCwyNS4xNyAzNDEuMDAsMjguMDAgQyAzNDAuNTAsMzAuODMgMzM5LjgzLDM1LjUwIDM0MC4wMCw0MS4wMCBDIDM0MC4xNyw0Ni41MCAzNDEuMDAsNTQuODMgMzQyLjAwLDYxLjAwIEMgMzQzLjAwLDY3LjE3IDM0NS4xNyw3MS42NyAzNDYuMDAsNzguMDAgQyAzNDYuODMsODQuMzMgMzQ1LjY3LDg2LjY3IDM0Ny4wMCw5OS4wMCBDIDM0OC4zMywxMTEuMzMgMzUxLjgzLDE0Mi4wMCAzNTQuMDAsMTUyLjAwIEMgMzU2LjE3LDE2Mi4wMCAzNTguMDAsMTU3LjMzIDM2MC4wMCwxNTkuMDAgQyAzNjIuMDAsMTYwLjY3IDM2My4xNywxNjEuNjcgMzY2LjAwLDE2Mi4wMCBDIDM2OC44MywxNjIuMzMgMzc0LjAwLDE2Mi41MCAzNzcuMDAsMTYxLjAwIEMgMzgwLjAwLDE1OS41MCAzODIuNjcsMTU2LjUwIDM4NC4wMCwxNTMuMDAgQyAzODUuMzMsMTQ5LjUwIDM4NS42NywxNDYuNjcgMzg1LjAwLDE0MC4wMCBDIDM4NC4zMywxMzMuMzMgMzgwLjgzLDExOS4xNyAzODAuMDAsMTEzLjAwIEMgMzc5LjE3LDEwNi44MyAzODAuNTAsMTA2LjMzIDM4MC4wMCwxMDMuMDAgQyAzNzkuNTAsOTkuNjcgMzc4LjgzLDEwNS42NyAzNzcuMDAsOTMuMDAgQyAzNzUuMTcsODAuMzMgMzcxLjUwLDM5LjAwIDM2OS4wMCwyNy4wMCBDIDM2Ni41MCwxNS4wMCAzNjUuMTcsMjIuMTcgMzYyLjAwLDIxLjAwIEMgMzU4LjgzLDE5LjgzIDM1My4xNywxOS41MCAzNTAuMDAsMjAuMDAgWiIvPjxwYXRoIGQ9Ik0gODMuMDAsMTg4LjAwIEMgODEuODMsMTkxLjMzIDgxLjgzLDE5Ni41MCA4My4wMCwyMDAuMDAgQyA4NC4xNywyMDMuNTAgODEuMzMsMjAyLjY3IDkwLjAwLDIwOS4wMCBDIDk4LjY3LDIxNS4zMyAxMjQuMzMsMjMwLjY3IDEzNS4wMCwyMzguMDAgQyAxNDUuNjcsMjQ1LjMzIDE1MC4wMCwyNTAuMzMgMTU0LjAwLDI1My4wMCBDIDE1OC4wMCwyNTUuNjcgMTU2LjY3LDI1Mi41MCAxNTkuMDAsMjU0LjAwIEMgMTYxLjMzLDI1NS41MCAxNjQuMzMsMjU5LjUwIDE2OC4wMCwyNjIuMDAgQyAxNzEuNjcsMjY0LjUwIDE3Ny4xNywyNjcuODMgMTgxLjAwLDI2OS4wMCBDIDE4NC44MywyNzAuMTcgMTg4LjAwLDI3MC4xNyAxOTEuMDAsMjY5LjAwIEMgMTk0LjAwLDI2Ny44MyAxOTcuNTAsMjY1LjUwIDE5OS4wMCwyNjIuMDAgQyAyMDAuNTAsMjU4LjUwIDIwMC42NywyNTEuNTAgMjAwLjAwLDI0OC4wMCBDIDE5OS4zMywyNDQuNTAgMjA0LjE3LDI0Ny42NyAxOTUuMDAsMjQxLjAwIEMgMTg1LjgzLDIzNC4zMyAxNTYuNjcsMjE2LjE3IDE0NS4wMCwyMDguMDAgQyAxMzMuMzMsMTk5LjgzIDEzMi4xNywxOTYuODMgMTI1LjAwLDE5Mi4wMCBDIDExNy44MywxODcuMTcgMTA3LjgzLDE4MS4wMCAxMDIuMDAsMTc5LjAwIEMgOTYuMTcsMTc3LjAwIDkzLjE3LDE3OC41MCA5MC4wMCwxODAuMDAgQyA4Ni44MywxODEuNTAgODQuMTcsMTg0LjY3IDgzLjAwLDE4OC4wMCBaIi8+CjwvZz4KPC9zdmc+" alt="" aria-hidden="true" />' +
+          '<div><span class="nombre">Cualli</span><p class="lema">Cafetería mexicana</p></div></div>' +
+          '<div class="cp-titulo"><span class="cp-folio">' + iconoCotiz("documento") +
+          esc(folioTxt) + '</span>' +
+          '<h2>Cotización<span>de evento</span></h2><div class="cp-titulo-linea"></div></div>' +
           '</div>' +
-          '<h3>1. Encabezado</h3>' + parrafos(est.intro) +
-          '<h3>2. Descripción de la cotización</h3>' +
-          (bebidasCotizTxt(est) ? '<p><strong>' + esc(bebidasCotizTxt(est)) + '</strong></p>' : "") +
-          '<table class="cotiz-papel-tabla"><colgroup><col style="width:8%" /><col style="width:33%" /><col style="width:11%" /><col style="width:13%" /><col style="width:14%" /><col style="width:7%" /><col style="width:14%" /></colgroup><thead><tr><th scope="col">Ítem</th><th scope="col">Concepto</th>' +
-          '<th scope="col">Cantidad</th><th scope="col">Unidad de medida</th><th scope="col">Precio unitario</th>' +
-          '<th scope="col">IVA</th><th scope="col" style="text-align:right">Importe</th></tr></thead>' +
-          '<tbody>' + filas + '</tbody></table>' +
-          '<div class="cotiz-papel-cierre"><div class="cotiz-totales">' +
+          '<div class="cp-intro"><span class="comilla" aria-hidden="true">“</span>' +
+          '<div>' + parrafos(est.intro) + '</div></div>' +
+          '<div class="cp-datos">' + datos.map(function (d) {
+            return '<div class="cp-dato' + (d.cols === 2 ? " ancho" : "") + '">' +
+              '<span class="cp-dato-icono">' + iconoCotiz(d.icono) + '</span>' +
+              '<span><span class="k">' + esc(d.k) + ':</span>' +
+              '<span class="v">' + esc(d.v) + '</span></span></div>';
+          }).join("") + '</div>' +
+          (bebidasCotizTxt(est)
+            ? '<p class="cp-bebidas">' + esc(bebidasCotizTxt(est)) + '</p>' : "") +
+          '<div class="cp-tabla-wrap"><table class="cotiz-papel-tabla">' +
+          '<colgroup><col style="width:7%" /><col style="width:30%" /><col style="width:11%" />' +
+          '<col style="width:13%" /><col style="width:15%" /><col style="width:9%" />' +
+          '<col style="width:15%" /></colgroup><thead><tr><th scope="col">Ítem</th>' +
+          '<th scope="col" class="concepto">Concepto</th><th scope="col">Cantidad</th>' +
+          '<th scope="col">Unidad de medida</th><th scope="col">Precio unitario</th>' +
+          '<th scope="col">IVA</th><th scope="col" class="importe">Importe</th></tr></thead>' +
+          '<tbody>' + filas + '</tbody></table></div>' +
+          '<div class="cp-cierre-cuentas">' +
+          '<div class="cp-vigencia"><span class="cp-vigencia-icono">' + iconoCotiz("reloj") + '</span>' +
+          '<p><strong>Cotización válida hasta el ' + esc(fechaLargaCotiz(est.vigencia)) + '.</strong>' +
+          'La fecha se aparta con anticipo.</p></div>' +
+          '<div class="cp-totales">' +
           '<div class="fila"><span>Subtotal</span><span>' + esc(dinero2(t.subtotal)) + '</span></div>' +
           '<div class="fila"><span>IVA</span><span>' + esc(dinero2(t.iva)) + '</span></div>' +
-          '<div class="fila total"><span>Total</span><span>' + esc(dinero2(t.total)) + '</span></div></div>' +
-          (est.vigencia ? '<p class="vigencia"><strong>Vigencia:</strong> hasta el ' + esc(formatFechaDia(est.vigencia)) + '.</p>' : "") +
+          '<div class="cp-total-banda"><span class="k">Total</span>' +
+          '<span class="v">' + esc(dinero2(t.total)) + '</span></div></div>' +
           '</div>' +
-          '<h3>3. Condiciones de contratación</h3>' + parrafos(est.cierre, "condicion") +
-          '</div></div>';
+          '<div class="cp-condiciones"><h3>Condiciones de contratación</h3>' +
+          parrafos(est.cierre, "condicion") + '</div>' +
+          '<div class="cp-gracias"><span class="gracias">¡Gracias!</span>' +
+          '<span class="firma">Cualli · Café de buenas noticias</span></div>' +
+          '</div></div></div>';
+        if (tituloAntesCotiz == null) tituloAntesCotiz = document.title;
+        document.title = tituloPdfCotizacion(est);
         $("vista-cotizacion-imprimir").classList.remove("hidden");
         document.body.classList.add("imprimiendo-cotizacion");
         $("vista-cotizacion-imprimir").scrollTop = 0;
+        return true;
       }
       document.addEventListener("keydown", function (ev) {
         if (ev.key !== "Escape") return;
@@ -13601,6 +13832,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (btnCotizImprimirVolver) {
         btnCotizImprimirVolver.addEventListener("click", cerrarImprimibleCotizacion);
       }
+      var btnCotizDescargarPdf = $("btn-cotizacion-descargar-pdf");
+      if (btnCotizDescargarPdf) {
+        btnCotizDescargarPdf.addEventListener("click", descargarPdfCotizacion);
+      }
+      // Al cambiar el ancho (girar el teléfono), las áreas de texto
+      // se reajustan a su contenido.
+      window.addEventListener("resize", function () {
+        ["cotiz-intro", "cotiz-cierre"].forEach(function (id) {
+          var el = $(id);
+          if (el) { el._cotizValor = null; ajustarAltoTextoCotiz(el); }
+        });
+      });
 
       /* ---------- Panel del repartidor ----------
          Solo sus entregas asignadas de hoy (repartidor_id = su id).
