@@ -90,6 +90,12 @@
     de Cualli (ver esUrlDeBucket); un logo_url ajeno no se pinta.
   · Al cliente solo le llegan errores en español, claros y sin
     detalle interno: nunca el mensaje crudo del servidor.
+  · Códigos de plataforma: los genera el servidor y en la base
+    queda solo su hash con sal; el claro se ve una sola vez, al
+    generar el lote, para imprimir las tarjetitas en ese momento.
+    Un lote viejo no se reimprime. La moderación que manda es la
+    del servidor (noticias, apodo, eventos y gracias); el filtro
+    del navegador solo avisa antes.
   · La sesión guardada vive en localStorage (clave propia de
     Cualli) con tokens que se renuevan; la contraseña nunca se
     guarda. El resto del estado local (carritos, modo de pedido,
@@ -2141,7 +2147,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       // uno vale 1 sello en la cuponera, en la fecha en que se canjeó.
       var misCodigos = [];
       var codigoDesdeUrl = "";     // código que llega en la dirección (#codigo=XXXXXXXX), del QR de la tarjetita
-      var codigosPanel = [];       // códigos cargados en el panel de dueño (lista y vista para imprimir)
+      var codigosPanel = [];       // códigos del panel SIN claro (solo estado/fechas); el claro vive solo en codigosRecienGenerados
+      var codigosRecienGenerados = []; // lote recién generado: único momento con código en claro, para imprimir tarjetitas; no se guarda
       var codigosAviso = "";       // aviso tras generar códigos en el panel de dueño
       var codigosNombrePorId = {}; // nombre de cada cliente, para decir quién canjeó cada código en el panel
       var codigosFiltro = "todos"; // filtro de la lista de códigos del panel: todos | sin | usados
@@ -3045,6 +3052,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (puerta === "reaccion_min") return "Vas muy rápido celebrando. Espera un momento y sigue.";
         if (puerta === "canje_hora") return "Probaste varios códigos seguidos. Revisa tu tarjetita y vuelve en un rato.";
         if (puerta === "canje_dia") return "Hoy ya probaste varios códigos. Si tu tarjetita no pasa, pídenos ayuda en Cualli.";
+        if (puerta === "codigos_generar_hora") return "Van varios lotes seguidos. Espera un rato para generar más códigos.";
         return "Van varios intentos seguidos. Espera un rato y vuelve a intentarlo.";
       }
       // El código CUALLI_* puede venir en message/details/hint; si
@@ -3066,8 +3074,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (codigo === "CUALLI_PAGO_ANTICIPADO_REQUERIDO") return "Este pedido se prepara con el pago anticipado verificado. En cuanto se verifique, lo preparamos.";
         if (codigo === "CUALLI_SIN_PERMISO") return "Tu rol no puede hacer eso. Solo cajero o dueño verifican pagos.";
         if (codigo === "CUALLI_TRANSICION_INVALIDA") return "Ese cambio de estado no se puede desde el estado actual del pedido.";
-        if (codigo === "CUALLI_METODO_INVALIDO") return "Elige transferencia o manual para verificar el pago.";
+        if (codigo === "CUALLI_METODO_INVALIDO") return "Elige un método válido para verificar el pago: transferencia, efectivo o manual, según el flujo.";
         if (codigo === "CUALLI_PEDIDO_NO_ENCONTRADO") return "Ese pedido ya no está o no requiere pago anticipado.";
+        if (codigo === "CUALLI_REFERENCIA_REQUERIDA") return "Escribe la referencia del pago (el folio del abono o del cobro) para verificarlo.";
+        if (codigo === "CUALLI_PAGO_YA_VERIFICADO") return "Ese pago ya estaba verificado; no se volvió a cambiar nada.";
+        if (codigo === "CUALLI_PEDIDO_CANCELADO") return "Ese pedido está cancelado: ya no se verifica su pago.";
+        if (codigo === "CUALLI_NOTICIA_PALABRA_GRAVE") return "Tu noticia no se publicó porque tiene palabras no adecuadas, así que no aplica tu 10% de descuento. Cambia las palabras y el mensaje, y vuelve a intentarlo.";
+        if (codigo === "CUALLI_NOTICIA_LARGA") return "Tu noticia es muy larga: que sea cortita, hasta 2000 caracteres.";
+        if (codigo === "CUALLI_APODO_NO_PERMITIDO") return "Ese apodo no se puede usar en el muro. Prueba con otro, cortito y sin enlaces.";
+        if (codigo === "CUALLI_EVENTO_TEXTO_NO_PERMITIDO") return "Revisa los textos de tu solicitud: hay palabras que no podemos aceptar. Cámbialas y vuelve a enviarla.";
+        if (codigo === "CUALLI_CANTIDAD_INVALIDA") return "Genera entre 1 y 100 códigos por lote.";
         if (codigo === "CUALLI_PAGO_PROTEGIDO" || codigo === "CUALLI_CAMPO_PROTEGIDO") return "Ese dato solo cambia desde la verificación de pago anticipado.";
         if (codigo === "CUALLI_GRATIS_INVALIDO") return "Ese café gratis ya no aplica a este pedido. Revísalo y vuelve a intentarlo.";
         if (codigo === "CUALLI_GRATIS_NO_APLICA") return "Tu café gratis ya no está disponible; revisa tu cuponera.";
@@ -4532,6 +4548,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (esErrorRutaNoExiste(err)) {
           return "Todavía no podemos hacer esto desde la página. Tu regalo sigue en pie: avísale al equipo en Cualli.";
         }
+        var codigoErr = codigoErrorCualli(err);
+        if (codigoErr) return mensajeErrorPedido(err, generico);
         var texto = String((err && err.data && (err.data.message || err.data.details)) || (err && err.message) || "").toLowerCase();
         if (texto.indexOf("bloque") !== -1 || texto.indexOf("intento") !== -1) {
           return "Van varios intentos con ese código. Espera 15 minutos y vuelve a verificarlo.";
@@ -4559,6 +4577,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           ya_resuelto: "Esto ya se resolvió. Actualiza la vista para ver cómo quedó.",
           no_aplica: "Esto ya no aplica a este regalo. Actualiza la vista para ver cómo quedó.",
           pago_pendiente: "Sin pago verificado no sale el segundo viaje.",
+          referencia_requerida: "Escribe la referencia del cobro (folio o nota) antes de verificar. Solo en efectivo puede ir vacía.",
+          ya_verificado: "Ese pago ya estaba verificado; no se volvió a cambiar nada.",
+          pedido_cancelado: "Ese pedido está cancelado: ya no se verifica su pago.",
+          metodo_invalido: "Elige efectivo, transferencia o manual para verificar el pago.",
           sin_permiso: "Tu rol no puede hacer eso."
         };
         var err = new Error(mensajes[motivo] || generico || "No pudimos hacerlo. Inténtalo de nuevo.");
@@ -4961,10 +4983,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
               ? "Paga los " + esc(cargo) + " en Cualli; en cuanto el equipo verifique tu pago, sale de nuevo con el mismo café. Sin pago verificado no sale."
               : "Sin pago verificado no sale. Solo cajero o dueño verifican el pago.") + '</p>';
           if (contexto === "equipo" && puedeCobrar()) {
-            h += '<form class="regalo-form" data-verificar-viaje-form="' + esc(p.id) + '">' +
+            h += '<form novalidate class="regalo-form" data-verificar-viaje-form="' + esc(p.id) + '">' +
               '<label style="font-size:0.8rem;font-weight:700">Método <select class="input" name="metodo" style="width:auto;display:block;padding:0.4rem 0.6rem">' +
               '<option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option><option value="manual">Manual</option></select></label>' +
-              '<label style="font-size:0.8rem;font-weight:700">Referencia (opcional) <input class="input" name="referencia" type="text" autocomplete="off" style="display:block;padding:0.4rem 0.6rem" /></label>' +
+              '<label style="font-size:0.8rem;font-weight:700">Referencia del cobro (obligatoria salvo en efectivo) <input class="input" name="referencia" type="text" autocomplete="off" maxlength="120" placeholder="Folio o nota; en efectivo puede ir vacía" style="display:block;padding:0.4rem 0.6rem" /></label>' +
               '<button type="submit" class="toggle-btn">Verificar pago del viaje</button>' +
               '<p class="err hidden" role="alert" data-incidencia-err="' + esc(p.id) + '"></p></form>';
           }
@@ -5070,8 +5092,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (!puedeCobrar()) {
           return Promise.reject(Object.assign(new Error("Solo cajero o dueño verifican el pago del viaje."), { amable: true }));
         }
+        // Solo métodos reales de hoy; nunca mercado_pago/tarjeta
+        // hasta que exista cobro por esa vía. Referencia obligatoria
+        // salvo en efectivo: ahí el servidor registra "efectivo" y
+        // no se inventa una referencia en caja.
+        if (["efectivo", "transferencia", "manual"].indexOf(metodo) === -1) {
+          return Promise.reject(Object.assign(new Error("Elige efectivo, transferencia o manual para verificar el pago del viaje."), { amable: true }));
+        }
+        var refViaje = String(referencia || "").trim();
+        if (metodo !== "efectivo" && !refViaje) {
+          return Promise.reject(Object.assign(new Error("Escribe la referencia del cobro (folio o nota) antes de verificar. Solo en efectivo puede ir vacía."), { amable: true }));
+        }
         return rpcRegalo("cualli_regalo_viaje_pago_verificar",
-          { p_pedido_id: pedidoId, p_metodo: metodo || "manual", p_referencia: referencia || null },
+          { p_pedido_id: pedidoId, p_metodo: metodo, p_referencia: refViaje || null },
           "No pudimos verificar el pago del viaje. Inténtalo de nuevo.");
       }
       function cerrarNoRecogido(pedidoId) {
@@ -5631,8 +5664,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       function uuidImagen() {
         if (window.crypto && typeof crypto.randomUUID === "function") return crypto.randomUUID();
         var bytes = new Uint8Array(16);
+        // Nombre de archivo impredecible o nada: sin crypto no se
+        // sube con nombre adivinable (Math.random no es seguro).
         if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(bytes);
-        else for (var i = 0; i < 16; i++) bytes[i] = Math.floor(Math.random() * 256);
+        else throw errorAmable("Tu navegador no pudo preparar la imagen de forma segura. Prueba con otro navegador.");
         bytes[6] = (bytes[6] & 0x0f) | 0x40;
         bytes[8] = (bytes[8] & 0x3f) | 0x80;
         var hex = "";
@@ -5828,6 +5863,145 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           }).catch(function () {
             if (!document.contains(nodo)) return;
             nodo.innerHTML = '<div class="meta" role="status">No pudimos cargar el logo ahorita.</div>';
+          });
+        });
+      }
+      // Limpieza de logo por el dueño: borra el archivo del bucket
+      // privado (solo ruta propia validada, logo-<uuid>.png/jpg/webp)
+      // y quita la referencia de la solicitud. Si el archivo ya no
+      // estaba, igual se limpia la referencia.
+      function borrarLogoEvento(ruta, solicitudId) {
+        if (!soyAdmin() || !accessToken) return Promise.reject(errorAmable("Solo el dueño quita logos."));
+        if (!/^logo-[A-Za-z0-9-]+\.(png|jpe?g|webp)$/i.test(String(ruta || ""))) {
+          return Promise.reject(errorAmable("Ese logo no es de Cualli y no se tocó."));
+        }
+        return fetch(SB_URL + "/storage/v1/object/logos-eventos/" + encodeURIComponent(ruta), {
+          method: "DELETE",
+          headers: { "apikey": SB_KEY, "Authorization": "Bearer " + accessToken }
+        }).then(function (res) {
+          if (!res.ok && res.status !== 404) throw new Error("no-se-pudo-borrar");
+          delete logosFirmadosCache[ruta];
+          return sb("solicitudes_evento?id=eq." + solicitudId, {
+            method: "PATCH", prefer: "return=minimal", body: { logo_url: null }
+          });
+        });
+      }
+      function enlazarBorrarLogos(box) {
+        if (!box || !soyAdmin()) return;
+        Array.prototype.forEach.call(box.querySelectorAll("[data-borrar-logo]"), function (b) {
+          b.addEventListener("click", function () {
+            var zona = b.parentNode;
+            if (b.getAttribute("data-confirmando")) return;
+            b.setAttribute("data-confirmando", "1");
+            var htmlAntes = zona.innerHTML;
+            zona.innerHTML = '<span class="meta">¿Quitar este logo?</span> ' +
+              '<button type="button" class="toggle-btn" data-borrar-logo-si>Sí, quitar</button> ' +
+              '<button type="button" class="toggle-btn" data-borrar-logo-no>Cancelar</button>' +
+              '<p class="err hidden" role="alert" data-borrar-logo-err></p>';
+            zona.querySelector("[data-borrar-logo-no]").addEventListener("click", function () {
+              zona.innerHTML = htmlAntes; enlazarBorrarLogos(box);
+            });
+            zona.querySelector("[data-borrar-logo-si]").addEventListener("click", function () {
+              var si = zona.querySelector("[data-borrar-logo-si]");
+              si.disabled = true; si.textContent = "Quitando…";
+              borrarLogoEvento(b.getAttribute("data-borrar-logo"), b.getAttribute("data-borrar-logo-solicitud"))
+                .then(function () { cargarPanelAdmin(); })
+                .catch(function (err) {
+                  var e = zona.querySelector("[data-borrar-logo-err]");
+                  if (e) { e.textContent = err && err.amable ? err.message : "No pudimos quitar el logo. Inténtalo de nuevo."; e.classList.remove("hidden"); }
+                  si.disabled = false; si.textContent = "Sí, quitar";
+                });
+            });
+          });
+        });
+      }
+      // Logos huérfanos: objetos del bucket privado de más de 24 h
+      // que ninguna solicitud referencia (subidas que no llegaron a
+      // solicitud o archivos falsos directos a Storage). La RPC
+      // cualli_logos_huerfanos { p_limite } solo la puede usar el
+      // dueño y solo lista; el borrado real va por la API de
+      // Storage con su sesión, nombre por nombre. Si el SQL aún no
+      // se aplicó, se avisa amable y no se toca nada.
+      function nombreLogoHuerfanoValido(nombre) {
+        var n = String(nombre || "");
+        return /^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(n) && n.indexOf("..") === -1;
+      }
+      function listarLogosHuerfanos() {
+        if (!soyAdmin()) return Promise.reject(errorAmable("Solo el dueño revisa los logos sin solicitud."));
+        return sb("rpc/cualli_logos_huerfanos", { method: "POST", body: { p_limite: 100 } })
+          .then(function (rows) {
+            return (Array.isArray(rows) ? rows : []).filter(function (r) {
+              return r && nombreLogoHuerfanoValido(r.nombre);
+            });
+          })
+          .catch(function (err) {
+            if (esErrorRutaNoExiste(err)) {
+              throw errorAmable("Esta revisión todavía no está activa en la base. No se tocó ningún logo.");
+            }
+            throw err;
+          });
+      }
+      function borrarLogoHuerfano(nombre) {
+        if (!soyAdmin() || !accessToken) return Promise.reject(errorAmable("Solo el dueño quita logos."));
+        if (!nombreLogoHuerfanoValido(nombre)) {
+          return Promise.reject(errorAmable("Ese archivo no se tocó."));
+        }
+        return fetch(SB_URL + "/storage/v1/object/logos-eventos/" + encodeURIComponent(nombre), {
+          method: "DELETE",
+          headers: { "apikey": SB_KEY, "Authorization": "Bearer " + accessToken }
+        }).then(function (res) {
+          if (!res.ok && res.status !== 404) throw new Error("no-se-pudo-borrar");
+          delete logosFirmadosCache[nombre];
+        });
+      }
+      function enlazarLogosHuerfanos(box) {
+        if (!box || !soyAdmin()) return;
+        var btn = box.querySelector("[data-logos-huerfanos]");
+        var zona = box.querySelector("[data-logos-huerfanos-zona]");
+        if (!btn || !zona) return;
+        function pintar(rows, aviso) {
+          var html = aviso ? '<p class="note note-ok" role="status" style="margin-top:0.75rem">' + esc(aviso) + '</p>' : "";
+          if (!rows.length) {
+            zona.innerHTML = html + '<p class="mt-4 muted">No hay logos sin solicitud de más de 24 horas.</p>';
+            return;
+          }
+          zona.innerHTML = html + '<div class="rows" style="margin-top:0.75rem">' + rows.map(function (r) {
+            var kb = r.tamano != null ? " · " + Math.max(1, Math.round(Number(r.tamano) / 1024)) + " KB" : "";
+            return '<div class="row-card"><div><strong>' + esc(r.nombre) + '</strong>' +
+              '<div class="meta">Sin solicitud · subido el ' + esc(formatFecha(r.creado_en)) + esc(kb) + '</div></div>' +
+              '<button type="button" class="toggle-btn" data-borrar-huerfano="' + esc(r.nombre) + '">Borrar archivo</button></div>';
+          }).join("") + '</div>';
+          Array.prototype.forEach.call(zona.querySelectorAll("[data-borrar-huerfano]"), function (b) {
+            b.addEventListener("click", function () {
+              var nombre = b.getAttribute("data-borrar-huerfano");
+              if (!b.getAttribute("data-confirmando")) {
+                b.setAttribute("data-confirmando", "1");
+                b.textContent = "¿Seguro? Borrar";
+                return;
+              }
+              b.disabled = true; b.textContent = "Borrando…";
+              borrarLogoHuerfano(nombre).then(function () {
+                pintar(rows.filter(function (r) { return r.nombre !== nombre; }),
+                  "Archivo borrado: " + nombre);
+              }).catch(function (err) {
+                b.disabled = false; b.removeAttribute("data-confirmando");
+                b.textContent = "Borrar archivo";
+                zona.insertAdjacentHTML("afterbegin",
+                  '<p class="note note-err" role="alert" style="margin-top:0.75rem">' +
+                  esc(err && err.amable ? err.message : "No pudimos borrar ese archivo. Inténtalo de nuevo.") + '</p>');
+              });
+            });
+          });
+        }
+        btn.addEventListener("click", function () {
+          btn.disabled = true; btn.textContent = "Revisando…";
+          listarLogosHuerfanos().then(function (rows) {
+            btn.disabled = false; btn.textContent = "Revisar logos sin solicitud";
+            pintar(rows, "");
+          }).catch(function (err) {
+            btn.disabled = false; btn.textContent = "Revisar logos sin solicitud";
+            zona.innerHTML = '<p class="note note-err" role="alert" style="margin-top:0.75rem">' +
+              esc(err && err.amable ? err.message : mensajeErrorPedido(err, "No pudimos revisar los logos. Inténtalo de nuevo.")) + '</p>';
           });
         });
       }
@@ -6686,9 +6860,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         return Object.keys(a).some(function (k) { return !!b[k]; });
       }
       function cargarPalabrasFiltro() {
+        // La lista puede quedar oculta en la base (moderación en
+        // servidor): si no carga, el aviso local simplemente no
+        // opina y las noticias normales NO se bloquean aquí; manda
+        // el servidor, que retiene o rechaza con su código CUALLI_*.
         palabrasFiltroPromesa = sb("palabras_filtro?select=id,palabra,nivel&order=palabra.asc&limit=500")
           .then(function (rows) { palabrasFiltro = rows || []; palabrasFiltroCargadas = true; return palabrasFiltro; })
-          .catch(function () { palabrasFiltroPromesa = null; return palabrasFiltro; });
+          .catch(function () { palabrasFiltro = []; palabrasFiltroPromesa = null; return palabrasFiltro; });
         return palabrasFiltroPromesa;
       }
       function asegurarPalabrasFiltro() {
@@ -7327,7 +7505,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       // vale 1 sello y entra a la cuponera en la fecha de su canje.
       function cargarMisCodigos() {
         if (!cliente) { misCodigos = []; return Promise.resolve(); }
-        return sb("codigos_cuponera?select=codigo,usado_en&usado_por=eq." + cliente.id + "&usado=eq.true&order=usado_en.asc&limit=500")
+        // Sin código en claro: en la base queda solo su hash; para
+        // la cuponera basta la fecha de cada canje (1 sello c/u).
+        return sb("codigos_cuponera?select=usado_en,creado_en&usado_por=eq." + cliente.id + "&usado=eq.true&order=usado_en.asc&limit=500")
           .then(function (rows) { misCodigos = rows || []; renderCuponera(); })
           .catch(function () { /* sin lectura, la cuponera se queda con los pedidos */ });
       }
@@ -7992,7 +8172,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           : '<p style="margin-top:0.5rem;color:rgba(59,34,24,0.75)">Compartiendo como ' + esc(firma(cliente.apodo, cliente.nombre)) + '.</p>';
         box.innerHTML = '<form class="white-panel" id="form-noticia"><h3>' + esc(titulo) + '</h3>' + aviso +
           '<div class="field"><label class="label" for="n-texto">Cuéntanos algo bueno</label>' +
-          '<textarea id="n-texto" class="input" rows="4" placeholder="Hoy me pasó algo bueno…"></textarea>' +
+          '<textarea id="n-texto" class="input" rows="4" maxlength="2000" placeholder="Hoy me pasó algo bueno…"></textarea>' +
           '<p class="err hidden" id="err-n-texto" role="alert"></p></div>' +
           '<div id="noticia-msg"></div>' +
           '<button type="submit" class="btn btn-chile" style="margin-top:1.5rem" id="btn-noticia">Compartir mi noticia de hoy</button></form>';
@@ -8004,6 +8184,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         var texto = $("n-texto").value.trim();
         var errEl = $("err-n-texto");
         if (!texto) { errEl.textContent = "Cuéntanos tu buena noticia antes de compartirla."; errEl.classList.remove("hidden"); return; }
+        if (texto.length > 2000) { errEl.textContent = "Tu noticia es muy larga: que sea cortita, hasta 2000 caracteres."; errEl.classList.remove("hidden"); return; }
         errEl.classList.add("hidden");
         var btn = $("btn-noticia");
         btn.disabled = true; btn.textContent = "Guardando…";
@@ -8031,7 +8212,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           sb("noticias", { method: "POST", prefer: "return=representation", body: {
             cliente_id: cliente.id, texto: texto, tipo: "buena", descuento: descuentoNoticia,
             evidencia_url: null, estado: estadoNoticia
-          } }).then(function () {
+          } }).then(function (filas) {
+            // La moderación de servidor puede retener o publicar
+            // distinto a lo que opinó el navegador: se muestra lo
+            // que quedó guardado, no lo que se pidió.
+            var fila = Array.isArray(filas) ? filas[0] : filas;
+            if (fila && fila.estado) estadoNoticia = fila.estado;
+            if (fila && fila.descuento != null) descuentoNoticia = Number(fila.descuento) || 0;
             return Promise.all([cargarNoticias(), cargarMisNoticias()]);
           }).then(function () {
             var msg = $("noticia-msg");
@@ -8047,7 +8234,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             }
           }).catch(function (err) {
             var msg = $("noticia-msg");
-            if (msg) msg.innerHTML = '<p class="note note-err" role="alert" style="margin-top:1rem">' + esc(mensajeLimiteCualli(err) || "No pudimos guardar tu noticia. Inténtalo de nuevo.") + '</p>';
+            if (msg) msg.innerHTML = '<p class="note note-err" role="alert" style="margin-top:1rem">' + esc(mensajeErrorPedido(err, "No pudimos guardar tu noticia. Inténtalo de nuevo.")) + '</p>';
             var b = $("btn-noticia");
             if (b) { b.disabled = false; b.textContent = "Compartir mi noticia de hoy"; }
           });
@@ -9821,6 +10008,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (motivo === "vacio") return "Escribe unas palabras antes de enviarlas.";
         if (motivo === "largo") return "Que sean cortitas: hasta 280 caracteres.";
         if (motivo === "enlace") return "Sin enlaces ni código: solo tus palabras.";
+        if (motivo === "palabra") return "Tus palabras traen algo que no podemos publicar. Cámbialas y vuelve a intentarlo; tu agradecimiento no se gastó.";
         return "No pudimos enviar tus palabras. Inténtalo de nuevo.";
       }
       function enviarGracias(token, de) {
@@ -9851,7 +10039,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           })
           .catch(function (e) {
             if (graciasTokenActual !== token) return;
-            mostrarError(mensajeLimiteCualli(e) || "No pudimos enviar tus palabras. Revisa tu conexión e inténtalo de nuevo.");
+            mostrarError(mensajeErrorPedido(e, "No pudimos enviar tus palabras. Revisa tu conexión e inténtalo de nuevo."));
             if (btn) { btn.disabled = false; btn.textContent = "Enviar mis palabras"; }
           });
       }
@@ -9971,7 +10159,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
       // Canjea llamando a la función canjear_codigo de Supabase, que marca
       // el código como usado de forma atómica y responde 'ok',
-      // 'no_existe' o 'usado'. Con 'ok', el sello cae en la cuponera como
+      // 'no_existe', 'usado' o 'sin_permiso' (solo rol cliente; el
+      // equipo no canjea). Con 'ok', el sello cae en la cuponera como
       // cuando se confirma un pedido directo.
       function onCanjearCodigo(ev) {
         ev.preventDefault();
@@ -9987,15 +10176,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           .then(function (data) {
             var r = typeof data === "string" ? data : (data && typeof data.canjear_codigo === "string" ? data.canjear_codigo : "");
             r = String(r || "").trim().toLowerCase();
-            if (r === "no_existe") { canjeMsg("Ese código no existe", true); return; }
-            if (r === "usado") { canjeMsg("Ese código ya se usó", true); return; }
+            if (r === "no_existe") { canjeMsg("Ese código no existe. Revisa tu tarjetita y vuelve a intentarlo.", true); return; }
+            if (r === "usado") { canjeMsg("Ese código ya se usó: cada tarjetita suma un solo sello.", true); return; }
+            if (r === "sin_permiso") { canjeMsg("Los códigos de tarjetita se canjean desde una cuenta de cliente.", true); return; }
             if (r !== "ok") { canjeMsg("No pudimos canjear tu código. Inténtalo de nuevo.", true); return; }
             cupCaidaPendiente = { cicloAntes: cupAntes.ciclo, gratisAntes: cupAntes.gratisDisponibles };
+            var codigosAntes = misCodigos.length;
             cargarMisCodigos().then(function () {
-              // Si la relectura no trajo el código recién canjeado, se
+              // Si la relectura no trajo el canje recién hecho, se
               // suma localmente para que el sello se vea en seguida.
-              if (!misCodigos.some(function (c) { return String(c.codigo || "").toUpperCase() === codigo; })) {
-                misCodigos.push({ codigo: codigo, usado_en: new Date().toISOString() });
+              if (misCodigos.length <= codigosAntes) {
+                misCodigos.push({ usado_en: new Date().toISOString() });
               }
               renderCuponera();
               var cup = miCuponera();
@@ -10006,7 +10197,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
               else if (completoElQuinto(cupAntes, cup)) lanzarMiniCelebracion();
             });
           })
-          .catch(function (err) { canjeMsg(esc(mensajeLimiteCualli(err) || "No pudimos canjear tu código. Inténtalo de nuevo."), true); })
+          .catch(function (err) { canjeMsg(esc(mensajeErrorPedido(err, "No pudimos canjear tu código. Inténtalo de nuevo.")), true); })
           .then(function () {
             if (btn) { btn.disabled = false; btn.textContent = "Canjear"; }
           });
@@ -10058,22 +10249,24 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           var estadoLogro = resultado === "dudosa" ? "retenida" : "publicada";
           sb("noticias", { method: "POST", prefer: "return=representation", body: {
             cliente_id: cliente.id, texto: texto, tipo: "buena", descuento: 0, evidencia_url: null, estado: estadoLogro
-          } }).then(function () {
+          } }).then(function (filas) {
+            var fila = Array.isArray(filas) ? filas[0] : filas;
+            if (fila && fila.estado) estadoLogro = fila.estado;
             return refrescarMuro();
           }).then(function () {
             restaurarBoton();
             var m = $(msgId);
             if (m) {
               if (estadoLogro === "retenida") {
-                m.textContent = "Tu noticia quedó en revisión y se publicará cuando el equipo la apruebe, pero por ahora no aplica tu 10% de descuento. Cambia las palabras y el mensaje para publicarla con tu descuento.";
+                m.textContent = "Tu noticia quedó en revisión y se publicará cuando el equipo la apruebe.";
               } else {
                 m.innerHTML = '¡Listo! Ya está en el <a href="#noticias" style="font-weight:700;color:var(--cempasuchil);text-decoration:underline;text-underline-offset:4px">muro de buenas noticias</a>, firmado como ' + esc(firma(cliente.apodo, cliente.nombre)) + ".";
               }
             }
-          }).catch(function () {
+          }).catch(function (err) {
             restaurarBoton();
             var m = $(msgId);
-            if (m) m.textContent = "No pudimos publicarlo en el muro. Inténtalo de nuevo.";
+            if (m) m.textContent = mensajeErrorPedido(err, "No pudimos publicarlo en el muro. Inténtalo de nuevo.");
           });
         });
       }
@@ -10410,8 +10603,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             campoErr("err-ev-logo", err.message);
             if (msg) msg.innerHTML = "";
           } else if (msg) {
-            var limiteEv = mensajeLimiteCualli(err);
-            msg.innerHTML = '<p class="note note-err" role="alert" style="margin-top:1rem">' + esc(limiteEv || (etapa === "logo" ? "No pudimos subir tu logo. Inténtalo de nuevo, o quita el archivo y envía tu solicitud sin logo." : "No pudimos guardar tu solicitud. Inténtalo de nuevo.")) + '</p>';
+            msg.innerHTML = '<p class="note note-err" role="alert" style="margin-top:1rem">' + esc(mensajeErrorPedido(err, etapa === "logo" ? "No pudimos subir tu logo. Inténtalo de nuevo, o quita el archivo y envía tu solicitud sin logo." : "No pudimos guardar tu solicitud. Inténtalo de nuevo.")) + '</p>';
           }
           btn.disabled = false; btn.textContent = "Enviar mi solicitud";
         });
@@ -10449,7 +10641,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         box.innerHTML = okHtml + avisoHtml + '<div class="cuenta-grid" style="margin-top:0">' +
           '<form class="white-panel" style="margin-top:0" id="form-registro"><h3>Crea tu cuenta</h3>' +
             '<div class="field"><label class="label" for="r-nombre">Tu nombre</label><input id="r-nombre" class="input" placeholder="¿Cómo te llamas?" autocomplete="name" /><p class="err hidden" id="err-r-nombre" role="alert"></p></div>' +
-            '<div class="field"><label class="label" for="r-apodo">Tu apodo (opcional)</label><input id="r-apodo" class="input" placeholder="¿Cómo quieres firmar tus buenas noticias?" autocomplete="nickname" /><p class="hint" id="apodo-hint">Si lo dejas vacío, firmas con tus iniciales.</p></div>' +
+            '<div class="field"><label class="label" for="r-apodo">Tu apodo (opcional)</label><input id="r-apodo" class="input" maxlength="60" placeholder="¿Cómo quieres firmar tus buenas noticias?" autocomplete="nickname" /><p class="hint" id="apodo-hint">Si lo dejas vacío, firmas con tus iniciales.</p></div>' +
             '<div class="field"><label class="label" for="r-correo">Tu correo</label><input id="r-correo" class="input" type="email" placeholder="tucorreo@ejemplo.com" autocomplete="email" /><p class="err hidden" id="err-r-correo" role="alert"></p></div>' +
             '<div class="field"><label class="label" for="r-telefono">Teléfono de contacto</label><input id="r-telefono" class="input" type="tel" placeholder="Para confirmar tu pedido" autocomplete="tel" /><p class="err hidden" id="err-r-telefono" role="alert"></p></div>' +
             '<div class="field"><label class="label" for="r-direccion">Dirección de envío</label><textarea id="r-direccion" class="input" rows="2" placeholder="Calle, número, colonia y ciudad" autocomplete="street-address"></textarea><p class="err hidden" id="err-r-direccion" role="alert"></p></div>' +
@@ -10760,7 +10952,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           '<form id="form-envio" class="sub-block" style="border-top:none;padding-top:0;margin-top:1.75rem"><h4>Tu información de envío</h4>' +
             '<div class="grid-2" style="margin-top:1rem">' +
               '<div><label class="label" for="e-nombre">Tu nombre</label><input id="e-nombre" class="input" value="' + esc(cliente.nombre) + '" autocomplete="name" /><p class="err hidden" id="err-e-nombre" role="alert"></p></div>' +
-              '<div><label class="label" for="e-apodo">Tu apodo en el muro</label><input id="e-apodo" class="input" value="' + esc(cliente.apodo || "") + '" autocomplete="nickname" placeholder="Vacío = firmas con tus iniciales" /></div>' +
+              '<div><label class="label" for="e-apodo">Tu apodo en el muro</label><input id="e-apodo" class="input" maxlength="60" value="' + esc(cliente.apodo || "") + '" autocomplete="nickname" placeholder="Vacío = firmas con tus iniciales" /></div>' +
               '<div><label class="label" for="e-telefono">Teléfono de contacto</label><input id="e-telefono" class="input" type="tel" value="' + esc(cliente.telefono || "") + '" autocomplete="tel" /><p class="err hidden" id="err-e-telefono" role="alert"></p></div>' +
               '<div><label class="label" for="e-direccion">Dirección de envío</label><textarea id="e-direccion" class="input" rows="2" autocomplete="street-address">' + esc(cliente.direccion_envio || "") + '</textarea><p class="err hidden" id="err-e-direccion" role="alert"></p>' + ((cliente.direccion_envio || "").trim() ? '<p style="margin-top:0.5rem">' + mapsLinkHtml(cliente.direccion_envio) + '</p>' : "") + '</div>' +
             '</div><div id="envio-msg"></div>' +
@@ -10975,9 +11167,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           renderNav(); renderCuenta(); renderPedirForm(); cargarNoticias();
           var msg = $("envio-msg");
           if (msg) msg.innerHTML = '<p class="note note-ok" role="status" style="margin-top:1rem">Tus datos quedaron guardados para tu siguiente pedido.</p>';
-        }).catch(function () {
+        }).catch(function (err) {
           var msg = $("envio-msg");
-          if (msg) msg.innerHTML = '<p class="note note-err" role="alert" style="margin-top:1rem">No pudimos guardar tus datos. Inténtalo de nuevo.</p>';
+          if (msg) msg.innerHTML = '<p class="note note-err" role="alert" style="margin-top:1rem">' + esc(mensajeErrorPedido(err, "No pudimos guardar tus datos. Inténtalo de nuevo.")) + '</p>';
           btn.disabled = false; btn.textContent = "Guardar mis datos";
         });
       }
@@ -11108,7 +11300,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         return !!p && (!!p.requiere_pago_anticipado || productosTotalPedido(p) > 10);
       }
       function pagoAnticipadoPendiente(p) {
-        return requierePagoAnticipado(p) && p.pago_anticipado_estado !== "verificado";
+        // Cancelado ya no se verifica: ni botón ni bloqueo de salida.
+        return requierePagoAnticipado(p) && p.estado !== "cancelado" &&
+          p.pago_anticipado_estado !== "verificado";
       }
       function reservaPagoChipsHtml(p) {
         if (!p) return "";
@@ -11256,7 +11450,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       // cobrado a secas; barista y repartidor no ven ninguno.
       function puedeCobrar() { return soyAdmin() || soyCajero(); }
       function botonCobradoHtml(p) {
-        if (!puedeCobrar() || !p) return "";
+        if (!puedeCobrar() || !p || p.estado === "cancelado") return "";
         if (pagoAnticipadoPendiente(p)) {
           return '<button type="button" class="toggle-btn" data-verificar-pago="' + esc(p.id) + '">Verificar pago anticipado</button>' +
             '<span data-verificar-zona="' + esc(p.id) + '"></span>';
@@ -11282,9 +11476,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         });
       }
       // Verificación manual de pago anticipado: método
-      // transferencia/manual y referencia opcional, por RPC. Solo
-      // cajero/dueño; el error del servidor se muestra en el mismo
-      // formulario y no se finge guardado.
+      // transferencia/manual y referencia OBLIGATORIA (folio del
+      // abono), por RPC. Solo cajero/dueño, solo desde pendiente y
+      // pedido vivo; ya verificado no se sobrescribe (el botón
+      // desaparece y el servidor también lo rechaza). Nunca
+      // mercado_pago/tarjeta hasta que exista cobro real por esa
+      // vía. El error del servidor se muestra en el formulario.
       function enlazarVerificarPagoEn(contenedor, alTerminar) {
         if (!contenedor || !puedeCobrar()) return;
         Array.prototype.forEach.call(contenedor.querySelectorAll("[data-verificar-pago]"), function (b) {
@@ -11293,10 +11490,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             var zona = contenedor.querySelector(selectorDatos("data-verificar-zona", id));
             if (!zona) return;
             if (zona.innerHTML) { zona.innerHTML = ""; return; }
-            zona.innerHTML = '<form data-verificar-form="' + esc(id) + '" style="display:flex;gap:0.5rem;align-items:flex-end;flex-wrap:wrap;margin-top:0.5rem">' +
+            zona.innerHTML = '<form novalidate data-verificar-form="' + esc(id) + '" style="display:flex;gap:0.5rem;align-items:flex-end;flex-wrap:wrap;margin-top:0.5rem">' +
               '<label style="font-size:0.8rem;font-weight:700">Método <select class="input" name="metodo" style="width:auto;display:block;padding:0.4rem 0.6rem">' +
               '<option value="transferencia">Transferencia</option><option value="manual">Manual</option></select></label>' +
-              '<label style="font-size:0.8rem;font-weight:700">Referencia (opcional) <input class="input" name="referencia" type="text" autocomplete="off" style="display:block;padding:0.4rem 0.6rem" /></label>' +
+              '<label style="font-size:0.8rem;font-weight:700">Referencia del abono (obligatoria) <input class="input" name="referencia" type="text" autocomplete="off" required maxlength="120" placeholder="Folio de la transferencia" style="display:block;padding:0.4rem 0.6rem" /></label>' +
               '<button type="submit" class="toggle-btn">Verificar pago</button>' +
               '<button type="button" class="toggle-btn" data-verificar-cancelar>Cancelar</button>' +
               '<p class="err hidden" role="alert" data-verificar-err style="flex:1 1 100%;margin:0"></p></form>';
@@ -11307,14 +11504,25 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             form.addEventListener("submit", function (ev) {
               ev.preventDefault();
               var metodo = form.querySelector('[name="metodo"]').value;
-              var referencia = form.querySelector('[name="referencia"]').value.trim();
+              var refInput = form.querySelector('[name="referencia"]');
+              var referencia = refInput.value.trim();
               var btnEnviar = form.querySelector('button[type="submit"]');
               var errEl = form.querySelector("[data-verificar-err]");
               if (errEl) errEl.classList.add("hidden");
+              if (["transferencia", "manual"].indexOf(metodo) === -1 || !referencia) {
+                if (errEl) {
+                  errEl.textContent = !referencia
+                    ? "Escribe la referencia del abono (el folio) antes de verificar."
+                    : "Elige transferencia o manual para verificar el pago.";
+                  errEl.classList.remove("hidden");
+                }
+                if (!referencia && refInput.focus) refInput.focus();
+                return;
+              }
               if (btnEnviar) { btnEnviar.disabled = true; btnEnviar.textContent = "Verificando…"; }
               sb("rpc/verificar_pago_anticipado", {
                 method: "POST",
-                body: { p_pedido_id: id, p_metodo: metodo, p_referencia: referencia || null }
+                body: { p_pedido_id: id, p_metodo: metodo, p_referencia: referencia }
               }).then(function () {
                 panelPedidoOk = "Pago anticipado verificado. Ya se puede preparar.";
                 invRefrescarTrasPedidoEnBase();
@@ -11379,7 +11587,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         cerrarModalNotificarRegalo(true);
         panelFirmaIncidencias = null;
         statsPedidosCache = []; statsMenuPanelCache = []; statsTemporadaCache = [];
-        codigosPanel = []; codigosNombrePorId = {}; codigosLotesAbiertos = null;
+        codigosPanel = []; codigosRecienGenerados = []; codigosNombrePorId = {}; codigosLotesAbiertos = null;
         menuPanelLista = []; menuEditandoId = ""; temporadaEditandoId = "";
         repartidoresLista = []; resultadoCajero = null;
         cajeroListosConocidos = null; panelPedidoAviso = ""; panelPedidoOk = "";
@@ -12410,7 +12618,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           sb("clientes?select=id,nombre,correo,telefono,apodo,rol,creado_en,numero_cliente&order=creado_en.asc&limit=200"),
           sb("noticias?select=id,texto,tipo,descuento,estado,creado_en,cliente_id,clientes(nombre,apodo,iniciales)&order=creado_en.desc&limit=100"),
           sb("solicitudes_evento?select=id,nombre,correo,telefono,fecha,personas,tipo_evento,rotulados,tipo_rotulo,logo_url,estado,creado_en&order=creado_en.desc&limit=50").catch(function () { return []; }),
-          sb("codigos_cuponera?select=id,codigo,usado,usado_por,usado_en,creado_en&order=creado_en.desc&limit=500").catch(function () { return []; }),
+          leerCodigosPanel(),
           leerCafesTemporada(),
           sb("menu?select=id,nombre,descripcion,categoria,precio,foto_url,activo&activo=eq.true&order=creado_en.asc").catch(function () { return []; }),
           sb("palabras_filtro?select=id,palabra,nivel,creado_en&order=palabra.asc&limit=500").catch(function () { return []; }),
@@ -12453,7 +12661,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           // usa la revisión al publicar, para que un cambio del Dueño
           // aplique sin recargar la página.
           palabrasFiltro = palabrasPanel; palabrasFiltroCargadas = true;
-          codigosPanel = codigos;
+          codigosPanel = fusionarCodigosRecientes(codigos);
           var nombrePorId = {};
           clientes.forEach(function (c) { nombrePorId[c.id] = c.nombre; });
           codigosNombrePorId = nombrePorId;
@@ -12466,7 +12674,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           var porCliente = {};
           pedidos.forEach(function (p) { (porCliente[p.cliente_id] = porCliente[p.cliente_id] || []).push(p); });
           var eventosNuevas = solicitudes.filter(function (s) { return !s.estado || s.estado === "nueva"; }).length;
-          var codigosSinUsar = codigos.filter(function (cd) { return !cd.usado; }).length;
+          var codigosSinUsar = codigosPanel.filter(function (cd) { return !cd.usado; }).length;
           var stats = [["Pedidos de hoy", pedidosHoy], ["Solicitudes nuevas", eventosNuevas], ["Códigos sin usar", codigosSinUsar]];
           var statsHtml = '<div class="stats stats-3">' + stats.map(function (s) {
             return '<div class="stat"><span class="v">' + s[1] + '</span><span class="k">' + s[0] + '</span></div>';
@@ -12571,7 +12779,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             '<h4' + h4Admin + '>Graves — se bloquean</h4>' + listaPalabrasHtml("grave") + formPalabraHtml("grave", "grave") +
             '<h4' + h4Admin + '>Dudosas — quedan en revisión</h4>' + listaPalabrasHtml("dudosa") + formPalabraHtml("dudosa", "dudosa");
           palabrasAviso = "";
-          var eventosHtml = paquetesCotizacionHtml() + (solicitudes.length ? '<div class="rows">' + solicitudes.map(function (s) {
+          var logosHuerfanosHtml = '<h4' + h4Admin + '>Logos sin solicitud</h4>' +
+            '<p class="mt-4 muted" style="max-width:38rem">Archivos del bucket privado de más de 24 horas que ninguna solicitud usa. Se listan aquí y se borran uno por uno, solo con tu sesión de dueño.</p>' +
+            '<button type="button" class="btn btn-outline btn-sm" data-logos-huerfanos style="margin-top:0.75rem">Revisar logos sin solicitud</button>' +
+            '<div data-logos-huerfanos-zona></div>';
+          var eventosHtml = paquetesCotizacionHtml() + logosHuerfanosHtml + (solicitudes.length ? '<div class="rows">' + solicitudes.map(function (s) {
             var esRot = s.rotulados === true || s.rotulados === "true" || s.rotulados === "t";
             var noRot = s.rotulados === false || s.rotulados === "false" || s.rotulados === "f";
             var rotHtml = esRot
@@ -12582,7 +12794,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             // pinta ni sirve de respaldo si firmar falla.
             var rutaLogo = rutaLogoDesdeUrl(s.logo_url);
             var logoHtml = rutaLogo
-              ? '<div class="logo-thumb" data-logo-firmado="' + esc(rutaLogo) + '" data-logo-nombre="' + esc(s.nombre) + '"><div class="meta" role="status">Cargando logo…</div></div>'
+              ? '<div class="logo-thumb" data-logo-firmado="' + esc(rutaLogo) + '" data-logo-nombre="' + esc(s.nombre) + '"><div class="meta" role="status">Cargando logo…</div></div>' +
+                '<div style="margin-top:0.4rem"><button type="button" class="toggle-btn" data-borrar-logo="' + esc(rutaLogo) + '" data-borrar-logo-solicitud="' + esc(s.id) + '">Quitar logo</button></div>'
               : "";
             return '<div class="row-card"><div><strong>' + esc(s.nombre) + '</strong>' +
               (s.tipo_evento ? ' <span class="chip chip-cafetal">' + esc(s.tipo_evento) + '</span>' : "") +
@@ -12593,15 +12806,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
               selectEstadoEvento(s) + cotizarSolicitudHtml(s) + '</div></div>';
           }).join("") + '</div>' : '<p class="mt-4 muted">Todavía no hay solicitudes de eventos.</p>');
           cotizAviso = "";
-          var sinUsar = codigos.filter(function (cd) { return !cd.usado; }).length;
+          var sinUsar = codigosPanel.filter(function (cd) { return !cd.usado; }).length;
+          var imprimibles = codigosRecienGenerados.filter(function (cd) { return !cd.usado; }).length;
           var codigosHtml = '<div id="codigos-msg">' + (codigosAviso ? '<p class="note note-ok" role="status" style="margin-top:1rem">' + esc(codigosAviso) + '</p>' : "") + '</div>' +
+            '<p class="mt-4 muted">Por seguridad, cada código se ve una sola vez, al generarlo: imprímelo en ese momento. Después solo se ve cuántos quedan.</p>' +
             '<form id="form-generar-codigos" style="margin-top:1rem;display:flex;flex-wrap:wrap;gap:0.75rem;align-items:flex-end">' +
             '<div><label class="label" for="cod-cantidad">¿Cuántos códigos?</label>' +
             '<select id="cod-cantidad" class="input" style="width:auto">' +
             [10, 25, 50, 100].map(function (n) { return '<option value="' + n + '">' + n + ' códigos</option>'; }).join("") +
             '</select></div>' +
             '<button type="submit" class="btn btn-cafetal btn-sm" id="btn-generar-codigos">Generar códigos</button>' +
-            '<button type="button" class="btn btn-outline btn-sm" id="btn-imprimir-codigos" ' + (sinUsar ? "" : "disabled") + '>Imprimir tarjetas (' + sinUsar + ' sin usar)</button></form>' +
+            '<button type="button" class="btn btn-outline btn-sm" id="btn-imprimir-codigos" ' + (imprimibles ? "" : "disabled") + '>Imprimir tarjetas recién generadas (' + imprimibles + ')</button></form>' +
             '<div class="cod-filtros" role="group" aria-label="Filtrar códigos por estado">' +
             [["todos", "Todos"], ["sin", "Sin usar"], ["usados", "Canjeados"]].map(function (f) {
               return '<button type="button" class="cod-filtro' + (codigosFiltro === f[0] ? " on" : "") + '" data-cod-filtro="' + f[0] + '">' + f[1] + '</button>';
@@ -12674,6 +12889,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           pintarInventario();
           pintarAlertaInventarioResumen();
           pintarLogosFirmados(box);
+          enlazarBorrarLogos(box);
+          enlazarLogosHuerfanos(box);
           enlazarVistaPreviaImagen("menu-foto", "menu", "menu-foto-preview-wrap", "menu-foto-preview", "err-menu-foto");
           enlazarVistaPreviaImagen("menu-ed-foto", "menu", "menu-ed-foto-preview-wrap", "menu-ed-foto-preview", "err-menu-ed-foto");
           Array.prototype.forEach.call(box.querySelectorAll("[data-admin-tab]"), function (b) {
@@ -12715,11 +12932,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             var btnGen = $("btn-generar-codigos");
             if (btnGen) { btnGen.disabled = true; btnGen.textContent = "Generando…"; }
             generarCodigos(cantidad).then(function (n) {
-              codigosAviso = "Se generaron " + n + " códigos nuevos. Ya puedes imprimir sus tarjetas.";
-              cargarPanelAdmin();
-            }).catch(function () {
+              // El claro solo existe ahorita: se pinta el lote y se
+              // abre la impresión sin recargar el panel.
+              codigosPanel = fusionarCodigosRecientes(codigosPanel);
+              var mOk = $("codigos-msg");
+              if (mOk) mOk.innerHTML = '<p class="note note-ok" role="status" style="margin-top:1rem">Se generaron ' + n + ' códigos. Imprímelos ahora: no se vuelven a mostrar.</p>';
+              var btnImp2 = $("btn-imprimir-codigos");
+              if (btnImp2) { btnImp2.disabled = false; btnImp2.textContent = "Imprimir tarjetas recién generadas (" + n + ")"; }
+              pintarLotesCodigos();
+              if (btnGen) { btnGen.disabled = false; btnGen.textContent = "Generar códigos"; }
+              abrirVistaImprimir();
+            }).catch(function (err) {
               var m = $("codigos-msg");
-              if (m) m.innerHTML = '<p class="note note-err" role="alert" style="margin-top:1rem">No pudimos generar los códigos. Inténtalo de nuevo.</p>';
+              if (m) m.innerHTML = '<p class="note note-err" role="alert" style="margin-top:1rem">' + esc(err && err.amable ? err.message : mensajeErrorPedido(err, "No pudimos generar los códigos. Inténtalo de nuevo.")) + '</p>';
               if (btnGen) { btnGen.disabled = false; btnGen.textContent = "Generar códigos"; }
             });
           });
@@ -12932,17 +13157,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           box.innerHTML = '<h2 class="font-display" style="font-size:1.875rem;font-weight:800;margin:0">Panel de dueño</h2><p class="mt-4 muted">No pudimos cargar el panel. <button type="button" class="link-cafetal" style="background:none;border:none;cursor:pointer;font:inherit;padding:0" onclick="cargarPanelAdmin()">Reintentar</button></p>';
         });
       }
-      // Los códigos del panel se agrupan en lotes por su día de
-      // creación: cada generación cae en un día y forma su lote, con
-      // su fecha y cuántos se usaron de cuántos. Cada lote se abre y
-      // se cierra, y la lista se puede filtrar por estado para no
-      // mezclar los canjeados con los que faltan por repartir.
-      function loteKeyDe(cd) { return DIA_FMT.format(new Date(cd.creado_en)); }
+      // Los códigos del panel se agrupan por lote_id (cada
+      // generación es un lote); los de antes de ese campo se
+      // agrupan por su día de creación. Cada lote se abre y se
+      // cierra, y la lista se puede filtrar por estado para no
+      // mezclar los canjeados con los que faltan por repartir. El
+      // listado histórico no trae código ni QR: solo estado,
+      // fechas y quién canjeó. Solo el lote recién generado, en
+      // memoria, trae claro para imprimir en el momento.
+      function loteKeyDe(cd) {
+        return cd && cd.lote_id ? "lote:" + cd.lote_id : DIA_FMT.format(new Date(cd.creado_en));
+      }
       function agruparCodigosEnLotes(lista) {
         var lotes = [], porKey = {};
         (lista || []).forEach(function (cd) {
           var k = loteKeyDe(cd);
-          if (!porKey[k]) { porKey[k] = { key: k, items: [] }; lotes.push(porKey[k]); }
+          if (!porKey[k]) { porKey[k] = { key: k, fecha: cd.creado_en, items: [] }; lotes.push(porKey[k]); }
           porKey[k].items.push(cd);
         });
         return lotes;
@@ -12951,13 +13181,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         return codigosFiltro === "todos" || (codigosFiltro === "sin" ? !cd.usado : !!cd.usado);
       }
       function codigoCardHtml(cd) {
-        var url = urlCodigo(cd.codigo);
-        var qr = qrSvg(url);
-        return '<div class="codigo-card"><div class="qr-box">' + (qr || "") + (qr ? "" : '<div class="qr-url">' + esc(url) + '</div>') + '</div>' +
-          '<div><div class="codigo-txt">' + esc(cd.codigo) + '</div>' +
+        // Solo el lote recién generado trae código en claro (y su
+        // QR); el resto se pinta enmascarado: nadie lee sin-usar.
+        var conClaro = !cd.usado && typeof cd.codigo === "string" && cd.codigo;
+        var qr = conClaro ? qrSvg(urlCodigo(cd.codigo)) : "";
+        return '<div class="codigo-card">' +
+          (conClaro
+            ? '<div class="qr-box">' + (qr || '<div class="qr-url">' + esc(urlCodigo(cd.codigo)) + '</div>') + '</div>'
+            : '<div class="qr-box" aria-hidden="true"><div class="qr-url">QR en su tarjetita</div></div>') +
+          '<div><div class="codigo-txt">' + (conClaro ? esc(cd.codigo) : "•••• ••••") + '</div>' +
           (cd.usado
             ? '<span class="chip">Usado</span><div class="meta">Lo canjeó ' + esc(codigosNombrePorId[cd.usado_por] || "un cliente") + (cd.usado_en ? ' · ' + esc(formatFecha(cd.usado_en)) : "") + '</div>'
-            : '<span class="chip chip-cafetal">Sin usar</span><div class="meta">Creado el ' + esc(formatFecha(cd.creado_en)) + '</div>') +
+            : '<span class="chip chip-cafetal">Sin usar</span><div class="meta">Creado el ' + esc(formatFecha(cd.creado_en)) + (conClaro ? " · imprímelo ahora" : "") + '</div>') +
           '</div></div>';
       }
       function lotesCodigosHtml() {
@@ -12977,9 +13212,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           var abierto = !!codigosLotesAbiertos[l.key];
           return '<div class="lote">' +
             '<div class="lote-head">' +
-            '<button type="button" class="lote-toggle" data-lote-toggle="' + l.key + '" aria-expanded="' + (abierto ? "true" : "false") + '"><span class="lote-flecha" aria-hidden="true">' + (abierto ? "▾" : "▸") + '</span> Lote del ' + esc(formatFechaDia(l.key)) + '</button>' +
+            '<button type="button" class="lote-toggle" data-lote-toggle="' + l.key + '" aria-expanded="' + (abierto ? "true" : "false") + '"><span class="lote-flecha" aria-hidden="true">' + (abierto ? "▾" : "▸") + '</span> Lote del ' + esc(formatFechaDia(l.fecha)) + '</button>' +
             '<span class="lote-meta">' + usados + ' usados de ' + l.items.length + ' · ' + sinUsarL + ' sin usar</span>' +
-            '<button type="button" class="btn btn-outline btn-sm" data-lote-imprimir="' + esc(l.key) + '"' + (sinUsarL ? "" : " disabled") + '>Imprimir lote</button>' +
+            '<button type="button" class="btn btn-outline btn-sm" data-lote-imprimir="' + esc(l.key) + '"' + (l.items.some(function (cd) { return !cd.usado && cd.codigo; }) ? "" : " disabled title=\"Los lotes viejos no se reimprimen: el código solo se ve al generarlo\"") + '>Imprimir lote</button>' +
             '</div>' +
             (abierto ? '<div class="codigo-grid">' + items.map(codigoCardHtml).join("") + '</div>' : "") +
             '</div>';
@@ -13003,29 +13238,87 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           b.addEventListener("click", function () { abrirVistaImprimir(b.getAttribute("data-lote-imprimir")); });
         });
       }
-      // Genera códigos únicos de 8 caracteres para las tarjetitas de los
-      // pedidos por plataforma. El alfabeto no trae caracteres que se
-      // confunden al leerlos en papel (sin 0/O, 1/I/L). Antes de guardar,
-      // se releen los códigos existentes: si uno generado choca con uno
-      // que ya existe (o con otro del mismo lote), se genera otro.
-      function generarCodigos(cantidad) {
-        var alfabeto = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-        return sb("codigos_cuponera?select=codigo&limit=2000").catch(function () { return codigosPanel; })
+      // Códigos de plataforma: los genera EN EL SERVIDOR la RPC
+      // cualli_codigos_generar { p_cantidad } (solo dueño, 1 a 100),
+      // que guarda solo hash con sal y devuelve el claro UNA sola
+      // vez: { ok, lote_id, cantidad, codigos: ["XXXXXXXX", ...] }.
+      // El claro vive solo en memoria (codigosRecienGenerados) para
+      // imprimir ese lote en el momento; nunca se guarda ni se
+      // vuelve a leer. El listado es un select a codigos_cuponera
+      // SIN codigo/hash/sal: id, usado, usado_por, usado_en,
+      // creado_en, lote_id. No existe RPC de listado. Canje:
+      // canjear_codigo { p_codigo } -> ok/usado/no_existe/sin_permiso.
+      // Si el SQL aún no se aplicó, generar avisa amable sin crear
+      // nada por la vía vieja y el listado cae al select sin lote_id.
+      function leerCodigosPanel() {
+        return sb("codigos_cuponera?select=id,usado,usado_por,usado_en,creado_en,lote_id&order=creado_en.desc&limit=500")
+          .catch(function () {
+            // Antes del SQL no existe lote_id: mismo listado sin él.
+            return sb("codigos_cuponera?select=id,usado,usado_por,usado_en,creado_en&order=creado_en.desc&limit=500")
+              .catch(function () { return []; });
+          })
           .then(function (rows) {
-            var usados = {};
-            (rows || []).forEach(function (r) { if (r && r.codigo) usados[String(r.codigo).toUpperCase()] = true; });
-            codigosPanel.forEach(function (r) { if (r && r.codigo) usados[String(r.codigo).toUpperCase()] = true; });
-            var nuevos = [];
-            while (nuevos.length < cantidad) {
-              var c = "";
-              for (var i = 0; i < 8; i++) c += alfabeto.charAt(Math.floor(Math.random() * alfabeto.length));
-              if (usados[c]) continue;
-              usados[c] = true;
-              nuevos.push({ codigo: c });
-            }
-            return sb("codigos_cuponera", { method: "POST", prefer: "return=minimal", body: nuevos })
-              .then(function () { return nuevos.length; });
+            return (rows || []).map(function (cd) {
+              return { id: cd.id, usado: !!cd.usado, usado_por: cd.usado_por || null,
+                usado_en: cd.usado_en || null, creado_en: cd.creado_en,
+                lote_id: cd.lote_id || null };
+            });
           });
+      }
+      // Junta el lote recién generado (con claro, solo en memoria)
+      // con el listado sin claro sin contar dos veces: las filas del
+      // mismo lote_id del listado son esos mismos códigos ya
+      // enmascarados y se reemplazan por la versión imprimible.
+      function fusionarCodigosRecientes(lista) {
+        var base = (lista || []).filter(function (cd) { return !cd.codigo; });
+        if (!codigosRecienGenerados.length) return base;
+        var loteReciente = codigosRecienGenerados[0].lote_id || null;
+        var resto;
+        if (loteReciente) {
+          resto = base.filter(function (cd) { return String(cd.lote_id || "") !== String(loteReciente); });
+        } else {
+          var quitar = codigosRecienGenerados.length;
+          resto = base.filter(function (cd) {
+            if (quitar > 0 && !cd.usado) { quitar--; return false; }
+            return true;
+          });
+        }
+        return codigosRecienGenerados.concat(resto);
+      }
+      function generarCodigos(cantidad) {
+        var n = Math.floor(Number(cantidad) || 0);
+        if (!(n >= 1 && n <= 100)) {
+          return Promise.reject(errorAmable("Genera entre 1 y 100 códigos por lote."));
+        }
+        return sb("rpc/cualli_codigos_generar", {
+          method: "POST", body: { p_cantidad: n }
+        }).then(function (res) {
+          if (!res || res.ok !== true || !Array.isArray(res.codigos)) {
+            throw errorAmable("El servidor no devolvió códigos para imprimir. No se imprimió nada; revisa en un momento si el lote se creó.");
+          }
+          var ahora = new Date().toISOString();
+          var loteId = res.lote_id || null;
+          var nuevos = res.codigos
+            .map(function (c) { return String(c || "").trim().toUpperCase(); })
+            .filter(function (c) { return /^[A-Z0-9]{8}$/.test(c); })
+            .map(function (c) {
+              return { codigo: c, usado: false, usado_por: null, usado_en: null,
+                creado_en: ahora, lote_id: loteId };
+            });
+          if (!nuevos.length) {
+            throw errorAmable("El servidor no devolvió códigos para imprimir. No se imprimió nada; revisa en un momento si el lote se creó.");
+          }
+          codigosRecienGenerados = nuevos;
+          if (!codigosLotesAbiertos) codigosLotesAbiertos = {};
+          codigosLotesAbiertos[loteKeyDe(nuevos[0])] = true;
+          return nuevos.length;
+        }).catch(function (err) {
+          if (err && err.amable) throw err;
+          if (esErrorRutaNoExiste(err)) {
+            throw errorAmable("La generación segura de códigos todavía no está activa en la base. No se generó ningún código.");
+          }
+          throw err;
+        });
       }
       // Vista para imprimir: una tarjeta por código sin usar, con el
       // código en grande, su QR y la instrucción corta. Al imprimir
@@ -13033,7 +13326,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       // Sin loteKey salen todos los sin usar; con loteKey, solo los
       // sin usar de ese lote (los canjeados nunca se reimprimen).
       function abrirVistaImprimir(loteKey) {
-        var lista = codigosPanel.filter(function (cd) { return !cd.usado && (!loteKey || loteKeyDe(cd) === loteKey); });
+        // Solo se imprime lo que trae claro: el lote recién generado.
+        var lista = codigosPanel.filter(function (cd) { return !cd.usado && cd.codigo && (!loteKey || loteKeyDe(cd) === loteKey); });
         var box = $("vi-lista");
         if (!box) return;
         box.innerHTML = lista.length ? lista.map(function (cd) {
@@ -13042,7 +13336,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           return '<div class="tarjeta-codigo"><div class="codigo-txt">' + esc(cd.codigo) + '</div>' +
             '<div class="qr-box">' + (qr || '<div class="qr-url">' + esc(url) + '</div>') + '</div>' +
             '<p class="tarjeta-inst">Canjea este código en tu cuponera Cualli</p></div>';
-        }).join("") : '<p class="muted">No hay códigos sin usar para imprimir. Genera códigos primero.</p>';
+        }).join("") : '<p class="muted">No hay códigos recién generados para imprimir. Genera un lote y se imprime en ese momento.</p>';
         $("vista-imprimir").classList.remove("hidden");
         document.body.classList.add("imprimiendo-codigos");
         $("vista-imprimir").scrollTop = 0;
@@ -14983,7 +15277,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
               return Promise.all(lista.map(function (c) {
                 return sb("pedidos?select=cantidad&cliente_id=eq." + c.id).then(function (ps) { c._pedidos = ps || []; return c; })
                   .then(function () {
-                    return sb("codigos_cuponera?select=codigo,usado_en&usado_por=eq." + c.id + "&usado=eq.true&limit=500")
+                    return sb("codigos_cuponera?select=usado_en,creado_en&usado_por=eq." + c.id + "&usado=eq.true&limit=500")
                       .then(function (cds) { c._codigos = cds || []; return c; })
                       .catch(function () { c._codigos = []; return c; });
                   });
