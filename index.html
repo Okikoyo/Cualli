@@ -817,6 +817,62 @@
         body.imprimiendo-ticket .ticket-paper, body.imprimiendo-ticket .ticket-marca-agua, body.imprimiendo-ticket .ticket-brand-logo { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       }
 
+      /* Regala un café: explicación en tres pasos y cierre del círculo.
+         Un solo acento (cempasúchil en las líneas y el botón) sobre
+         superficie clara, entre el panel cacao de Pedir y el cafetal
+         de la cuponera. */
+      .regala-panel { border: 2px solid var(--cacao); border-radius: 2rem; background: var(--surface); padding: 1.5rem; }
+      @media (min-width: 640px) { .regala-panel { padding: 2.5rem; } }
+      @media (min-width: 1024px) { .regala-panel { padding: 3rem; } }
+      .regala-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1.5rem; }
+      .regala-grano { width: 4.5rem; height: auto; flex-shrink: 0; }
+      @media (min-width: 640px) { .regala-grano { width: 6rem; } }
+      .regala-pasos { list-style: none; margin: 2rem 0 0; padding: 0; display: grid; gap: 1.25rem; }
+      @media (min-width: 900px) { .regala-pasos { grid-template-columns: repeat(3, 1fr); gap: 2rem; } }
+      .regala-pasos li { border-top: 3px solid var(--cempasuchil); padding-top: 1rem; display: flex; gap: 0.875rem; align-items: flex-start; }
+      .regala-num { font-family: var(--font-display); font-size: 2rem; font-weight: 800; line-height: 1; color: var(--cacao); }
+      .regala-pasos p { margin: 0.25rem 0 0; font-size: 1.05rem; line-height: 1.55; }
+      .regala-cierre { margin: 2rem 0 0; font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; line-height: 1.4; max-width: 42rem; }
+      .regala-accion { margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+      .regala-btn { transition: transform 120ms ease-out; }
+      .regala-btn:active { transform: scale(0.98); }
+      .regala-aviso { margin: 0; border-radius: 0.75rem; padding: 0.75rem 1rem; font-weight: 500; background: rgba(242,168,29,0.3); color: var(--cacao); }
+      @media (prefers-reduced-motion: reduce) { .regala-btn { transition: none; } .regala-btn:active { transform: none; } }
+
+      /* Agradecimiento del regalo: lo que regresa al remitente en
+         Mis pedidos y el código/QR para el vaso o la entrega en
+         ticket y paneles del equipo. */
+      .regalo-gracias { flex: 1 1 100%; background: rgba(242,168,29,0.18); border-radius: 1rem; padding: 0.875rem 1rem; color: var(--cacao); }
+      .regalo-gracias p { margin: 0; }
+      .regalo-gracias .rg-titulo { font-weight: 800; }
+      .regalo-gracias .rg-mensaje { margin-top: 0.375rem; font-size: 1.05rem; line-height: 1.55; overflow-wrap: anywhere; }
+      .regalo-codigo-box { margin-top: 0.5rem; }
+      .regalo-codigo-box:empty { display: none; }
+      .regalo-codigo { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; background: rgba(242,168,29,0.18); border-radius: 1rem; padding: 0.75rem 1rem; color: var(--cacao); }
+      .regalo-codigo .rc-qr svg { width: 5.5rem; height: 5.5rem; display: block; background: #fff; border-radius: 0.5rem; }
+      .rc-titulo { font-weight: 800; margin: 0; }
+      .rc-codigo { font-family: var(--font-display); font-weight: 800; font-size: 1.125rem; letter-spacing: 0.04em; overflow-wrap: anywhere; margin: 0.125rem 0 0; }
+      .rc-txt { font-size: 0.9rem; color: rgba(59,34,24,0.75); max-width: 17rem; margin: 0.25rem 0 0; line-height: 1.5; }
+      .ticket-gracias-box { text-align: center; }
+      .ticket-gracias-box .rc-qr svg { width: 8rem; height: 8rem; display: block; margin: 0.5rem auto; background: #fff; }
+      .ticket-gracias-box .rc-txt { margin-left: auto; margin-right: auto; }
+
+      /* Vista de quien recibe el regalo (#gracias=CODIGO, sin cuenta):
+         entra suave para ubicar a quien llega desde el QR del vaso. */
+      #vista-gracias { position: fixed; inset: 0; z-index: 97; background: var(--masa); color: var(--cacao); overflow-y: auto; padding: 1.5rem 1rem calc(3rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+      .gracias-wrap { max-width: 34rem; margin: 0 auto; }
+      .gracias-card { background: var(--surface); border: 2px solid var(--cacao); border-radius: 2rem; padding: 1.5rem; animation: gracias-entra 240ms ease-out; }
+      @media (min-width: 640px) { .gracias-card { padding: 2.5rem; } }
+      @keyframes gracias-entra { from { opacity: 0; transform: translateY(6px) scale(0.99); } to { opacity: 1; transform: none; } }
+      @media (prefers-reduced-motion: reduce) { .gracias-card { animation: none; } }
+      .gracias-grano { width: 4rem; height: auto; display: block; }
+      .gracias-titulo { font-family: var(--font-display); font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; margin: 1rem 0 0; }
+      .gracias-de { margin: 0.75rem 0 0; font-size: 1.125rem; line-height: 1.6; }
+      .gracias-mensaje { margin: 1.25rem 0 0; border-top: 3px solid var(--cempasuchil); padding-top: 1rem; font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+      .gracias-cafe { margin: 1rem 0 0; color: rgba(59,34,24,0.75); line-height: 1.6; overflow-wrap: anywhere; }
+      .gracias-contador { text-align: right; font-size: 0.875rem; color: rgba(59,34,24,0.65); margin: 0.375rem 0 0; }
+      .gracias-volver { margin-top: 1.5rem; text-align: center; }
+
       footer.site { background: var(--cacao); color: var(--masa); }
       .footer-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 2rem; padding-bottom: 2rem; }
       footer.site nav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; font-size: 0.875rem; font-weight: 500; }
@@ -962,11 +1018,26 @@
         </div>
       </section>
 
-      <!-- Regalar un café (solo con sesión) -->
-      <section id="regalar" class="section hidden" style="padding-top:0" aria-label="Regalar un café">
-        <h2 class="title">Regala un café</h2>
-        <p class="lead">A quien quieras, cuando quieras. Tú invitas.</p>
-        <div id="regalar-body" style="margin-top:1.5rem;max-width:56rem"></div>
+      <!-- Regala un café: explicación en tres pasos; el botón lleva a
+           Pedir en modo regalo. Se ve también como invitado; el equipo
+           Solo trabajo no la ve como cliente. -->
+      <section id="regalar" class="section" style="padding-top:0" aria-label="Regalar un café">
+        <div class="regala-panel">
+          <div class="regala-head">
+            <div>
+              <h2 class="title">Regala un café</h2>
+              <p class="lead">A quien quieras, cuando quieras. Tú invitas.</p>
+            </div>
+            <img class="regala-grano" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NDQiIGhlaWdodD0iOTAyIiB2aWV3Qm94PSIwIDAgOTQ0IDkwMiI+Cjx0aXRsZT5DdWFsbGkgQ2Fmw6kgLSBpc290aXBvIGdyYW5vIGRlIGNhZsOpPC90aXRsZT4KPGRlc2M+R3Jhbm8gZGUgY2Fmw6kgbWFycsOzbiBvc2N1cm8gY29uIGzDrW5lYSBjZW50cmFsIGN1cnZhIGVuIG5lZ2F0aXZvIHkgdHJlcyBkZXN0ZWxsb3MgY29sb3IgY2Fmw6kgY2xhcm8uIEZvbmRvIHRyYW5zcGFyZW50ZS48L2Rlc2M+CjxnIGZpbGw9IiM0NjMzMjEiPgo8cGF0aCBkPSJNIDM1Mi4wMCwyMDkuMDAgQyAzNTEuMDAsMjEwLjMzIDM1MC4zMywyMDkuODMgMzU0LjAwLDIxMi4wMCBDIDM1Ny42NywyMTQuMTcgMzY2LjgzLDIxNy42NyAzNzQuMDAsMjIyLjAwIEMgMzgxLjE3LDIyNi4zMyAzODYuODMsMjI5LjE3IDM5Ny4wMCwyMzguMDAgQyA0MDcuMTcsMjQ2LjgzIDQyNC44MywyNjQuMTcgNDM1LjAwLDI3NS4wMCBDIDQ0NS4xNywyODUuODMgNDUwLjMzLDI5Mi4xNyA0NTguMDAsMzAzLjAwIEMgNDY1LjY3LDMxMy44MyA0NzUuNTAsMzMwLjE3IDQ4MS4wMCwzNDAuMDAgQyA0ODYuNTAsMzQ5LjgzIDQ4OC44MywzNTcuODMgNDkxLjAwLDM2Mi4wMCBDIDQ5My4xNywzNjYuMTcgNDkyLjY3LDM2MS42NyA0OTQuMDAsMzY1LjAwIEMgNDk1LjMzLDM2OC4zMyA0OTcuNjcsMzc4LjgzIDQ5OS4wMCwzODIuMDAgQyA1MDAuMzMsMzg1LjE3IDUwMS4zMywzODIuMzMgNTAyLjAwLDM4NC4wMCBDIDUwMi42NywzODUuNjcgNTAxLjY3LDM4OC4wMCA1MDMuMDAsMzkyLjAwIEMgNTA0LjMzLDM5Ni4wMCA1MDguNjcsNDAzLjUwIDUxMC4wMCw0MDguMDAgQyA1MTEuMzMsNDEyLjUwIDUxMC4zMyw0MTYuMzMgNTExLjAwLDQxOS4wMCBDIDUxMS42Nyw0MjEuNjcgNTEyLjgzLDQxOS44MyA1MTQuMDAsNDI0LjAwIEMgNTE1LjE3LDQyOC4xNyA1MTcuMDAsNDM3LjUwIDUxOC4wMCw0NDQuMDAgQyA1MTkuMDAsNDUwLjUwIDUxOS4zMyw0NTkuMTcgNTIwLjAwLDQ2My4wMCBDIDUyMC42Nyw0NjYuODMgNTIwLjgzLDQ1My42NyA1MjIuMDAsNDY3LjAwIEMgNTIzLjE3LDQ4MC4zMyA1MjQuMTcsNTIwLjgzIDUyNy4wMCw1NDMuMDAgQyA1MjkuODMsNTY1LjE3IDUzNi42Nyw1OTAuMTcgNTM5LjAwLDYwMC4wMCBDIDU0MS4zMyw2MDkuODMgNTM5LjAwLDU5Ni4wMCA1NDEuMDAsNjAyLjAwIEMgNTQzLjAwLDYwOC4wMCA1NDkuMDAsNjMwLjE3IDU1MS4wMCw2MzYuMDAgQyA1NTMuMDAsNjQxLjgzIDU1MC4zMyw2MzEuNjcgNTUzLjAwLDYzNy4wMCBDIDU1NS42Nyw2NDIuMzMgNTYyLjAwLDY1OC41MCA1NjcuMDAsNjY4LjAwIEMgNTcyLjAwLDY3Ny41MCA1NzYuMzMsNjg0LjUwIDU4My4wMCw2OTQuMDAgQyA1ODkuNjcsNzAzLjUwIDU5OS42Nyw3MTYuMzMgNjA3LjAwLDcyNS4wMCBDIDYxNC4zMyw3MzMuNjcgNjE5LjAwLDczOC42NyA2MjcuMDAsNzQ2LjAwIEMgNjM1LjAwLDc1My4zMyA2NDYuNjcsNzYzLjAwIDY1NS4wMCw3NjkuMDAgQyA2NjMuMzMsNzc1LjAwIDY3My4wMCw3NzkuMzMgNjc3LjAwLDc4Mi4wMCBDIDY4MS4wMCw3ODQuNjcgNjc2LjMzLDc4My4xNyA2NzkuMDAsNzg1LjAwIEMgNjgxLjY3LDc4Ni44MyA2ODkuODMsNzkxLjUwIDY5My4wMCw3OTMuMDAgQyA2OTYuMTcsNzk0LjUwIDY5Ny4wMCw3OTMuNTAgNjk4LjAwLDc5NC4wMCBDIDY5OS4wMCw3OTQuNTAgNjg1LjUwLDc4OC4xNyA2OTkuMDAsNzk2LjAwIEMgNzEyLjUwLDgwMy44MyA3NjAuNTAsODMwLjgzIDc3OS4wMCw4NDEuMDAgQyA3OTcuNTAsODUxLjE3IDgwMy42Nyw4NTQuMzMgODEwLjAwLDg1Ny4wMCBDIDgxNi4zMyw4NTkuNjcgODE1LjE3LDg1Ny44MyA4MTcuMDAsODU3LjAwIEMgODE4LjgzLDg1Ni4xNyA4MjAuNTAsODU0LjMzIDgyMS4wMCw4NTIuMDAgQyA4MjEuNTAsODQ5LjY3IDgyMy4zMyw4NDkuODMgODIwLjAwLDg0My4wMCBDIDgxNi42Nyw4MzYuMTcgODA1LjY3LDgxOS42NyA4MDEuMDAsODExLjAwIEMgNzk2LjMzLDgwMi4zMyA3OTYuMTcsNzk4LjgzIDc5Mi4wMCw3OTEuMDAgQyA3ODcuODMsNzgzLjE3IDc3OC42Nyw3NjkuMDAgNzc2LjAwLDc2NC4wMCBDIDc3My4zMyw3NTkuMDAgNzc2LjUwLDc2Mi4wMCA3NzYuMDAsNzYxLjAwIEMgNzc1LjUwLDc2MC4wMCA3NzguMDAsNzY3LjMzIDc3My4wMCw3NTguMDAgQyA3NjguMDAsNzQ4LjY3IDc0OS4zMyw3MTcuMzMgNzQ2LjAwLDcwNS4wMCBDIDc0Mi42Nyw2OTIuNjcgNzUxLjUwLDY4Ny42NyA3NTMuMDAsNjg0LjAwIEMgNzU0LjUwLDY4MC4zMyA3NTMuNjcsNjg3LjAwIDc1NS4wMCw2ODMuMDAgQyA3NTYuMzMsNjc5LjAwIDc1OS42Nyw2NjQuMTcgNzYxLjAwLDY2MC4wMCBDIDc2Mi4zMyw2NTUuODMgNzYxLjE3LDY2NS4wMCA3NjMuMDAsNjU4LjAwIEMgNzY0LjgzLDY1MS4wMCA3NjkuODMsNjMxLjY3IDc3Mi4wMCw2MTguMDAgQyA3NzQuMTcsNjA0LjMzIDc3NS4zMyw1ODcuNjcgNzc2LjAwLDU3Ni4wMCBDIDc3Ni42Nyw1NjQuMzMgNzc2LjY3LDU1OS42NyA3NzYuMDAsNTQ4LjAwIEMgNzc1LjMzLDUzNi4zMyA3NzMuMzMsNTE1LjMzIDc3Mi4wMCw1MDYuMDAgQyA3NzAuNjcsNDk2LjY3IDc2OC44Myw0OTYuMzMgNzY4LjAwLDQ5Mi4wMCBDIDc2Ny4xNyw0ODcuNjcgNzY3LjY3LDQ4My4wMCA3NjcuMDAsNDgwLjAwIEMgNzY2LjMzLDQ3Ny4wMCA3NjQuNjcsNDc2LjgzIDc2NC4wMCw0NzQuMDAgQyA3NjMuMzMsNDcxLjE3IDc2My41MCw0NjUuMTcgNzYzLjAwLDQ2My4wMCBDIDc2Mi41MCw0NjAuODMgNzYzLjY3LDQ2OS4wMCA3NjEuMDAsNDYxLjAwIEMgNzU4LjMzLDQ1My4wMCA3NTMuMzMsNDMxLjE3IDc0Ny4wMCw0MTUuMDAgQyA3NDAuNjcsMzk4LjgzIDczMS4wMCwzNzguODMgNzIzLjAwLDM2NC4wMCBDIDcxNS4wMCwzNDkuMTcgNzA5LjY3LDM0MC41MCA2OTkuMDAsMzI2LjAwIEMgNjg4LjMzLDMxMS41MCA2NzEuNjcsMjkwLjUwIDY1OS4wMCwyNzcuMDAgQyA2NDYuMzMsMjYzLjUwIDYzNi4xNywyNTUuMDAgNjIzLjAwLDI0NS4wMCBDIDYwOS44MywyMzUuMDAgNTkxLjUwLDIyMy44MyA1ODAuMDAsMjE3LjAwIEMgNTY4LjUwLDIxMC4xNyA1NjEuMzMsMjA3LjAwIDU1NC4wMCwyMDQuMDAgQyA1NDYuNjcsMjAxLjAwIDUzOS42NywyMDAuMzMgNTM2LjAwLDE5OS4wMCBDIDUzMi4zMywxOTcuNjcgNTQxLjAwLDE5OC4zMyA1MzIuMDAsMTk2LjAwIEMgNTIzLjAwLDE5My42NyA0OTcuNTAsMTg3LjAwIDQ4Mi4wMCwxODUuMDAgQyA0NjYuNTAsMTgzLjAwIDQ1My42NywxODIuODMgNDM5LjAwLDE4NC4wMCBDIDQyNC4zMywxODUuMTcgNDA1LjAwLDE4OS4zMyAzOTQuMDAsMTkyLjAwIEMgMzgzLjAwLDE5NC42NyAzNzcuMTcsMTk4LjY3IDM3My4wMCwyMDAuMDAgQyAzNjguODMsMjAxLjMzIDM3MC4xNywxOTkuNTAgMzY5LjAwLDIwMC4wMCBDIDM2Ny44MywyMDAuNTAgMzY3LjUwLDIwMi4zMyAzNjYuMDAsMjAzLjAwIEMgMzY0LjUwLDIwMy42NyAzNjIuMzMsMjAzLjAwIDM2MC4wMCwyMDQuMDAgQyAzNTcuNjcsMjA1LjAwIDM1My4wMCwyMDcuNjcgMzUyLjAwLDIwOS4wMCBaIi8+PHBhdGggZD0iTSAzMTUuMDAsMjM0LjAwIEMgMzEyLjgzLDIzNS4xNyAzMTEuNjcsMjM1LjUwIDMwNy4wMCwyNDAuMDAgQyAzMDIuMzMsMjQ0LjUwIDI5My42NywyNTIuNjcgMjg3LjAwLDI2MS4wMCBDIDI4MC4zMywyNjkuMzMgMjcyLjUwLDI4MC44MyAyNjcuMDAsMjkwLjAwIEMgMjYxLjUwLDI5OS4xNyAyNTYuMTcsMzExLjAwIDI1NC4wMCwzMTYuMDAgQyAyNTEuODMsMzIxLjAwIDI1NC42NywzMTguMzMgMjU0LjAwLDMyMC4wMCBDIDI1My4zMywzMjEuNjcgMjUwLjY3LDMyNC4zMyAyNTAuMDAsMzI2LjAwIEMgMjQ5LjMzLDMyNy42NyAyNTAuNjcsMzI4LjE3IDI1MC4wMCwzMzAuMDAgQyAyNDkuMzMsMzMxLjgzIDI0OC4wMCwzMzEuMzMgMjQ2LjAwLDMzNy4wMCBDIDI0NC4wMCwzNDIuNjcgMjQwLjUwLDM1My4xNyAyMzguMDAsMzY0LjAwIEMgMjM1LjUwLDM3NC44MyAyMzIuMzMsMzgzLjgzIDIzMS4wMCw0MDIuMDAgQyAyMjkuNjcsNDIwLjE3IDIyOS41MCw0NTUuODMgMjMwLjAwLDQ3My4wMCBDIDIzMC41MCw0OTAuMTcgMjMyLjMzLDQ5NS4xNyAyMzQuMDAsNTA1LjAwIEMgMjM1LjY3LDUxNC44MyAyMzguNjcsNTI3LjE3IDI0MC4wMCw1MzIuMDAgQyAyNDEuMzMsNTM2LjgzIDI0MS41MCw1MzIuMDAgMjQyLjAwLDUzNC4wMCBDIDI0Mi41MCw1MzYuMDAgMjQyLjMzLDU0MS41MCAyNDMuMDAsNTQ0LjAwIEMgMjQzLjY3LDU0Ni41MCAyNDUuMzMsNTQ2LjUwIDI0Ni4wMCw1NDkuMDAgQyAyNDYuNjcsNTUxLjUwIDI0Ni41MCw1NTcuMTcgMjQ3LjAwLDU1OS4wMCBDIDI0Ny41MCw1NjAuODMgMjQ3LjY3LDU1Ni4wMCAyNDkuMDAsNTYwLjAwIEMgMjUwLjMzLDU2NC4wMCAyNTIuMTcsNTc1LjAwIDI1NS4wMCw1ODMuMDAgQyAyNTcuODMsNTkxLjAwIDI2NC4wMCw2MDIuODMgMjY2LjAwLDYwOC4wMCBDIDI2OC4wMCw2MTMuMTcgMjY2LjMzLDYxMi41MCAyNjcuMDAsNjE0LjAwIEMgMjY3LjY3LDYxNS41MCAyNjkuMzMsNjE1LjY3IDI3MC4wMCw2MTcuMDAgQyAyNzAuNjcsNjE4LjMzIDI2Ny41MCw2MTQuODMgMjcxLjAwLDYyMi4wMCBDIDI3NC41MCw2MjkuMTcgMjgyLjUwLDY0Ni4xNyAyOTEuMDAsNjYwLjAwIEMgMjk5LjUwLDY3My44MyAzMTMuODMsNjk0LjAwIDMyMi4wMCw3MDUuMDAgQyAzMzAuMTcsNzE2LjAwIDMzMS42Nyw3MTcuMzMgMzQwLjAwLDcyNi4wMCBDIDM0OC4zMyw3MzQuNjcgMzYxLjgzLDc0OC4zMyAzNzIuMDAsNzU3LjAwIEMgMzgyLjE3LDc2NS42NyAzOTIuMzMsNzcyLjE3IDQwMS4wMCw3NzguMDAgQyA0MDkuNjcsNzgzLjgzIDQxNC4xNyw3ODcuMDAgNDI0LjAwLDc5Mi4wMCBDIDQzMy44Myw3OTcuMDAgNDQ5LjE3LDgwMy44MyA0NjAuMDAsODA4LjAwIEMgNDcwLjgzLDgxMi4xNyA0ODIuMDAsODE1LjMzIDQ4OS4wMCw4MTcuMDAgQyA0OTYuMDAsODE4LjY3IDQ5OS4wMCw4MTcuMzMgNTAyLjAwLDgxOC4wMCBDIDUwNS4wMCw4MTguNjcgNDk4LjE3LDgyMC4wMCA1MDcuMDAsODIxLjAwIEMgNTE1LjgzLDgyMi4wMCA1NDIuMDAsODI0LjAwIDU1NS4wMCw4MjQuMDAgQyA1NjguMDAsODI0LjAwIDU3OC44Myw4MjIuMDAgNTg1LjAwLDgyMS4wMCBDIDU5MS4xNyw4MjAuMDAgNTg5LjAwLDgxOC42NyA1OTIuMDAsODE4LjAwIEMgNTk1LjAwLDgxNy4zMyA2MDAuMTcsODE3LjY3IDYwMy4wMCw4MTcuMDAgQyA2MDUuODMsODE2LjMzIDYwNi42Nyw4MTQuNjcgNjA5LjAwLDgxNC4wMCBDIDYxMS4zMyw4MTMuMzMgNjExLjE3LDgxNS4xNyA2MTcuMDAsODEzLjAwIEMgNjIyLjgzLDgxMC44MyA2MzkuNTAsODAzLjY3IDY0NC4wMCw4MDEuMDAgQyA2NDguNTAsNzk4LjMzIDY0NS41MCw3OTguNTAgNjQ0LjAwLDc5Ny4wMCBDIDY0Mi41MCw3OTUuNTAgNjM3LjE3LDc5Mi44MyA2MzUuMDAsNzkyLjAwIEMgNjMyLjgzLDc5MS4xNyA2MzIuMDAsNzkyLjUwIDYzMS4wMCw3OTIuMDAgQyA2MzAuMDAsNzkxLjUwIDYzMS4zMyw3OTAuNTAgNjI5LjAwLDc4OS4wMCBDIDYyNi42Nyw3ODcuNTAgNjIyLjUwLDc4Ni41MCA2MTcuMDAsNzgzLjAwIEMgNjExLjUwLDc3OS41MCA2MDMuNTAsNzc0LjMzIDU5Ni4wMCw3NjguMDAgQyA1ODguNTAsNzYxLjY3IDU4MS4zMyw3NTUuMzMgNTcyLjAwLDc0NS4wMCBDIDU2Mi42Nyw3MzQuNjcgNTQ5LjgzLDcyMC41MCA1NDAuMDAsNzA2LjAwIEMgNTMwLjE3LDY5MS41MCA1MjAuMTcsNjcyLjgzIDUxMy4wMCw2NTguMDAgQyA1MDUuODMsNjQzLjE3IDUwMS42Nyw2MzIuMDAgNDk3LjAwLDYxNy4wMCBDIDQ5Mi4zMyw2MDIuMDAgNDg3LjgzLDU4Mi4wMCA0ODUuMDAsNTY4LjAwIEMgNDgyLjE3LDU1NC4wMCA0ODAuODMsNTQyLjUwIDQ4MC4wMCw1MzMuMDAgQyA0NzkuMTcsNTIzLjUwIDQ4MC42Nyw1MjEuNjcgNDgwLjAwLDUxMS4wMCBDIDQ3OS4zMyw1MDAuMzMgNDc3LjMzLDQ3OC41MCA0NzYuMDAsNDY5LjAwIEMgNDc0LjY3LDQ1OS41MCA0NzIuODMsNDU4LjUwIDQ3Mi4wMCw0NTQuMDAgQyA0NzEuMTcsNDQ5LjUwIDQ3MS42Nyw0NDQuODMgNDcxLjAwLDQ0Mi4wMCBDIDQ3MC4zMyw0MzkuMTcgNDY4LjY3LDQzOS42NyA0NjguMDAsNDM3LjAwIEMgNDY3LjMzLDQzNC4zMyA0NjcuNjcsNDI4LjY3IDQ2Ny4wMCw0MjYuMDAgQyA0NjYuMzMsNDIzLjMzIDQ2NS4zMyw0MjUuNTAgNDY0LjAwLDQyMS4wMCBDIDQ2Mi42Nyw0MTYuNTAgNDYxLjY3LDQwNi4zMyA0NTkuMDAsMzk5LjAwIEMgNDU2LjMzLDM5MS42NyA0NDkuODMsMzgxLjMzIDQ0OC4wMCwzNzcuMDAgQyA0NDYuMTcsMzcyLjY3IDQ0OC42NywzNzQuNTAgNDQ4LjAwLDM3My4wMCBDIDQ0Ny4zMywzNzEuNTAgNDQ2LjgzLDM3My41MCA0NDQuMDAsMzY4LjAwIEMgNDQxLjE3LDM2Mi41MCA0MzguNTAsMzUyLjMzIDQzMS4wMCwzNDAuMDAgQyA0MjMuNTAsMzI3LjY3IDQwNy44MywzMDUuMzMgMzk5LjAwLDI5NC4wMCBDIDM5MC4xNywyODIuNjcgMzg0LjUwLDI3OC4zMyAzNzguMDAsMjcyLjAwIEMgMzcxLjUwLDI2NS42NyAzNjcuMDAsMjYxLjMzIDM2MC4wMCwyNTYuMDAgQyAzNTMuMDAsMjUwLjY3IDM0Mi42NywyNDMuODMgMzM2LjAwLDI0MC4wMCBDIDMyOS4zMywyMzYuMTcgMzIzLjUwLDIzNC4wMCAzMjAuMDAsMjMzLjAwIEMgMzE2LjUwLDIzMi4wMCAzMTcuMTcsMjMyLjgzIDMxNS4wMCwyMzQuMDAgWiIvPgo8L2c+CjxnIGZpbGw9IiNCNjhGNjgiPgo8cGF0aCBkPSJNIDIwMC4wMCw2NC4wMCBDIDE5Ni44Myw2NS4zMyAxOTMuMzMsNjguMzMgMTkyLjAwLDcyLjAwIEMgMTkwLjY3LDc1LjY3IDE5MS4xNyw4Mi42NyAxOTIuMDAsODYuMDAgQyAxOTIuODMsODkuMzMgMTkxLjE3LDgxLjgzIDE5Ny4wMCw5Mi4wMCBDIDIwMi44MywxMDIuMTcgMjE5LjUwLDEzNC4xNyAyMjcuMDAsMTQ3LjAwIEMgMjM0LjUwLDE1OS44MyAyMzcuMzMsMTYxLjAwIDI0Mi4wMCwxNjkuMDAgQyAyNDYuNjcsMTc3LjAwIDI1MS4xNywxODkuNjcgMjU1LjAwLDE5NS4wMCBDIDI1OC44MywyMDAuMzMgMjYyLjE3LDIwMC4wMCAyNjUuMDAsMjAxLjAwIEMgMjY3LjgzLDIwMi4wMCAyNjkuNTAsMjAxLjgzIDI3Mi4wMCwyMDEuMDAgQyAyNzQuNTAsMjAwLjE3IDI3OC4wMCwxOTguMzMgMjgwLjAwLDE5Ni4wMCBDIDI4Mi4wMCwxOTMuNjcgMjg0LjAwLDE5MC42NyAyODQuMDAsMTg3LjAwIEMgMjg0LjAwLDE4My4zMyAyOTAuODMsMTkzLjUwIDI4MC4wMCwxNzQuMDAgQyAyNjkuMTcsMTU0LjUwIDIzMC41MCw4OC4zMyAyMTkuMDAsNzAuMDAgQyAyMDcuNTAsNTEuNjcgMjE0LjE3LDY1LjAwIDIxMS4wMCw2NC4wMCBDIDIwNy44Myw2My4wMCAyMDMuMTcsNjIuNjcgMjAwLjAwLDY0LjAwIFoiLz48cGF0aCBkPSJNIDM1MC4wMCwyMC4wMCBDIDM0Ni44MywyMC41MCAzNDQuNTAsMjIuNjcgMzQzLjAwLDI0LjAwIEMgMzQxLjUwLDI1LjMzIDM0MS41MCwyNS4xNyAzNDEuMDAsMjguMDAgQyAzNDAuNTAsMzAuODMgMzM5LjgzLDM1LjUwIDM0MC4wMCw0MS4wMCBDIDM0MC4xNyw0Ni41MCAzNDEuMDAsNTQuODMgMzQyLjAwLDYxLjAwIEMgMzQzLjAwLDY3LjE3IDM0NS4xNyw3MS42NyAzNDYuMDAsNzguMDAgQyAzNDYuODMsODQuMzMgMzQ1LjY3LDg2LjY3IDM0Ny4wMCw5OS4wMCBDIDM0OC4zMywxMTEuMzMgMzUxLjgzLDE0Mi4wMCAzNTQuMDAsMTUyLjAwIEMgMzU2LjE3LDE2Mi4wMCAzNTguMDAsMTU3LjMzIDM2MC4wMCwxNTkuMDAgQyAzNjIuMDAsMTYwLjY3IDM2My4xNywxNjEuNjcgMzY2LjAwLDE2Mi4wMCBDIDM2OC44MywxNjIuMzMgMzc0LjAwLDE2Mi41MCAzNzcuMDAsMTYxLjAwIEMgMzgwLjAwLDE1OS41MCAzODIuNjcsMTU2LjUwIDM4NC4wMCwxNTMuMDAgQyAzODUuMzMsMTQ5LjUwIDM4NS42NywxNDYuNjcgMzg1LjAwLDE0MC4wMCBDIDM4NC4zMywxMzMuMzMgMzgwLjgzLDExOS4xNyAzODAuMDAsMTEzLjAwIEMgMzc5LjE3LDEwNi44MyAzODAuNTAsMTA2LjMzIDM4MC4wMCwxMDMuMDAgQyAzNzkuNTAsOTkuNjcgMzc4LjgzLDEwNS42NyAzNzcuMDAsOTMuMDAgQyAzNzUuMTcsODAuMzMgMzcxLjUwLDM5LjAwIDM2OS4wMCwyNy4wMCBDIDM2Ni41MCwxNS4wMCAzNjUuMTcsMjIuMTcgMzYyLjAwLDIxLjAwIEMgMzU4LjgzLDE5LjgzIDM1My4xNywxOS41MCAzNTAuMDAsMjAuMDAgWiIvPjxwYXRoIGQ9Ik0gODMuMDAsMTg4LjAwIEMgODEuODMsMTkxLjMzIDgxLjgzLDE5Ni41MCA4My4wMCwyMDAuMDAgQyA4NC4xNywyMDMuNTAgODEuMzMsMjAyLjY3IDkwLjAwLDIwOS4wMCBDIDk4LjY3LDIxNS4zMyAxMjQuMzMsMjMwLjY3IDEzNS4wMCwyMzguMDAgQyAxNDUuNjcsMjQ1LjMzIDE1MC4wMCwyNTAuMzMgMTU0LjAwLDI1My4wMCBDIDE1OC4wMCwyNTUuNjcgMTU2LjY3LDI1Mi41MCAxNTkuMDAsMjU0LjAwIEMgMTYxLjMzLDI1NS41MCAxNjQuMzMsMjU5LjUwIDE2OC4wMCwyNjIuMDAgQyAxNzEuNjcsMjY0LjUwIDE3Ny4xNywyNjcuODMgMTgxLjAwLDI2OS4wMCBDIDE4NC44MywyNzAuMTcgMTg4LjAwLDI3MC4xNyAxOTEuMDAsMjY5LjAwIEMgMTk0LjAwLDI2Ny44MyAxOTcuNTAsMjY1LjUwIDE5OS4wMCwyNjIuMDAgQyAyMDAuNTAsMjU4LjUwIDIwMC42NywyNTEuNTAgMjAwLjAwLDI0OC4wMCBDIDE5OS4zMywyNDQuNTAgMjA0LjE3LDI0Ny42NyAxOTUuMDAsMjQxLjAwIEMgMTg1LjgzLDIzNC4zMyAxNTYuNjcsMjE2LjE3IDE0NS4wMCwyMDguMDAgQyAxMzMuMzMsMTk5LjgzIDEzMi4xNywxOTYuODMgMTI1LjAwLDE5Mi4wMCBDIDExNy44MywxODcuMTcgMTA3LjgzLDE4MS4wMCAxMDIuMDAsMTc5LjAwIEMgOTYuMTcsMTc3LjAwIDkzLjE3LDE3OC41MCA5MC4wMCwxODAuMDAgQyA4Ni44MywxODEuNTAgODQuMTcsMTg0LjY3IDgzLjAwLDE4OC4wMCBaIi8+CjwvZz4KPC9zdmc+" alt="" aria-hidden="true" />
+          </div>
+          <ol class="regala-pasos" aria-label="Cómo funciona regalar un café">
+            <li><span class="regala-num" aria-hidden="true">1</span><p>Eliges el café en el menú, como siempre.</p></li>
+            <li><span class="regala-num" aria-hidden="true">2</span><p>Nos dices para quién es y le dejas unas palabras.</p></li>
+            <li><span class="regala-num" aria-hidden="true">3</span><p>Se lo entregamos a esa persona, a su dirección o para recoger a su nombre.</p></li>
+          </ol>
+          <p class="regala-cierre">Cuando lo reciba, te avisamos y puede dejarte unas palabras de gracias.</p>
+          <div id="regalar-body" class="regala-accion"></div>
+        </div>
       </section>
 
       <!-- Cuponera -->
@@ -1234,6 +1305,19 @@
          jarabe, dulzor, temperatura o hielo, con el precio en vivo -->
     <div id="vista-vars" class="hidden" role="dialog" aria-modal="true" aria-labelledby="vars-titulo">
       <div class="vars-panel" id="vars-panel"></div>
+    </div>
+
+    <!-- Vista de quien recibe un regalo: abre con #gracias=CODIGO, sin
+         cuenta. Ve de quién es y su mensaje, y deja un solo mensaje de
+         gracias tras la entrega. -->
+    <div id="vista-gracias" class="hidden" role="dialog" aria-modal="true" aria-label="Tu café de regalo">
+      <div class="gracias-wrap">
+        <div class="gracias-card">
+          <img class="gracias-grano" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NDQiIGhlaWdodD0iOTAyIiB2aWV3Qm94PSIwIDAgOTQ0IDkwMiI+Cjx0aXRsZT5DdWFsbGkgQ2Fmw6kgLSBpc290aXBvIGdyYW5vIGRlIGNhZsOpPC90aXRsZT4KPGRlc2M+R3Jhbm8gZGUgY2Fmw6kgbWFycsOzbiBvc2N1cm8gY29uIGzDrW5lYSBjZW50cmFsIGN1cnZhIGVuIG5lZ2F0aXZvIHkgdHJlcyBkZXN0ZWxsb3MgY29sb3IgY2Fmw6kgY2xhcm8uIEZvbmRvIHRyYW5zcGFyZW50ZS48L2Rlc2M+CjxnIGZpbGw9IiM0NjMzMjEiPgo8cGF0aCBkPSJNIDM1Mi4wMCwyMDkuMDAgQyAzNTEuMDAsMjEwLjMzIDM1MC4zMywyMDkuODMgMzU0LjAwLDIxMi4wMCBDIDM1Ny42NywyMTQuMTcgMzY2LjgzLDIxNy42NyAzNzQuMDAsMjIyLjAwIEMgMzgxLjE3LDIyNi4zMyAzODYuODMsMjI5LjE3IDM5Ny4wMCwyMzguMDAgQyA0MDcuMTcsMjQ2LjgzIDQyNC44MywyNjQuMTcgNDM1LjAwLDI3NS4wMCBDIDQ0NS4xNywyODUuODMgNDUwLjMzLDI5Mi4xNyA0NTguMDAsMzAzLjAwIEMgNDY1LjY3LDMxMy44MyA0NzUuNTAsMzMwLjE3IDQ4MS4wMCwzNDAuMDAgQyA0ODYuNTAsMzQ5LjgzIDQ4OC44MywzNTcuODMgNDkxLjAwLDM2Mi4wMCBDIDQ5My4xNywzNjYuMTcgNDkyLjY3LDM2MS42NyA0OTQuMDAsMzY1LjAwIEMgNDk1LjMzLDM2OC4zMyA0OTcuNjcsMzc4LjgzIDQ5OS4wMCwzODIuMDAgQyA1MDAuMzMsMzg1LjE3IDUwMS4zMywzODIuMzMgNTAyLjAwLDM4NC4wMCBDIDUwMi42NywzODUuNjcgNTAxLjY3LDM4OC4wMCA1MDMuMDAsMzkyLjAwIEMgNTA0LjMzLDM5Ni4wMCA1MDguNjcsNDAzLjUwIDUxMC4wMCw0MDguMDAgQyA1MTEuMzMsNDEyLjUwIDUxMC4zMyw0MTYuMzMgNTExLjAwLDQxOS4wMCBDIDUxMS42Nyw0MjEuNjcgNTEyLjgzLDQxOS44MyA1MTQuMDAsNDI0LjAwIEMgNTE1LjE3LDQyOC4xNyA1MTcuMDAsNDM3LjUwIDUxOC4wMCw0NDQuMDAgQyA1MTkuMDAsNDUwLjUwIDUxOS4zMyw0NTkuMTcgNTIwLjAwLDQ2My4wMCBDIDUyMC42Nyw0NjYuODMgNTIwLjgzLDQ1My42NyA1MjIuMDAsNDY3LjAwIEMgNTIzLjE3LDQ4MC4zMyA1MjQuMTcsNTIwLjgzIDUyNy4wMCw1NDMuMDAgQyA1MjkuODMsNTY1LjE3IDUzNi42Nyw1OTAuMTcgNTM5LjAwLDYwMC4wMCBDIDU0MS4zMyw2MDkuODMgNTM5LjAwLDU5Ni4wMCA1NDEuMDAsNjAyLjAwIEMgNTQzLjAwLDYwOC4wMCA1NDkuMDAsNjMwLjE3IDU1MS4wMCw2MzYuMDAgQyA1NTMuMDAsNjQxLjgzIDU1MC4zMyw2MzEuNjcgNTUzLjAwLDYzNy4wMCBDIDU1NS42Nyw2NDIuMzMgNTYyLjAwLDY1OC41MCA1NjcuMDAsNjY4LjAwIEMgNTcyLjAwLDY3Ny41MCA1NzYuMzMsNjg0LjUwIDU4My4wMCw2OTQuMDAgQyA1ODkuNjcsNzAzLjUwIDU5OS42Nyw3MTYuMzMgNjA3LjAwLDcyNS4wMCBDIDYxNC4zMyw3MzMuNjcgNjE5LjAwLDczOC42NyA2MjcuMDAsNzQ2LjAwIEMgNjM1LjAwLDc1My4zMyA2NDYuNjcsNzYzLjAwIDY1NS4wMCw3NjkuMDAgQyA2NjMuMzMsNzc1LjAwIDY3My4wMCw3NzkuMzMgNjc3LjAwLDc4Mi4wMCBDIDY4MS4wMCw3ODQuNjcgNjc2LjMzLDc4My4xNyA2NzkuMDAsNzg1LjAwIEMgNjgxLjY3LDc4Ni44MyA2ODkuODMsNzkxLjUwIDY5My4wMCw3OTMuMDAgQyA2OTYuMTcsNzk0LjUwIDY5Ny4wMCw3OTMuNTAgNjk4LjAwLDc5NC4wMCBDIDY5OS4wMCw3OTQuNTAgNjg1LjUwLDc4OC4xNyA2OTkuMDAsNzk2LjAwIEMgNzEyLjUwLDgwMy44MyA3NjAuNTAsODMwLjgzIDc3OS4wMCw4NDEuMDAgQyA3OTcuNTAsODUxLjE3IDgwMy42Nyw4NTQuMzMgODEwLjAwLDg1Ny4wMCBDIDgxNi4zMyw4NTkuNjcgODE1LjE3LDg1Ny44MyA4MTcuMDAsODU3LjAwIEMgODE4LjgzLDg1Ni4xNyA4MjAuNTAsODU0LjMzIDgyMS4wMCw4NTIuMDAgQyA4MjEuNTAsODQ5LjY3IDgyMy4zMyw4NDkuODMgODIwLjAwLDg0My4wMCBDIDgxNi42Nyw4MzYuMTcgODA1LjY3LDgxOS42NyA4MDEuMDAsODExLjAwIEMgNzk2LjMzLDgwMi4zMyA3OTYuMTcsNzk4LjgzIDc5Mi4wMCw3OTEuMDAgQyA3ODcuODMsNzgzLjE3IDc3OC42Nyw3NjkuMDAgNzc2LjAwLDc2NC4wMCBDIDc3My4zMyw3NTkuMDAgNzc2LjUwLDc2Mi4wMCA3NzYuMDAsNzYxLjAwIEMgNzc1LjUwLDc2MC4wMCA3NzguMDAsNzY3LjMzIDc3My4wMCw3NTguMDAgQyA3NjguMDAsNzQ4LjY3IDc0OS4zMyw3MTcuMzMgNzQ2LjAwLDcwNS4wMCBDIDc0Mi42Nyw2OTIuNjcgNzUxLjUwLDY4Ny42NyA3NTMuMDAsNjg0LjAwIEMgNzU0LjUwLDY4MC4zMyA3NTMuNjcsNjg3LjAwIDc1NS4wMCw2ODMuMDAgQyA3NTYuMzMsNjc5LjAwIDc1OS42Nyw2NjQuMTcgNzYxLjAwLDY2MC4wMCBDIDc2Mi4zMyw2NTUuODMgNzYxLjE3LDY2NS4wMCA3NjMuMDAsNjU4LjAwIEMgNzY0LjgzLDY1MS4wMCA3NjkuODMsNjMxLjY3IDc3Mi4wMCw2MTguMDAgQyA3NzQuMTcsNjA0LjMzIDc3NS4zMyw1ODcuNjcgNzc2LjAwLDU3Ni4wMCBDIDc3Ni42Nyw1NjQuMzMgNzc2LjY3LDU1OS42NyA3NzYuMDAsNTQ4LjAwIEMgNzc1LjMzLDUzNi4zMyA3NzMuMzMsNTE1LjMzIDc3Mi4wMCw1MDYuMDAgQyA3NzAuNjcsNDk2LjY3IDc2OC44Myw0OTYuMzMgNzY4LjAwLDQ5Mi4wMCBDIDc2Ny4xNyw0ODcuNjcgNzY3LjY3LDQ4My4wMCA3NjcuMDAsNDgwLjAwIEMgNzY2LjMzLDQ3Ny4wMCA3NjQuNjcsNDc2LjgzIDc2NC4wMCw0NzQuMDAgQyA3NjMuMzMsNDcxLjE3IDc2My41MCw0NjUuMTcgNzYzLjAwLDQ2My4wMCBDIDc2Mi41MCw0NjAuODMgNzYzLjY3LDQ2OS4wMCA3NjEuMDAsNDYxLjAwIEMgNzU4LjMzLDQ1My4wMCA3NTMuMzMsNDMxLjE3IDc0Ny4wMCw0MTUuMDAgQyA3NDAuNjcsMzk4LjgzIDczMS4wMCwzNzguODMgNzIzLjAwLDM2NC4wMCBDIDcxNS4wMCwzNDkuMTcgNzA5LjY3LDM0MC41MCA2OTkuMDAsMzI2LjAwIEMgNjg4LjMzLDMxMS41MCA2NzEuNjcsMjkwLjUwIDY1OS4wMCwyNzcuMDAgQyA2NDYuMzMsMjYzLjUwIDYzNi4xNywyNTUuMDAgNjIzLjAwLDI0NS4wMCBDIDYwOS44MywyMzUuMDAgNTkxLjUwLDIyMy44MyA1ODAuMDAsMjE3LjAwIEMgNTY4LjUwLDIxMC4xNyA1NjEuMzMsMjA3LjAwIDU1NC4wMCwyMDQuMDAgQyA1NDYuNjcsMjAxLjAwIDUzOS42NywyMDAuMzMgNTM2LjAwLDE5OS4wMCBDIDUzMi4zMywxOTcuNjcgNTQxLjAwLDE5OC4zMyA1MzIuMDAsMTk2LjAwIEMgNTIzLjAwLDE5My42NyA0OTcuNTAsMTg3LjAwIDQ4Mi4wMCwxODUuMDAgQyA0NjYuNTAsMTgzLjAwIDQ1My42NywxODIuODMgNDM5LjAwLDE4NC4wMCBDIDQyNC4zMywxODUuMTcgNDA1LjAwLDE4OS4zMyAzOTQuMDAsMTkyLjAwIEMgMzgzLjAwLDE5NC42NyAzNzcuMTcsMTk4LjY3IDM3My4wMCwyMDAuMDAgQyAzNjguODMsMjAxLjMzIDM3MC4xNywxOTkuNTAgMzY5LjAwLDIwMC4wMCBDIDM2Ny44MywyMDAuNTAgMzY3LjUwLDIwMi4zMyAzNjYuMDAsMjAzLjAwIEMgMzY0LjUwLDIwMy42NyAzNjIuMzMsMjAzLjAwIDM2MC4wMCwyMDQuMDAgQyAzNTcuNjcsMjA1LjAwIDM1My4wMCwyMDcuNjcgMzUyLjAwLDIwOS4wMCBaIi8+PHBhdGggZD0iTSAzMTUuMDAsMjM0LjAwIEMgMzEyLjgzLDIzNS4xNyAzMTEuNjcsMjM1LjUwIDMwNy4wMCwyNDAuMDAgQyAzMDIuMzMsMjQ0LjUwIDI5My42NywyNTIuNjcgMjg3LjAwLDI2MS4wMCBDIDI4MC4zMywyNjkuMzMgMjcyLjUwLDI4MC44MyAyNjcuMDAsMjkwLjAwIEMgMjYxLjUwLDI5OS4xNyAyNTYuMTcsMzExLjAwIDI1NC4wMCwzMTYuMDAgQyAyNTEuODMsMzIxLjAwIDI1NC42NywzMTguMzMgMjU0LjAwLDMyMC4wMCBDIDI1My4zMywzMjEuNjcgMjUwLjY3LDMyNC4zMyAyNTAuMDAsMzI2LjAwIEMgMjQ5LjMzLDMyNy42NyAyNTAuNjcsMzI4LjE3IDI1MC4wMCwzMzAuMDAgQyAyNDkuMzMsMzMxLjgzIDI0OC4wMCwzMzEuMzMgMjQ2LjAwLDMzNy4wMCBDIDI0NC4wMCwzNDIuNjcgMjQwLjUwLDM1My4xNyAyMzguMDAsMzY0LjAwIEMgMjM1LjUwLDM3NC44MyAyMzIuMzMsMzgzLjgzIDIzMS4wMCw0MDIuMDAgQyAyMjkuNjcsNDIwLjE3IDIyOS41MCw0NTUuODMgMjMwLjAwLDQ3My4wMCBDIDIzMC41MCw0OTAuMTcgMjMyLjMzLDQ5NS4xNyAyMzQuMDAsNTA1LjAwIEMgMjM1LjY3LDUxNC44MyAyMzguNjcsNTI3LjE3IDI0MC4wMCw1MzIuMDAgQyAyNDEuMzMsNTM2LjgzIDI0MS41MCw1MzIuMDAgMjQyLjAwLDUzNC4wMCBDIDI0Mi41MCw1MzYuMDAgMjQyLjMzLDU0MS41MCAyNDMuMDAsNTQ0LjAwIEMgMjQzLjY3LDU0Ni41MCAyNDUuMzMsNTQ2LjUwIDI0Ni4wMCw1NDkuMDAgQyAyNDYuNjcsNTUxLjUwIDI0Ni41MCw1NTcuMTcgMjQ3LjAwLDU1OS4wMCBDIDI0Ny41MCw1NjAuODMgMjQ3LjY3LDU1Ni4wMCAyNDkuMDAsNTYwLjAwIEMgMjUwLjMzLDU2NC4wMCAyNTIuMTcsNTc1LjAwIDI1NS4wMCw1ODMuMDAgQyAyNTcuODMsNTkxLjAwIDI2NC4wMCw2MDIuODMgMjY2LjAwLDYwOC4wMCBDIDI2OC4wMCw2MTMuMTcgMjY2LjMzLDYxMi41MCAyNjcuMDAsNjE0LjAwIEMgMjY3LjY3LDYxNS41MCAyNjkuMzMsNjE1LjY3IDI3MC4wMCw2MTcuMDAgQyAyNzAuNjcsNjE4LjMzIDI2Ny41MCw2MTQuODMgMjcxLjAwLDYyMi4wMCBDIDI3NC41MCw2MjkuMTcgMjgyLjUwLDY0Ni4xNyAyOTEuMDAsNjYwLjAwIEMgMjk5LjUwLDY3My44MyAzMTMuODMsNjk0LjAwIDMyMi4wMCw3MDUuMDAgQyAzMzAuMTcsNzE2LjAwIDMzMS42Nyw3MTcuMzMgMzQwLjAwLDcyNi4wMCBDIDM0OC4zMyw3MzQuNjcgMzYxLjgzLDc0OC4zMyAzNzIuMDAsNzU3LjAwIEMgMzgyLjE3LDc2NS42NyAzOTIuMzMsNzcyLjE3IDQwMS4wMCw3NzguMDAgQyA0MDkuNjcsNzgzLjgzIDQxNC4xNyw3ODcuMDAgNDI0LjAwLDc5Mi4wMCBDIDQzMy44Myw3OTcuMDAgNDQ5LjE3LDgwMy44MyA0NjAuMDAsODA4LjAwIEMgNDcwLjgzLDgxMi4xNyA0ODIuMDAsODE1LjMzIDQ4OS4wMCw4MTcuMDAgQyA0OTYuMDAsODE4LjY3IDQ5OS4wMCw4MTcuMzMgNTAyLjAwLDgxOC4wMCBDIDUwNS4wMCw4MTguNjcgNDk4LjE3LDgyMC4wMCA1MDcuMDAsODIxLjAwIEMgNTE1LjgzLDgyMi4wMCA1NDIuMDAsODI0LjAwIDU1NS4wMCw4MjQuMDAgQyA1NjguMDAsODI0LjAwIDU3OC44Myw4MjIuMDAgNTg1LjAwLDgyMS4wMCBDIDU5MS4xNyw4MjAuMDAgNTg5LjAwLDgxOC42NyA1OTIuMDAsODE4LjAwIEMgNTk1LjAwLDgxNy4zMyA2MDAuMTcsODE3LjY3IDYwMy4wMCw4MTcuMDAgQyA2MDUuODMsODE2LjMzIDYwNi42Nyw4MTQuNjcgNjA5LjAwLDgxNC4wMCBDIDYxMS4zMyw4MTMuMzMgNjExLjE3LDgxNS4xNyA2MTcuMDAsODEzLjAwIEMgNjIyLjgzLDgxMC44MyA2MzkuNTAsODAzLjY3IDY0NC4wMCw4MDEuMDAgQyA2NDguNTAsNzk4LjMzIDY0NS41MCw3OTguNTAgNjQ0LjAwLDc5Ny4wMCBDIDY0Mi41MCw3OTUuNTAgNjM3LjE3LDc5Mi44MyA2MzUuMDAsNzkyLjAwIEMgNjMyLjgzLDc5MS4xNyA2MzIuMDAsNzkyLjUwIDYzMS4wMCw3OTIuMDAgQyA2MzAuMDAsNzkxLjUwIDYzMS4zMyw3OTAuNTAgNjI5LjAwLDc4OS4wMCBDIDYyNi42Nyw3ODcuNTAgNjIyLjUwLDc4Ni41MCA2MTcuMDAsNzgzLjAwIEMgNjExLjUwLDc3OS41MCA2MDMuNTAsNzc0LjMzIDU5Ni4wMCw3NjguMDAgQyA1ODguNTAsNzYxLjY3IDU4MS4zMyw3NTUuMzMgNTcyLjAwLDc0NS4wMCBDIDU2Mi42Nyw3MzQuNjcgNTQ5LjgzLDcyMC41MCA1NDAuMDAsNzA2LjAwIEMgNTMwLjE3LDY5MS41MCA1MjAuMTcsNjcyLjgzIDUxMy4wMCw2NTguMDAgQyA1MDUuODMsNjQzLjE3IDUwMS42Nyw2MzIuMDAgNDk3LjAwLDYxNy4wMCBDIDQ5Mi4zMyw2MDIuMDAgNDg3LjgzLDU4Mi4wMCA0ODUuMDAsNTY4LjAwIEMgNDgyLjE3LDU1NC4wMCA0ODAuODMsNTQyLjUwIDQ4MC4wMCw1MzMuMDAgQyA0NzkuMTcsNTIzLjUwIDQ4MC42Nyw1MjEuNjcgNDgwLjAwLDUxMS4wMCBDIDQ3OS4zMyw1MDAuMzMgNDc3LjMzLDQ3OC41MCA0NzYuMDAsNDY5LjAwIEMgNDc0LjY3LDQ1OS41MCA0NzIuODMsNDU4LjUwIDQ3Mi4wMCw0NTQuMDAgQyA0NzEuMTcsNDQ5LjUwIDQ3MS42Nyw0NDQuODMgNDcxLjAwLDQ0Mi4wMCBDIDQ3MC4zMyw0MzkuMTcgNDY4LjY3LDQzOS42NyA0NjguMDAsNDM3LjAwIEMgNDY3LjMzLDQzNC4zMyA0NjcuNjcsNDI4LjY3IDQ2Ny4wMCw0MjYuMDAgQyA0NjYuMzMsNDIzLjMzIDQ2NS4zMyw0MjUuNTAgNDY0LjAwLDQyMS4wMCBDIDQ2Mi42Nyw0MTYuNTAgNDYxLjY3LDQwNi4zMyA0NTkuMDAsMzk5LjAwIEMgNDU2LjMzLDM5MS42NyA0NDkuODMsMzgxLjMzIDQ0OC4wMCwzNzcuMDAgQyA0NDYuMTcsMzcyLjY3IDQ0OC42NywzNzQuNTAgNDQ4LjAwLDM3My4wMCBDIDQ0Ny4zMywzNzEuNTAgNDQ2LjgzLDM3My41MCA0NDQuMDAsMzY4LjAwIEMgNDQxLjE3LDM2Mi41MCA0MzguNTAsMzUyLjMzIDQzMS4wMCwzNDAuMDAgQyA0MjMuNTAsMzI3LjY3IDQwNy44MywzMDUuMzMgMzk5LjAwLDI5NC4wMCBDIDM5MC4xNywyODIuNjcgMzg0LjUwLDI3OC4zMyAzNzguMDAsMjcyLjAwIEMgMzcxLjUwLDI2NS42NyAzNjcuMDAsMjYxLjMzIDM2MC4wMCwyNTYuMDAgQyAzNTMuMDAsMjUwLjY3IDM0Mi42NywyNDMuODMgMzM2LjAwLDI0MC4wMCBDIDMyOS4zMywyMzYuMTcgMzIzLjUwLDIzNC4wMCAzMjAuMDAsMjMzLjAwIEMgMzE2LjUwLDIzMi4wMCAzMTcuMTcsMjMyLjgzIDMxNS4wMCwyMzQuMDAgWiIvPgo8L2c+CjxnIGZpbGw9IiNCNjhGNjgiPgo8cGF0aCBkPSJNIDIwMC4wMCw2NC4wMCBDIDE5Ni44Myw2NS4zMyAxOTMuMzMsNjguMzMgMTkyLjAwLDcyLjAwIEMgMTkwLjY3LDc1LjY3IDE5MS4xNyw4Mi42NyAxOTIuMDAsODYuMDAgQyAxOTIuODMsODkuMzMgMTkxLjE3LDgxLjgzIDE5Ny4wMCw5Mi4wMCBDIDIwMi44MywxMDIuMTcgMjE5LjUwLDEzNC4xNyAyMjcuMDAsMTQ3LjAwIEMgMjM0LjUwLDE1OS44MyAyMzcuMzMsMTYxLjAwIDI0Mi4wMCwxNjkuMDAgQyAyNDYuNjcsMTc3LjAwIDI1MS4xNywxODkuNjcgMjU1LjAwLDE5NS4wMCBDIDI1OC44MywyMDAuMzMgMjYyLjE3LDIwMC4wMCAyNjUuMDAsMjAxLjAwIEMgMjY3LjgzLDIwMi4wMCAyNjkuNTAsMjAxLjgzIDI3Mi4wMCwyMDEuMDAgQyAyNzQuNTAsMjAwLjE3IDI3OC4wMCwxOTguMzMgMjgwLjAwLDE5Ni4wMCBDIDI4Mi4wMCwxOTMuNjcgMjg0LjAwLDE5MC42NyAyODQuMDAsMTg3LjAwIEMgMjg0LjAwLDE4My4zMyAyOTAuODMsMTkzLjUwIDI4MC4wMCwxNzQuMDAgQyAyNjkuMTcsMTU0LjUwIDIzMC41MCw4OC4zMyAyMTkuMDAsNzAuMDAgQyAyMDcuNTAsNTEuNjcgMjE0LjE3LDY1LjAwIDIxMS4wMCw2NC4wMCBDIDIwNy44Myw2My4wMCAyMDMuMTcsNjIuNjcgMjAwLjAwLDY0LjAwIFoiLz48cGF0aCBkPSJNIDM1MC4wMCwyMC4wMCBDIDM0Ni44MywyMC41MCAzNDQuNTAsMjIuNjcgMzQzLjAwLDI0LjAwIEMgMzQxLjUwLDI1LjMzIDM0MS41MCwyNS4xNyAzNDEuMDAsMjguMDAgQyAzNDAuNTAsMzAuODMgMzM5LjgzLDM1LjUwIDM0MC4wMCw0MS4wMCBDIDM0MC4xNyw0Ni41MCAzNDEuMDAsNTQuODMgMzQyLjAwLDYxLjAwIEMgMzQzLjAwLDY3LjE3IDM0NS4xNyw3MS42NyAzNDYuMDAsNzguMDAgQyAzNDYuODMsODQuMzMgMzQ1LjY3LDg2LjY3IDM0Ny4wMCw5OS4wMCBDIDM0OC4zMywxMTEuMzMgMzUxLjgzLDE0Mi4wMCAzNTQuMDAsMTUyLjAwIEMgMzU2LjE3LDE2Mi4wMCAzNTguMDAsMTU3LjMzIDM2MC4wMCwxNTkuMDAgQyAzNjIuMDAsMTYwLjY3IDM2My4xNywxNjEuNjcgMzY2LjAwLDE2Mi4wMCBDIDM2OC44MywxNjIuMzMgMzc0LjAwLDE2Mi41MCAzNzcuMDAsMTYxLjAwIEMgMzgwLjAwLDE1OS41MCAzODIuNjcsMTU2LjUwIDM4NC4wMCwxNTMuMDAgQyAzODUuMzMsMTQ5LjUwIDM4NS42NywxNDYuNjcgMzg1LjAwLDE0MC4wMCBDIDM4NC4zMywxMzMuMzMgMzgwLjgzLDExOS4xNyAzODAuMDAsMTEzLjAwIEMgMzc5LjE3LDEwNi44MyAzODAuNTAsMTA2LjMzIDM4MC4wMCwxMDMuMDAgQyAzNzkuNTAsOTkuNjcgMzc4LjgzLDEwNS42NyAzNzcuMDAsOTMuMDAgQyAzNzUuMTcsODAuMzMgMzcxLjUwLDM5LjAwIDM2OS4wMCwyNy4wMCBDIDM2Ni41MCwxNS4wMCAzNjUuMTcsMjIuMTcgMzYyLjAwLDIxLjAwIEMgMzU4LjgzLDE5LjgzIDM1My4xNywxOS41MCAzNTAuMDAsMjAuMDAgWiIvPjxwYXRoIGQ9Ik0gODMuMDAsMTg4LjAwIEMgODEuODMsMTkxLjMzIDgxLjgzLDE5Ni41MCA4My4wMCwyMDAuMDAgQyA4NC4xNywyMDMuNTAgODEuMzMsMjAyLjY3IDkwLjAwLDIwOS4wMCBDIDk4LjY3LDIxNS4zMyAxMjQuMzMsMjMwLjY3IDEzNS4wMCwyMzguMDAgQyAxNDUuNjcsMjQ1LjMzIDE1MC4wMCwyNTAuMzMgMTU0LjAwLDI1My4wMCBDIDE1OC4wMCwyNTUuNjcgMTU2LjY3LDI1Mi41MCAxNTkuMDAsMjU0LjAwIEMgMTYxLjMzLDI1NS41MCAxNjQuMzMsMjU5LjUwIDE2OC4wMCwyNjIuMDAgQyAxNzEuNjcsMjY0LjUwIDE3Ny4xNywyNjcuODMgMTgxLjAwLDI2OS4wMCBDIDE4NC44MywyNzAuMTcgMTg4LjAwLDI3MC4xNyAxOTEuMDAsMjY5LjAwIEMgMTk0LjAwLDI2Ny44MyAxOTcuNTAsMjY1LjUwIDE5OS4wMCwyNjIuMDAgQyAyMDAuNTAsMjU4LjUwIDIwMC42NywyNTEuNTAgMjAwLjAwLDI0OC4wMCBDIDE5OS4zMywyNDQuNTAgMjA0LjE3LDI0Ny42NyAxOTUuMDAsMjQxLjAwIEMgMTg1LjgzLDIzNC4zMyAxNTYuNjcsMjE2LjE3IDE0NS4wMCwyMDguMDAgQyAxMzMuMzMsMTk5LjgzIDEzMi4xNywxOTYuODMgMTI1LjAwLDE5Mi4wMCBDIDExNy44MywxODcuMTcgMTA3LjgzLDE4MS4wMCAxMDIuMDAsMTc5LjAwIEMgOTYuMTcsMTc3LjAwIDkzLjE3LDE3OC41MCA5MC4wMCwxODAuMDAgQyA4Ni44MywxODEuNTAgODQuMTcsMTg0LjY3IDgzLjAwLDE4OC4wMCBaIi8+CjwvZz4KPC9zdmc+" alt="" aria-hidden="true" />
+          <div id="gracias-body"><p class="gracias-de" role="status">Abriendo tu regalo…</p></div>
+        </div>
+        <p class="gracias-volver"><button type="button" class="btn btn-outline btn-sm" id="btn-gracias-volver">Ver Cualli</button></p>
+      </div>
     </div>
 
     <!-- Vista limpia del ticket del pedido, lista para imprimir -->
@@ -2899,6 +2983,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       // destinatario de arriba (regaloParaTxt y compañía); lo único
       // propio es su carrito, separado del de “Para mí”.
       var regaloUsarGratis = false;  // en modo regalo, el café gratis solo entra si el cliente lo elige
+      var avisoRegaloSeccion = false; // el invitado tocó “Regalar un café” en la sección: aviso corto de cuenta
+      var agradecimientos = {};      // pedido_id -> { entregado_en, mensaje, agradecido_en } de mis regalos entregados
+      var codigosRegalo = {};        // pedido_id -> código de gracias (solo remitente o equipo; en memoria, nunca guardado)
+      var codigosRegaloIntentados = {}; // pedidos cuyo código ya se pidió: si la RPC aún no existe no se reintenta en cada render
       var busquedaCajero = "", resultadoCajero = null;
       var busquedaFolioAdmin = "";   // texto del buscador por folio del panel de dueño (se conserva entre recargas del panel)
       var busquedaFolioEquipo = "";  // texto del buscador por folio de los paneles de barista y cajero
@@ -3259,7 +3347,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           propina: prop, total: (p && p.total != null && isFinite(totalServidor)) ? totalServidor : subtotal - descuentoMonto + prop,
           entrega: entregaTexto(p || {}, conDireccion),
           cobrado: !!(p && p.cobrado),
-          esRegalo: !!(p && p.es_regalo), regaloPara: String((p && p.regalo_para) || "").trim()
+          esRegalo: !!(p && p.es_regalo), regaloPara: String((p && p.regalo_para) || "").trim(),
+          regaloCodigo: (p && p.es_regalo) ? String(opts.regaloCodigo || codigosRegalo[p.id] || "") : ""
         };
       }
       function ticketHtml(p, opts) {
@@ -3287,7 +3376,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           '<div class="ticket-sep"></div>' + filas +
           '<div class="ticket-sep"></div>' + items +
           '<div class="ticket-sep"></div>' + totales +
-          '<div class="ticket-sep"></div>' +
+          '<div class="ticket-sep"></div>' + ticketGraciasHtml(d) +
+          (d.esRegalo && d.regaloCodigo ? '<div class="ticket-sep"></div>' : "") +
           '<p class="ticket-gracias">¡Gracias por tu pedido!</p><p class="ticket-frase">Que te sigan pasando cosas buenas.</p><p class="ticket-lema">Cuéntanos algo bueno.</p>' +
           '</article></div>';
       }
@@ -3298,6 +3388,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         vista.classList.remove("hidden");
         document.body.classList.add("imprimiendo-ticket");
         vista.scrollTop = 0;
+        // Regalo sin código en memoria: se pide y el ticket se
+        // repinta con su QR si llega y sigue abierto en este pedido.
+        if (p.es_regalo && p.id && !codigosRegalo[p.id]) {
+          cargarCodigoRegalo(p.id).then(function (codigo) {
+            if (codigo && !vista.classList.contains("hidden")) box.innerHTML = ticketHtml(p, opts);
+          });
+        }
       }
       function cerrarTicket() {
         var vista = $("vista-ticket");
@@ -3312,6 +3409,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
       function enlazarBotonesTicket(contenedor, lista, optsFn) {
         if (!contenedor) return;
+        // Los regalos de la lista traen su código de gracias para
+        // ticket y paneles; sin RPC todavía, no pasa nada.
+        cargarCodigosRegaloDeLista(lista);
         Array.prototype.forEach.call(contenedor.querySelectorAll("[data-ticket]"), function (b) {
           b.addEventListener("click", function () {
             var id = b.getAttribute("data-ticket");
@@ -3362,6 +3462,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           '<div class="ticket-sep"></div>' + filas +
           '<div class="ticket-sep"></div>' + items +
           '<div class="ticket-sep"></div>' + cobro +
+          (d.esRegalo && d.regaloCodigo ? '<div class="ticket-sep"></div>' + ticketGraciasHtml(d) : "") +
           '</article></div>';
       }
       function abrirTicketEntrega(p) {
@@ -3371,12 +3472,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         vista.classList.remove("hidden");
         document.body.classList.add("imprimiendo-ticket");
         vista.scrollTop = 0;
+        if (p.es_regalo && p.id && !codigosRegalo[p.id]) {
+          cargarCodigoRegalo(p.id).then(function (codigo) {
+            if (codigo && !vista.classList.contains("hidden")) box.innerHTML = ticketEntregaHtml(p);
+          });
+        }
       }
       function botonTicketEntregaHtml(id) {
         return '<button type="button" class="toggle-btn" data-ticket-entrega="' + esc(id) + '">Imprimir ticket</button>';
       }
       function enlazarBotonesTicketEntrega(contenedor, lista) {
         if (!contenedor) return;
+        cargarCodigosRegaloDeLista(lista);
         Array.prototype.forEach.call(contenedor.querySelectorAll("[data-ticket-entrega]"), function (b) {
           b.addEventListener("click", function () {
             var p = (lista || []).find(function (x) { return String(x.id) === String(b.getAttribute("data-ticket-entrega")); });
@@ -3482,7 +3589,113 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (pagador) h += '<div class="meta">Lo paga: <strong>' + esc(pagador) + '</strong> (a quien lo recibe no se le cobra)</div>';
         if (rel) h += '<div class="meta">Parentesco: ' + esc(rel) + '</div>';
         if (msg) h += '<div class="meta">Mensaje para la persona: “' + esc(msg) + '”</div>';
+        // Código de gracias para el vaso o la entrega: el hueco se
+        // llena al llegar de la RPC (cargarCodigosRegalo); si aún no
+        // existe en la base, queda vacío y el panel sigue igual.
+        if (p.id) h += '<div class="regalo-codigo-box" data-regalo-codigo="' + esc(p.id) + '"></div>';
         return h;
+      }
+      /* ---------- Agradecimiento del regalo ----------
+         Al confirmarse un regalo la base genera su código; va en el
+         ticket y en la vista del equipo (QR para el vaso o la
+         entrega) y quien lo recibe abre #gracias=CODIGO sin cuenta
+         para dejar un solo mensaje de gracias tras la entrega. Al
+         marcarse entregado, el remitente ve “Ya lo recibió” y el
+         mensaje en Mis pedidos. Todo degrada amable si las RPC aún
+         no existen en la base: sin código en el ticket, sin aviso en
+         Mis pedidos y sin romper pedidos ni paneles. */
+      function normalizarCodigoRegalo(c) {
+        return String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+      }
+      function codigoRegaloBonito(c) {
+        var limpio = normalizarCodigoRegalo(c);
+        return limpio.replace(/(.{4})(?=.)/g, "$1-");
+      }
+      function urlGracias(codigo) {
+        return "https://okikoyo.github.io/Cualli/#gracias=" + encodeURIComponent(normalizarCodigoRegalo(codigo));
+      }
+      // Bloque código/QR para ticket, paneles y confirmación. Sin
+      // datos del remitente más allá de lo que ya trae el ticket.
+      function regaloCodigoHtml(codigo) {
+        var limpio = normalizarCodigoRegalo(codigo);
+        if (!limpio) return "";
+        var qr = qrSvg(urlGracias(limpio));
+        return '<div class="regalo-codigo">' +
+          (qr ? '<span class="rc-qr" aria-hidden="true">' + qr + '</span>' : "") +
+          '<span><p class="rc-titulo">Código de gracias</p>' +
+          '<p class="rc-codigo">' + esc(codigoRegaloBonito(limpio)) + '</p>' +
+          '<p class="rc-txt">Va en el vaso o en la entrega: quien lo recibe escanea y deja unas palabras de gracias.</p></span></div>';
+      }
+      function ticketGraciasHtml(d) {
+        if (!d.esRegalo || !d.regaloCodigo) return "";
+        var qr = qrSvg(urlGracias(d.regaloCodigo));
+        return '<div class="ticket-gracias-box">' +
+          '<p class="rc-titulo">Código de gracias</p>' +
+          (qr ? '<span class="rc-qr" aria-hidden="true">' + qr + '</span>' : "") +
+          '<p class="rc-codigo">' + esc(codigoRegaloBonito(d.regaloCodigo)) + '</p>' +
+          '<p class="rc-txt">Para el vaso o la entrega: quien lo recibe escanea y deja unas palabras de gracias.</p></div>';
+      }
+      // Llena los huecos [data-regalo-codigo] ya pintados (paneles)
+      // con lo que haya en memoria.
+      function pintarCodigosRegalo() {
+        Array.prototype.forEach.call(document.querySelectorAll("[data-regalo-codigo]"), function (nodo) {
+          var codigo = codigosRegalo[nodo.getAttribute("data-regalo-codigo")];
+          if (codigo && !nodo.innerHTML) nodo.innerHTML = regaloCodigoHtml(codigo);
+        });
+      }
+      // Pide los códigos de una lista de pedidos (solo regalos, solo
+      // los que faltan y no se intentaron). Remitente o equipo; la
+      // base decide. Si la RPC aún no existe, silencio y a seguir.
+      function cargarCodigosRegaloDeLista(lista) {
+        if (!cliente || !lista || !lista.length) return Promise.resolve();
+        var ids = [];
+        lista.forEach(function (p) {
+          if (p && p.es_regalo && p.id && !codigosRegalo[p.id] && !codigosRegaloIntentados[p.id]) ids.push(p.id);
+        });
+        pintarCodigosRegalo();
+        if (!ids.length) return Promise.resolve();
+        ids.forEach(function (id) { codigosRegaloIntentados[id] = true; });
+        return sb("rpc/cualli_regalos_codigos", { method: "POST", body: { p_pedido_ids: ids } })
+          .then(function (mapa) {
+            if (mapa && typeof mapa === "object") {
+              Object.keys(mapa).forEach(function (id) {
+                if (mapa[id]) codigosRegalo[id] = String(mapa[id]);
+              });
+            }
+            pintarCodigosRegalo();
+          })
+          .catch(function () { /* sin RPC todavía: ticket y paneles como siempre */ });
+      }
+      function cargarCodigoRegalo(pedidoId) {
+        if (!pedidoId || codigosRegalo[pedidoId]) return Promise.resolve(codigosRegalo[pedidoId] || "");
+        return cargarCodigosRegaloDeLista([{ id: pedidoId, es_regalo: true }])
+          .then(function () { return codigosRegalo[pedidoId] || ""; });
+      }
+      // “Ya lo recibió” y el mensaje, para Mis pedidos del remitente.
+      function cargarAgradecimientos() {
+        if (!cliente || soyEquipoSoloTrabajo()) { agradecimientos = {}; return Promise.resolve(); }
+        return sb("rpc/cualli_mis_agradecimientos", { method: "POST", body: {} })
+          .then(function (rows) {
+            var mapa = {};
+            (Array.isArray(rows) ? rows : []).forEach(function (r) {
+              if (r && r.pedido_id) mapa[r.pedido_id] = r;
+            });
+            agradecimientos = mapa;
+            renderMisPedidos();
+          })
+          .catch(function () { /* sin RPC todavía: Mis pedidos como siempre */ });
+      }
+      function agradecimientoHtml(p) {
+        if (!p || !p.es_regalo) return "";
+        var ag = agradecimientos[p.id];
+        if (p.estado !== "entregado" && !(ag && ag.entregado_en)) return "";
+        var para = String(p.regalo_para || "").trim();
+        var h = '<div class="regalo-gracias"><p class="rg-titulo">Ya lo recibió' +
+          (para ? " " + esc(para) : "") + '.</p>';
+        if (ag && ag.mensaje) {
+          h += '<p class="rg-mensaje">Te dejó unas palabras: “' + esc(ag.mensaje) + '”</p>';
+        }
+        return h + '</div>';
       }
       function rolCorto(r) { var x = ROLES.find(function (y) { return y.id === r; }); return x ? x.corto : r; }
       function rolLabel(r) { var x = ROLES.find(function (y) { return y.id === r; }); return x ? x.label : r; }
@@ -4344,7 +4557,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         intencionPanel = false;
         vaciarGuardadoCarritoCuenta();
         segDetener();
-        cliente = null; misPedidos = []; misPedidosTab = "curso"; misCodigos = []; misNoticias = []; resultadoCajero = null; busquedaCajero = ""; busquedaFolioAdmin = ""; busquedaFolioEquipo = ""; busquedaFolioReparto = ""; repartidoresLista = []; repartoAviso = ""; cajeroListosConocidos = null; cupCaidaPendiente = null; cupSellosPrevios = null; carritos = { mio: [], regalo: [] }; carrito = carritos.mio; modoPedido = "mio"; avisoRegaloInvitado = false; propinasPorModo = { mio: "", regalo: "" }; propinaTexto = ""; guardarCarrito(); regaloUsarGratis = false; regaloCafeGratis = "Espresso"; regaloParaTxt = ""; regaloRelacionTxt = ""; regaloMensajeTxt = ""; regaloDireccionTxt = ""; regaloModoEntrega = "envio";
+        cliente = null; misPedidos = []; misPedidosTab = "curso"; misCodigos = []; misNoticias = []; resultadoCajero = null; busquedaCajero = ""; busquedaFolioAdmin = ""; busquedaFolioEquipo = ""; busquedaFolioReparto = ""; repartidoresLista = []; repartoAviso = ""; cajeroListosConocidos = null; cupCaidaPendiente = null; cupSellosPrevios = null; carritos = { mio: [], regalo: [] }; carrito = carritos.mio; modoPedido = "mio"; avisoRegaloInvitado = false; avisoRegaloSeccion = false; agradecimientos = {}; codigosRegalo = {}; codigosRegaloIntentados = {}; propinasPorModo = { mio: "", regalo: "" }; propinaTexto = ""; guardarCarrito(); regaloUsarGratis = false; regaloCafeGratis = "Espresso"; regaloParaTxt = ""; regaloRelacionTxt = ""; regaloMensajeTxt = ""; regaloDireccionTxt = ""; regaloModoEntrega = "envio";
         renderNav(); renderCuenta(); renderNoticiaForm(); renderPedirForm(); renderMisPedidos(); renderCuponera(); renderPaneles(); renderEventoForm(); renderMenuSeccion(); renderCanjeCodigo(); canjeMsg("");
         cargarReacciones();
         if (vistaActual === "panel") mostrarVista("principal", true);
@@ -4394,8 +4607,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
       /* ----- Segundo factor: desafío al entrar ----- */
       function listarFactores() {
+        // Supabase Auth no lista factores en GET factors: vienen
+        // en el campo factors del usuario (GET user), cada uno
+        // con id, factor_type y status.
         return authApi("user", null, "GET").then(function (data) {
-          return (data && Array.isArray(data.factors)) ? data.factors : [];
+          return Array.isArray(data && data.factors) ? data.factors : [];
         });
       }
       function desafiarYVerificar(factorId, codigo) {
@@ -5143,7 +5359,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       function cargarMisPedidos() {
         if (!cliente) { misPedidos = []; segDetener(); return Promise.resolve(); }
         return sb("pedidos?select=id,folio,cafe,cantidad,direccion_envio,modo_entrega,es_regalo,regalo_para,regalo_relacion,regalo_mensaje,descuento,propina,detalle_precios,estado,cobrado,noticia_id,creado_en,productos_total,reserva_estado,reserva_expira_en,requiere_pago_anticipado,pago_anticipado_estado,pago_anticipado_metodo,pago_anticipado_referencia,pago_anticipado_verificado_en,sellos_otorgados,gratis_canjeado&cliente_id=eq." + cliente.id + "&order=creado_en.desc&limit=50")
-          .then(function (rows) { misPedidos = rows || []; renderNav(); renderMisPedidos(); renderPedirForm(); renderCuponera(); segProgramar(); })
+          .then(function (rows) { misPedidos = rows || []; renderNav(); renderMisPedidos(); renderPedirForm(); renderCuponera(); segProgramar(); cargarAgradecimientos(); })
           .catch(function () { misPedidos = []; });
       }
       /* ---------- Seguimiento del pedido (solo con cuenta) ----------
@@ -5263,6 +5479,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
               segActualizarDom();
               if (huboCancelado) renderCuponera();
               renderMisPedidos();
+              // Un regalo recién entregado: “Ya lo recibió” y, si
+              // ya hay palabras de gracias, el mensaje.
+              if (huboCierre) cargarAgradecimientos();
             }
             if (!segHayActivos()) segDetener();
           })
@@ -5574,6 +5793,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       // se normaliza a la vista que sí corresponde.
       function rutaDesdeHash() {
         var h = window.location.hash || "";
+        // Enlace de quien recibe un regalo: se abre sin cuenta sobre
+        // cualquier vista; al salir del hash se cierra sola.
+        if (/^#gracias=/.test(h)) { abrirGraciasDesdeHash(); return; }
+        cerrarVistaGracias(true);
         if (h === "#admin" || h === "#equipo") mostrarVista("panel", true);
         else if (h === "#cuenta") mostrarVista("cuenta", true);
         else if (h === "#evento") mostrarVista("eventos", true);
@@ -7420,6 +7643,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
               '<p style="margin-top:0.25rem;color:rgba(255,244,220,0.9)">Tu cuponera lleva ' + cup.sellos + (cup.sellos === 1 ? " bebida acumulada." : " bebidas acumuladas.") + '</p>' +
               (segP && !pagoPendienteConf ? '<div class="seg-en-confirmacion">' + seguimientoHtml(segP, true) + '</div>' : "") +
               (segP ? '<div style="margin-top:0.875rem;border-top:1px solid rgba(255,244,220,0.35);padding-top:0.875rem"><button type="button" class="btn btn-sol btn-sm" id="btn-ticket-confirmacion">Imprimir ticket</button></div>' : "") +
+              (esRegalo ? '<div class="regalo-codigo-box" id="regalo-codigo-confirmacion"></div>' : "") +
               (esRegalo ? '<div style="margin-top:0.875rem;border-top:1px solid rgba(255,244,220,0.35);padding-top:0.875rem"><button type="button" class="btn btn-sol btn-sm" id="btn-compartir-regalo">Compartir en el muro</button><p id="pedido-share-msg" role="status" style="margin:0.5rem 0 0;color:rgba(255,244,220,0.92)"></p></div>' : "") +
               '</div>';
             renderModoPedido();
@@ -7438,6 +7662,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           });
           var btnCompartirRegalo = $("btn-compartir-regalo");
           if (btnCompartirRegalo) btnCompartirRegalo.addEventListener("click", compartirCafeRegalado);
+          // Código de gracias del regalo recién confirmado: también
+          // va en su ticket y en la vista del equipo. Sin RPC
+          // todavía, la confirmación queda como siempre.
+          if (esRegalo && segP && segP.id) {
+            cargarCodigoRegalo(segP.id).then(function (codigo) {
+              var hueco = $("regalo-codigo-confirmacion");
+              if (codigo && hueco) hueco.innerHTML = regaloCodigoHtml(codigo);
+            });
+          }
           if (!cupAntes.siguienteGratis && cup.siguienteGratis) lanzarCelebracion();
           else if (completoElQuinto(cupAntes, cup)) lanzarMiniCelebracion();
           btn.disabled = false; btn.textContent = esModoRegalo ? "Confirmar regalo" : "Confirmar pedido directo";
@@ -7478,6 +7711,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             (p.cobrado ? ' <span class="chip">Cobrado</span>' : "") +
             '</span><time class="when">' + esc(formatFecha(p.creado_en)) + '</time>' +
             '<span style="flex:1 1 100%;margin-top:0.625rem">' + botonTicketHtml(p.id, "btn btn-outline btn-sm") + '</span>' +
+            agradecimientoHtml(p) +
             // El seguimiento solo va en el pedido activo (todavía no
             // entregado ni cancelado); el historial queda como siempre.
             (segEsActivo(p) ? seguimientoHtml(p, false) : "") +
@@ -7497,21 +7731,185 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         enlazarBotonesTicket(box, misPedidos, function () { return { conDireccion: true }; });
       }
 
-      /* ---------- Regala un café: entrada corta (solo con sesión) ---------- */
-      // La sección ya no trae formulario: lleva a Pedir en modo
-      // “Para regalar”, con el mismo menú de siempre.
+      /* ---------- Regala un café: explicación y entrada ---------- */
+      // La sección explica en tres pasos y lleva a Pedir en modo
+      // “Para regalar”, con el mismo menú de siempre. Se ve también
+      // como invitado; al intentar regalar sale el aviso corto de
+      // cuenta. El equipo Solo trabajo no la ve como cliente.
       function renderRegalar() {
         var sec = $("regalar"), box = $("regalar-body");
         if (!sec || !box) return;
-        if (!cliente || soyEquipoSoloTrabajo()) { sec.classList.add("hidden"); box.innerHTML = ""; return; }
+        if (soyEquipoSoloTrabajo()) { sec.classList.add("hidden"); box.innerHTML = ""; return; }
         sec.classList.remove("hidden");
-        box.innerHTML = '<button type="button" class="btn btn-cacao" id="btn-ir-regalar">Regalar un café</button>';
+        box.innerHTML = '<button type="button" class="btn btn-cacao regala-btn" id="btn-ir-regalar">Regalar un café</button>' +
+          (avisoRegaloSeccion && !cliente
+            ? '<p class="regala-aviso" role="status">Para regalar necesitas tu cuenta. <a href="#cuenta" style="font-weight:700;text-decoration:underline;text-underline-offset:4px">Inicia sesión o regístrate</a></p>'
+            : "");
         $("btn-ir-regalar").addEventListener("click", function () {
+          if (!cliente) {
+            avisoRegaloSeccion = true;
+            avisoRegaloInvitado = true;
+            renderPedirForm();
+            var b = $("btn-ir-regalar");
+            if (b) b.focus({ preventScroll: true });
+            return;
+          }
+          avisoRegaloSeccion = false;
           cambiarModoPedido("regalo");
           var destino = $("pedir");
           if (destino) destino.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
           if (location.hash !== "#pedir") history.pushState(null, "", "#pedir");
         });
+      }
+
+      /* ---------- Quien recibe: #gracias=CODIGO, sin cuenta ---------- */
+      var graciasTokenActual = "";
+      function abrirGraciasDesdeHash() {
+        var m = /^#gracias=([A-Za-z0-9_-]+)/.exec(window.location.hash || "");
+        if (!m) return false;
+        abrirVistaGracias(m[1]);
+        return true;
+      }
+      function cerrarVistaGracias(sinHash) {
+        var vista = $("vista-gracias");
+        if (vista) vista.classList.add("hidden");
+        graciasTokenActual = "";
+        if (!sinHash && /^#gracias=/.test(window.location.hash || "")) {
+          try { history.pushState(null, "", "#inicio"); } catch (e) { /* sin historial disponible */ }
+          mostrarVista("principal", true);
+          window.scrollTo(0, 0);
+        }
+      }
+      function graciasMensajeHtml(titulo, texto) {
+        return '<h2 class="gracias-titulo">' + esc(titulo) + '</h2>' +
+          '<p class="gracias-de" role="status">' + esc(texto) + '</p>';
+      }
+      function abrirVistaGracias(tokenCrudo) {
+        var vista = $("vista-gracias"), box = $("gracias-body");
+        if (!vista || !box) return;
+        var token = normalizarCodigoRegalo(tokenCrudo);
+        graciasTokenActual = token;
+        vista.classList.remove("hidden");
+        vista.scrollTop = 0;
+        if (!/^[A-Z0-9]{20}$/.test(token)) {
+          box.innerHTML = graciasMensajeHtml("Este enlace no es válido",
+            "Revisa el código de tu vaso o de tu entrega y vuelve a intentarlo.");
+          return;
+        }
+        box.innerHTML = '<p class="gracias-de" role="status">Abriendo tu regalo…</p>';
+        sb("rpc/cualli_regalo_gracias_ver", { method: "POST", body: { p_token: token } })
+          .then(function (datos) {
+            if (graciasTokenActual !== token) return;
+            if (!datos || datos.ok !== true) {
+              box.innerHTML = graciasMensajeHtml("Este enlace no es válido o ya venció",
+                "Si tu café ya llegó, disfrútalo: era para ti.");
+              return;
+            }
+            renderVistaGracias(datos, token);
+          })
+          .catch(function (err) {
+            if (graciasTokenActual !== token) return;
+            var limite = mensajeLimiteCualli(err);
+            if (limite) {
+              box.innerHTML = graciasMensajeHtml("Espera un momento", limite);
+            } else if (err && (err.status === 404 || (err.data && err.data.code === "PGRST202"))) {
+              // La RPC aún no existe en la base: degradación amable.
+              box.innerHTML = graciasMensajeHtml("Todavía no podemos abrir este enlace",
+                "Tu café sigue siendo tuyo: disfrútalo y vuelve a intentarlo más tarde.");
+            } else {
+              box.innerHTML = graciasMensajeHtml("No pudimos abrir tu regalo",
+                "Revisa tu conexión y vuelve a abrir el enlace.");
+            }
+          });
+      }
+      function renderVistaGracias(datos, token) {
+        var box = $("gracias-body");
+        if (!box) return;
+        var de = String(datos.de || "").trim();
+        var para = String(datos.para || "").trim();
+        var mensaje = String(datos.mensaje || "").trim();
+        var cafe = String(datos.cafe || "").trim();
+        var h = '<h2 class="gracias-titulo">Te regalaron un café</h2>';
+        h += '<p class="gracias-de">' + (para ? esc(para) + ", este café es para ti" : "Este café es para ti") +
+          (de ? ", de parte de <strong>" + esc(de) + "</strong>" : "") + '.</p>';
+        if (mensaje) h += '<p class="gracias-mensaje">“' + esc(mensaje) + '”</p>';
+        if (cafe) h += '<p class="gracias-cafe">' + esc(cafe) + '</p>';
+        if (datos.ya_agradecio) {
+          h += '<p class="note note-sol" role="status" style="margin-top:1.5rem">Ya dejaste tus palabras de gracias. ¡Que te sigan pasando cosas buenas!</p>';
+          box.innerHTML = h;
+          return;
+        }
+        if (datos.estado === "cancelado") {
+          h += '<p class="note note-soft" role="status" style="margin-top:1.5rem">Este regalo ya no va en camino. Si crees que es un error, pregúntanos en Cualli.</p>';
+          box.innerHTML = h;
+          return;
+        }
+        if (!datos.puede_agradecer) {
+          h += '<p class="note note-soft" role="status" style="margin-top:1.5rem">Cuando recibas tu café, vuelve a este enlace para dejar unas palabras de gracias' +
+            (de ? " a " + esc(de) : "") + '.</p>';
+          box.innerHTML = h;
+          return;
+        }
+        h += '<form id="form-gracias" style="margin-top:1.5rem">' +
+          '<label class="label" for="gracias-texto">Deja unas palabras de gracias' + (de ? " para " + esc(de) : "") + '</label>' +
+          '<textarea id="gracias-texto" class="input" rows="3" maxlength="280" placeholder="Gracias por el café…"></textarea>' +
+          '<p class="gracias-contador"><span id="gracias-contador">0</span> / 280</p>' +
+          '<p class="err hidden" id="err-gracias" role="alert"></p>' +
+          '<button type="submit" class="btn btn-cacao regala-btn" id="btn-gracias" style="margin-top:0.75rem">Enviar mis palabras</button>' +
+          '</form>';
+        box.innerHTML = h;
+        var texto = $("gracias-texto"), contador = $("gracias-contador");
+        if (texto && contador) {
+          texto.addEventListener("input", function () { contador.textContent = String(texto.value.length); });
+        }
+        var form = $("form-gracias");
+        if (form) form.addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          enviarGracias(token, de);
+        });
+      }
+      function motivoGraciasTexto(motivo) {
+        if (motivo === "ya_agradecio") return "Ya dejaste tus palabras de gracias. ¡Que te sigan pasando cosas buenas!";
+        if (motivo === "no_entregado") return "Todavía no llega tu café. Cuando lo recibas, vuelve a este enlace.";
+        if (motivo === "cancelado") return "Este regalo ya no va en camino. Si crees que es un error, pregúntanos en Cualli.";
+        if (motivo === "caducado" || motivo === "invalido") return "Este enlace no es válido o ya venció.";
+        if (motivo === "intentos") return "Van varios intentos con este enlace. Pídenos ayuda en Cualli.";
+        if (motivo === "vacio") return "Escribe unas palabras antes de enviarlas.";
+        if (motivo === "largo") return "Que sean cortitas: hasta 280 caracteres.";
+        if (motivo === "enlace") return "Sin enlaces ni código: solo tus palabras.";
+        return "No pudimos enviar tus palabras. Inténtalo de nuevo.";
+      }
+      function enviarGracias(token, de) {
+        var texto = $("gracias-texto"), err = $("err-gracias"), btn = $("btn-gracias");
+        var mensaje = String(texto ? texto.value : "").trim();
+        function mostrarError(t) {
+          if (err) { err.textContent = t; err.classList.remove("hidden"); }
+        }
+        if (!mensaje) { mostrarError(motivoGraciasTexto("vacio")); return; }
+        if (mensaje.length > 280) { mostrarError(motivoGraciasTexto("largo")); return; }
+        if (/[<>]/.test(mensaje) || /(https?:\/\/|www\.|[a-z0-9-]+\.(com|mx|net|org|io|co|me|info|xyz|site|online|link|app|dev|gob|edu)([/:?#\s]|$))/i.test(mensaje)) {
+          mostrarError(motivoGraciasTexto("enlace"));
+          return;
+        }
+        if (err) err.classList.add("hidden");
+        if (btn) { btn.disabled = true; btn.textContent = "Enviando…"; }
+        sb("rpc/cualli_regalo_gracias_enviar", { method: "POST", body: { p_token: token, p_mensaje: mensaje } })
+          .then(function (res) {
+            if (graciasTokenActual !== token) return;
+            var box = $("gracias-body");
+            if (res && res.ok === true) {
+              if (box) box.innerHTML = graciasMensajeHtml("¡Gracias!",
+                "Tus palabras ya van" + (de ? " para " + de : "") + ". Que te sigan pasando cosas buenas.");
+              return;
+            }
+            mostrarError(motivoGraciasTexto(res && res.motivo));
+            if (btn) { btn.disabled = false; btn.textContent = "Enviar mis palabras"; }
+          })
+          .catch(function (e) {
+            if (graciasTokenActual !== token) return;
+            mostrarError(mensajeLimiteCualli(e) || "No pudimos enviar tus palabras. Revisa tu conexión e inténtalo de nuevo.");
+            if (btn) { btn.disabled = false; btn.textContent = "Enviar mis palabras"; }
+          });
       }
 
       /* ---------- Cuponera ---------- */
@@ -10663,7 +11061,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (!soyRepartidor()) { vaciarPaneles(); if (vistaActual === "panel") mostrarVista(mfaPendiente ? "cuenta" : "principal", true); return; }
         var box = $("equipo-body");
         box.innerHTML = '<h2 class="font-display" style="font-size:1.875rem;font-weight:800;margin:0">Panel de repartidor</h2><p class="mt-4 muted">Cargando tus entregas…</p>';
-        var url = "pedidos?select=id,folio,cafe,cantidad,direccion_envio,modo_entrega,es_regalo,descuento,propina,detalle_precios,estado,cobrado,reparto_iniciado_en,creado_en,cliente_id,invitado_nombre,invitado_telefono,productos_total,reserva_estado,reserva_expira_en,requiere_pago_anticipado,pago_anticipado_estado,pago_anticipado_metodo,pago_anticipado_referencia,pago_anticipado_verificado_en,clientes!pedidos_cliente_id_fkey(nombre,telefono)&repartidor_id=eq." + cliente.id + "&order=creado_en.desc&limit=100";
+        var url = "pedidos?select=id,folio,cafe,cantidad,direccion_envio,modo_entrega,es_regalo,regalo_para,descuento,propina,detalle_precios,estado,cobrado,reparto_iniciado_en,creado_en,cliente_id,invitado_nombre,invitado_telefono,productos_total,reserva_estado,reserva_expira_en,requiere_pago_anticipado,pago_anticipado_estado,pago_anticipado_metodo,pago_anticipado_referencia,pago_anticipado_verificado_en,clientes!pedidos_cliente_id_fkey(nombre,telefono)&repartidor_id=eq." + cliente.id + "&order=creado_en.desc&limit=100";
         sb(url).then(function (pedidos) { return cargarContactosPedidos(pedidos || []); }).then(function (pedidos) {
           if (!soyRepartidor()) { vaciarPaneles(); return; }
           pedidos = pedidos || [];
@@ -10686,6 +11084,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 detallePanelHtml(p) +
                 '<div class="meta">' + (p.cobrado ? "<strong>Pagado</strong>" : (p.es_regalo ? "<strong>Es un regalo: no cobrar a quien lo recibe.</strong> Lo paga el cliente (" + dinero2(d.total) + ")." : "Total a cobrar: <strong>" + dinero2(d.total) + "</strong>")) + '</div>' +
                 reservaPagoDetalleHtml(p) +
+                (p.es_regalo ? '<div class="regalo-codigo-box" data-regalo-codigo="' + esc(p.id) + '"></div>' : "") +
                 '<div class="meta">' + esc(formatFecha(p.creado_en)) + '</div></div>' +
                 '<div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap">' +
                 (p.estado === "en_camino" ? '<button type="button" class="toggle-btn" data-entregado-reparto="' + esc(p.id) + '"' + (pagoAnticipadoPendiente(p) ? ' disabled title="Pago anticipado pendiente"' : "") + '>Marcar entregado</button>' : "") +
@@ -10914,18 +11313,23 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       $("form-canje").addEventListener("submit", onCanjearCodigo);
       $("btn-vi-volver").addEventListener("click", cerrarVistaImprimir);
       $("btn-ticket-volver").addEventListener("click", cerrarTicket);
+      $("btn-gracias-volver").addEventListener("click", function () { cerrarVistaGracias(false); });
       // La hoja de variables se cierra tocando fuera de ella o con Escape.
       $("vista-vars").addEventListener("click", function (ev) {
         if (ev.target === $("vista-vars")) cerrarVars();
       });
       document.addEventListener("keydown", function (ev) {
         if (ev.key === "Escape" && varsEstado) cerrarVars();
+        else if (ev.key === "Escape" && graciasTokenActual) cerrarVistaGracias(false);
       });
       // El QR de la tarjetita abre el portal con #codigo=XXXXXXXX: el
       // código queda guardado para prellenar el campo de canje (con
       // sesión) y la página baja sola hasta la cuponera.
       var mCodigo = /^#codigo=([A-Za-z0-9]+)/.exec(window.location.hash || "");
       if (mCodigo) codigoDesdeUrl = mCodigo[1].toUpperCase();
+      // Enlace de agradecimiento de un regalo: se abre de inmediato,
+      // sin cuenta y sin esperar a la sesión guardada.
+      abrirGraciasDesdeHash();
       renderNav();
       // Regreso de un enlace de correo (recuperación o
       // confirmación): se detecta antes que cualquier otra ruta y
