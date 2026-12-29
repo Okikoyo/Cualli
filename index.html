@@ -9147,6 +9147,26 @@
         var r = repartidoresLista.find(function (x) { return String(x.id) === String(p.repartidor_id); });
         return r ? r.nombre : "";
       }
+      // Contacto mínimo por pedido desde la RPC acotada por rol:
+      // barista solo nombre de hoy, repartidor nombre y teléfono de
+      // sus asignadas. Si la RPC aún no existe (antes del SQL), se
+      // conserva lo que traiga el embed de clientes.
+      function cargarContactosPedidos(pedidos) {
+        if (!pedidos || !pedidos.length) return Promise.resolve(pedidos || []);
+        return sb("rpc/cualli_contactos_pedidos", { method: "POST", body: {} })
+          .then(function (rows) {
+            var mapa = {};
+            (rows || []).forEach(function (r) { if (r && r.pedido_id) mapa[String(r.pedido_id)] = r; });
+            pedidos.forEach(function (p) {
+              var c = mapa[String(p.id)];
+              if (!c) return;
+              var cli = p.clientes || {};
+              p.clientes = { nombre: c.nombre || cli.nombre || "", correo: cli.correo || "", telefono: c.telefono || cli.telefono || "" };
+            });
+            return pedidos;
+          })
+          .catch(function () { return pedidos; });
+      }
       /* ---------- Panel del repartidor ----------
          Solo sus entregas asignadas de hoy (repartidor_id = su id).
          La consulta pide del cliente únicamente nombre y teléfono:
@@ -9157,7 +9177,7 @@
         var box = $("equipo-body");
         box.innerHTML = '<h2 class="font-display" style="font-size:1.875rem;font-weight:800;margin:0">Panel de repartidor</h2><p class="mt-4 muted">Cargando tus entregas…</p>';
         var url = "pedidos?select=id,folio,cafe,cantidad,direccion_envio,modo_entrega,es_regalo,descuento,propina,detalle_precios,estado,cobrado,reparto_iniciado_en,creado_en,cliente_id,invitado_nombre,invitado_telefono,productos_total,reserva_estado,reserva_expira_en,requiere_pago_anticipado,pago_anticipado_estado,pago_anticipado_metodo,pago_anticipado_referencia,pago_anticipado_verificado_en,clientes!pedidos_cliente_id_fkey(nombre,telefono)&repartidor_id=eq." + cliente.id + "&order=creado_en.desc&limit=100";
-        sb(url).then(function (pedidos) {
+        sb(url).then(function (pedidos) { return cargarContactosPedidos(pedidos || []); }).then(function (pedidos) {
           pedidos = pedidos || [];
           panelFirmaPedidos = firmaPedidosPanel(pedidos);
           var hoy = pedidos.filter(function (p) { return esHoy(p.reparto_iniciado_en || p.creado_en); });
@@ -9215,15 +9235,24 @@
         if (soyRepartidor()) { cargarPanelRepartidor(); return; }
         var esBarista = soyBarista();
         box.innerHTML = '<h2 class="font-display" style="font-size:1.875rem;font-weight:800;margin:0">Panel de ' + esc(rolCorto(cliente.rol).toLowerCase()) + '</h2><p class="mt-4 muted">Cargando pedidos…</p>';
-        var url = "pedidos?select=id,folio,cafe,cantidad,direccion_envio,modo_entrega,es_regalo,regalo_para,regalo_relacion,regalo_mensaje,descuento,propina,detalle_precios,estado,cobrado,repartidor_id,reparto_iniciado_en,creado_en,cliente_id,invitado_nombre,invitado_telefono,productos_total,reserva_estado,reserva_expira_en,requiere_pago_anticipado,pago_anticipado_estado,pago_anticipado_metodo,pago_anticipado_referencia,pago_anticipado_verificado_en,noticias(texto,tipo),clientes!pedidos_cliente_id_fkey(nombre,correo,telefono)&order=creado_en.desc&limit=100";
+        // El barista no pide correo ni teléfono del cliente: solo el
+        // nombre para el ticket, y tras el cierre RLS ese nombre llega
+        // por la RPC de contactos acotada. El cajero sí los necesita.
+        var embedCliente = esBarista
+          ? "clientes!pedidos_cliente_id_fkey(nombre)"
+          : "clientes!pedidos_cliente_id_fkey(nombre,correo,telefono)";
+        var url = "pedidos?select=id,folio,cafe,cantidad,direccion_envio,modo_entrega,es_regalo,regalo_para,regalo_relacion,regalo_mensaje,descuento,propina,detalle_precios,estado,cobrado,repartidor_id,reparto_iniciado_en,creado_en,cliente_id,invitado_nombre,invitado_telefono,productos_total,reserva_estado,reserva_expira_en,requiere_pago_anticipado,pago_anticipado_estado,pago_anticipado_metodo,pago_anticipado_referencia,pago_anticipado_verificado_en,noticias(texto,tipo)," + embedCliente + "&order=creado_en.desc&limit=100";
         // El cajero lee la lista de repartidores (solo id y nombre)
         // para asignar el reparto de los pedidos listos; el barista
         // también la lee, para mostrar quién lleva cada reparto que
-        // ya va en camino.
+        // ya va en camino. Va por RPC acotada; antes del SQL se cae
+        // a la lectura anterior de clientes.
         var promRepartidores = (esBarista || soyCajero())
-          ? sb("clientes?select=id,nombre&rol=eq.repartidor&order=nombre.asc").catch(function () { return []; })
+          ? sb("rpc/cualli_repartidores", { method: "POST", body: {} })
+              .catch(function () { return sb("clientes?select=id,nombre&rol=eq.repartidor&order=nombre.asc"); })
+              .catch(function () { return []; })
           : Promise.resolve([]);
-        Promise.all([sb(url), promRepartidores]).then(function (res) {
+        Promise.all([sb(url).then(function (ps) { return cargarContactosPedidos(ps || []); }), promRepartidores]).then(function (res) {
           var pedidos = res[0] || [];
           repartidoresLista = res[1] || [];
           panelFirmaPedidos = firmaPedidosPanel(pedidos);
