@@ -2169,6 +2169,8 @@
         var codigo = codigoErrorCualli(err);
         if (codigo === "CUALLI_AGOTADO") return "Algo de tu pedido se agotó mientras pedías. Revisa el menú y vuelve a intentarlo.";
         if (codigo === "CUALLI_DESCUENTO_NO_APLICA") return "El descuento de tu buena noticia ya no aplica a este pedido. Revísalo y vuelve a intentarlo.";
+        if (codigo === "CUALLI_GRATIS_NO_APLICA") return "Tu café gratis ya no está disponible; revisa tu cuponera.";
+        if (codigo === "CUALLI_PRODUCTO_INVALIDO") return "Algo de tu pedido ya no está en la carta; revisa el menú.";
         if (codigo === "CUALLI_EQUIPO_NO_PIDE") return "Tu cuenta es del equipo: los pedidos se levantan desde una cuenta de cliente.";
         if (codigo === "CUALLI_DETALLE_INVALIDO") return "No pudimos leer tu pedido. Revisa lo que elegiste y vuelve a intentarlo.";
         if (codigo === "CUALLI_PAGO_ANTICIPADO_REQUERIDO") return "Este pedido se prepara con el pago anticipado verificado. En cuanto se verifique, lo preparamos.";
@@ -2196,7 +2198,11 @@
       // correo con lo enviado más lo que devolvió la RPC.
       function pedidoLocalDesdeRpc(body, respuesta) {
         var r = respuesta || {};
-        var detalle = detallePreciosParaRpc(body && body.detalle_precios);
+        // La base suma: si la RPC devuelve detalle y totales, esos
+        // son la verdad para confirmación y ticket; la suma del
+        // navegador solo fue vista previa.
+        var detalle = (r.detalle_precios && r.detalle_precios.length)
+          ? r.detalle_precios : detallePreciosParaRpc(body && body.detalle_precios);
         return {
           id: r.id || "",
           folio: r.folio || "",
@@ -2215,8 +2221,13 @@
           regalo_para: body.regalo_para || null,
           regalo_relacion: body.regalo_relacion || null,
           regalo_mensaje: body.regalo_mensaje || null,
-          descuento: Number(body.descuento) || 0,
-          propina: Number(body.propina) || 0,
+          descuento: r.descuento != null ? Number(r.descuento) || 0 : Number(body.descuento) || 0,
+          subtotal: r.subtotal != null ? Number(r.subtotal) : null,
+          descuento_monto: r.descuento_monto != null ? Number(r.descuento_monto) : null,
+          total: r.total != null ? Number(r.total) : null,
+          moneda: r.moneda || "MXN",
+          sellos_otorgados: r.sellos_otorgados != null ? Number(r.sellos_otorgados) : null,
+          propina: r.propina != null ? Number(r.propina) || 0 : Number(body.propina) || 0,
           noticia_id: body.noticia_id || null,
           detalle_precios: detalle,
           invitado_nombre: body.invitado_nombre || null,
@@ -3150,12 +3161,19 @@
         }
         var prop = Number(p && p.propina);
         if (!isFinite(prop) || prop < 0) prop = 0;
+        // Totales guardados por el servidor mandan sobre cualquier
+        // recálculo local; pedidos viejos sin total siguen igual.
+        var totalServidor = Number(p && p.total);
+        if (p && p.total != null && isFinite(totalServidor)) {
+          if (p.subtotal != null && isFinite(Number(p.subtotal))) subtotal = Number(p.subtotal);
+          if (p.descuento_monto != null && isFinite(Number(p.descuento_monto))) descuentoMonto = Number(p.descuento_monto);
+        }
         return {
           folio: ticketFolio(p), fechaIso: (p && p.creado_en) || "", fecha: ticketFechaTexto(p && p.creado_en),
           clienteNombre: nombre, clienteContacto: "",
           items: items, subtotal: subtotal,
           descuentoPct: pctDesc, descuentoMonto: descuentoMonto,
-          propina: prop, total: subtotal - descuentoMonto + prop,
+          propina: prop, total: (p && p.total != null && isFinite(totalServidor)) ? totalServidor : subtotal - descuentoMonto + prop,
           entrega: entregaTexto(p || {}, conDireccion),
           cobrado: !!(p && p.cobrado),
           esRegalo: !!(p && p.es_regalo), regaloPara: String((p && p.regalo_para) || "").trim()
