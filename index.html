@@ -945,7 +945,7 @@
          y un solo radio (1rem) en toda la vista. En móvil cada fila
          de la tabla se apila con su etiqueta, sin scroll lateral. */
       #vista-cotizacion { position: fixed; inset: 0; z-index: 97; background: var(--masa); color: var(--cacao); overflow-y: auto; padding: 1.5rem 1rem calc(3rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
-      .cotiz-wrap { max-width: 62rem; margin: 0 auto; }
+      .cotiz-wrap { max-width: 66rem; margin: 0 auto; }
       .cotiz-card { background: var(--surface); border: 2px solid var(--cacao); border-radius: 1rem; padding: 1.5rem; }
       @media (min-width: 640px) { .cotiz-card { padding: 2rem; } }
       .cotiz-head { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; justify-content: space-between; border-bottom: 3px solid var(--cempasuchil); padding-bottom: 1rem; }
@@ -993,28 +993,57 @@
         .cotiz-texto--cierre { min-height: 16rem; }
       }
       .cotiz-texto:focus { border-color: var(--cafetal); outline: 3px solid rgba(47,107,79,0.28); outline-offset: 1px; }
+      /* Aviso de cierre por inactividad y mensaje tras el cierre:
+         tarjeta fija abajo, sin bloquear la página, por encima de
+         las vistas de cotización e impresión. */
+      .aviso-inactividad { position: fixed; z-index: 120; left: 1rem; right: 1rem; bottom: calc(1rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); max-width: 30rem; margin: 0 auto; background: #fffdf6; color: var(--cacao); border: 2px solid var(--cacao); border-radius: 1rem; padding: 1rem 1.1rem; box-shadow: 0 1rem 2.5rem rgba(59,34,24,0.28); }
+      .aviso-inactividad h2 { margin: 0; font-family: var(--font-display); font-size: 1.15rem; font-weight: 800; line-height: 1.2; }
+      .aviso-inactividad p { margin: 0.4rem 0 0; line-height: 1.5; }
+      .aviso-inactividad-botones { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.85rem; }
+      @media print { .aviso-inactividad { display: none !important; } }
       .cotiz-bebidas { margin-top: 1.25rem; border-radius: 1rem; background: rgba(242,168,29,0.22); padding: 0.875rem 1rem; font-weight: 600; line-height: 1.55; }
       .cotiz-vacia { margin-top: 1rem; border-radius: 1rem; border: 2px dashed rgba(59,34,24,0.35); padding: 1rem; line-height: 1.55; color: rgba(59,34,24,0.8); }
-      .cotiz-tabla { width: 100%; border-collapse: collapse; margin-top: 1.25rem; }
-      .cotiz-tabla th { font-family: var(--font-display); font-weight: 800; text-align: left; padding: 0.5rem 0.5rem; border-bottom: 3px solid var(--cempasuchil); vertical-align: bottom; }
-      .cotiz-tabla td { padding: 0.5rem; border-bottom: 1px solid rgba(59,34,24,0.15); vertical-align: middle; }
+      /* Tabla de conceptos: columnas fijas para cantidad, unidad,
+         precio, IVA, importe y acciones, y todo el ancho que
+         sobra para Concepto. Así la descripción nunca queda
+         aplastada por los números. */
+      .cotiz-tabla { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 0.5rem; }
+      .cotiz-tabla th { font-family: var(--font-display); font-weight: 800; text-align: left; line-height: 1.2; padding: 0.5rem 0.375rem; border-bottom: 3px solid var(--cempasuchil); vertical-align: bottom; overflow-wrap: anywhere; }
+      .cotiz-tabla th:first-child { white-space: nowrap; overflow-wrap: normal; }
+      .cotiz-tabla td { padding: 0.5rem 0.375rem; border-bottom: 1px solid rgba(59,34,24,0.15); vertical-align: top; }
       .cotiz-tabla .input { padding: 0.5rem 0.625rem; border-radius: 1rem; }
+      .cotiz-tabla td.num { padding-top: 0.95rem; }
       .cotiz-tabla .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
       .cotiz-tabla .importe { font-weight: 800; }
-      .cotiz-acciones-fila { display: flex; gap: 0.25rem; }
-      .cotiz-mini { border: 2px solid var(--cacao); background: #fff; color: var(--cacao); border-radius: 999px; width: 2.25rem; height: 2.25rem; min-height: 2.25rem; font-weight: 800; cursor: pointer; font-family: var(--font-body); line-height: 1; }
+      /* Concepto: área de texto de varias líneas, ancho completo
+         de su columna. Envuelve el texto (nunca una sola línea
+         que se desplace de lado), respeta los párrafos y crece
+         sola al escribir (ajustarAltoTextoCotiz); solo rueda por
+         dentro si la descripción ya es muy larga. */
+      .cotiz-tabla textarea.cotiz-concepto { display: block; width: 100%; max-width: 100%; box-sizing: border-box; min-height: 3.4rem; padding: 0.55rem 0.7rem; line-height: 1.45; background: #fffdf6; resize: vertical; white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: hidden; overflow-y: auto; field-sizing: content; }
+      .cotiz-tabla textarea.cotiz-concepto:focus { border-color: var(--cafetal); outline: 3px solid rgba(47,107,79,0.28); outline-offset: 1px; }
+      .cotiz-acciones-fila { display: flex; gap: 0.25rem; padding-top: 0.2rem; }
+      .cotiz-mini { border: 2px solid var(--cacao); background: #fff; color: var(--cacao); border-radius: 999px; width: 2rem; height: 2rem; min-height: 2rem; font-weight: 800; cursor: pointer; font-family: var(--font-body); line-height: 1; }
       .cotiz-mini:disabled { opacity: 0.35; cursor: default; }
       .cotiz-mini:active:not(:disabled) { transform: scale(0.96); }
       @media (prefers-reduced-motion: reduce) { .cotiz-mini:active:not(:disabled) { transform: none; } }
-      @media (max-width: 759px) {
+      /* En pantallas angostas cada concepto se apila como tarjeta:
+         Concepto a todo el ancho, con su etiqueta arriba, y los
+         números debajo sin aplastarlo ni pedir scroll lateral. */
+      @media (max-width: 1023px) {
         .cotiz-tabla thead { display: none; }
         .cotiz-tabla, .cotiz-tabla tbody, .cotiz-tabla tr, .cotiz-tabla td { display: block; width: 100%; }
         .cotiz-tabla tr { border: 2px solid rgba(59,34,24,0.2); border-radius: 1rem; padding: 0.75rem 1rem; margin-top: 0.75rem; background: #fff; }
         .cotiz-tabla td { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: none; padding: 0.375rem 0; }
         .cotiz-tabla td::before { content: attr(data-label); font-weight: 800; flex-shrink: 0; }
         .cotiz-tabla td .input { width: 58%; }
+        .cotiz-tabla td.num { padding-top: 0.375rem; }
+        .cotiz-tabla td.cotiz-celda-concepto { flex-direction: column; align-items: stretch; gap: 0.375rem; }
+        .cotiz-tabla td.cotiz-celda-concepto textarea.cotiz-concepto { width: 100%; }
         .cotiz-tabla td.cotiz-celda-acciones::before { content: ""; }
         .cotiz-tabla td.cotiz-celda-acciones { justify-content: flex-end; }
+        .cotiz-acciones-fila { padding-top: 0; }
+        .cotiz-mini { width: 2.25rem; height: 2.25rem; min-height: 2.25rem; }
       }
       .cotiz-sugeridos { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; align-items: center; }
       .cotiz-totales { margin-top: 1.25rem; margin-left: auto; max-width: 20rem; }
@@ -1100,7 +1129,7 @@
       .cp-item-num { display: inline-flex; align-items: center; justify-content: center; width: 1.78em; height: 1.78em; border-radius: 50%; font-family: var(--font-display); font-weight: 800; line-height: 1; }
       .cp-item-num.sol { background: var(--cempasuchil); color: var(--cacao); }
       .cp-item-num.verde { background: var(--cafetal); color: var(--masa); }
-      .cotiz-papel-tabla td.concepto { font-weight: 650; padding-left: 0.75em; }
+      .cotiz-papel-tabla td.concepto { font-weight: 650; padding-left: 0.75em; white-space: pre-wrap; }
       .cotiz-papel-tabla td.centro { text-align: center; }
       .cotiz-papel-tabla td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
       .cotiz-papel-tabla td.importe { font-weight: 800; padding-right: 0.75em; }
@@ -1766,6 +1795,24 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var mfaFactoresEn = 0;       // cuándo se leyeron los factores cacheados
       var mfaAviso = "";           // aviso de la sección Segundo factor (sobrevive al repintado)
       var mfaAvisoOk = true;
+      // Cierre por inactividad (decisión del dueño, 29 de diciembre
+      // de 2026): clientes tras 30 minutos sin actividad; equipo y
+      // dueño tras 12 horas. Un minuto antes sale un aviso con
+      // opción de seguir en sesión. La actividad real (tocar,
+      // teclear, desplazar) reinicia el conteo; el tiempo con la
+      // pestaña oculta o en segundo plano también cuenta, porque
+      // el conteo va contra la hora de la última actividad, no
+      // contra un temporizador que se pause. El segundo factor no
+      // se toca: el conteo arranca recién con el perfil cargado.
+      var INACTIVIDAD_CLIENTE_MS = 30 * 60 * 1000;
+      var INACTIVIDAD_EQUIPO_MS = 12 * 60 * 60 * 1000;
+      var INACTIVIDAD_AVISO_MS = 60 * 1000;
+      var ACTIVIDAD_KEY = "cualli-ultima-actividad-v1";
+      var CARRITO_TRAS_CIERRE_KEY = "cualli-carrito-tras-cierre-v1";
+      var ultimaActividadEn = 0;   // ms epoch de la última actividad real
+      var actividadGuardadaEn = 0; // última vez que se escribió en el teléfono
+      var inactividadTimer = null; // temporizador del aviso / cierre / cuenta regresiva
+      var entradaEsRestauracion = false; // la entrada en curso viene de restaurar la sesión guardada al abrir
       // Filtro automático del muro: palabras de la tabla palabras_filtro
       // (lectura pública, escritura solo el Dueño). Cada fila trae
       // palabra y nivel: “grave” bloquea la noticia y “dudosa” la deja
@@ -5702,6 +5749,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       // invitado. Lo comparten cerrar sesión y sesión vencida.
       function limpiarEstadoCuentaUI() {
         intencionPanel = false;
+        detenerControlInactividad();
+        try { localStorage.removeItem(ACTIVIDAD_KEY); } catch (e) { /* nada que limpiar */ }
         vaciarGuardadoCarritoCuenta();
         segDetener();
         cliente = null; misPedidos = []; misPedidosTab = "curso"; misCodigos = []; misNoticias = []; resultadoCajero = null; busquedaCajero = ""; busquedaFolioAdmin = ""; busquedaFolioEquipo = ""; busquedaFolioReparto = ""; repartidoresLista = []; repartoAviso = ""; cajeroListosConocidos = null; cupCaidaPendiente = null; cupSellosPrevios = null; carritos = { mio: [], regalo: [] }; carrito = carritos.mio; modoPedido = "mio"; avisoRegaloInvitado = false; avisoRegaloSeccion = false; agradecimientos = {}; codigosRegalo = {}; codigosRegaloIntentados = {}; codigosEntregaRegalo = {}; codigosEntregaIntentados = {}; codigosEntregaVerificados = {}; incidenciasRegalo = {}; incidenciasRegaloFirma = ""; panelFirmaIncidencias = null; incidenciasRegaloDisponibles = null; propinasPorModo = { mio: "", regalo: "" }; propinaTexto = ""; guardarCarrito(); regaloUsarGratis = false; regaloCafeGratis = "Espresso"; regaloParaTxt = ""; regaloRelacionTxt = ""; regaloMensajeTxt = ""; regaloDireccionTxt = ""; regaloModoEntrega = "envio";
@@ -5709,15 +5758,220 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         cargarReacciones();
         if (vistaActual === "panel") mostrarVista("principal", true);
       }
+      /* ----- Cierre por inactividad ----- */
+      function esRolEquipo(rol) { return ROLES_EQUIPO.indexOf(rol) >= 0; }
+      function limiteInactividadMs() {
+        return cliente && esRolEquipo(cliente.rol)
+          ? INACTIVIDAD_EQUIPO_MS : INACTIVIDAD_CLIENTE_MS;
+      }
+      function leerActividadGuardada() {
+        try {
+          var raw = localStorage.getItem(ACTIVIDAD_KEY);
+          if (!raw) return null;
+          var a = JSON.parse(raw);
+          if (!a || !a.cuenta || !(Number(a.en) > 0)) return null;
+          return { cuenta: String(a.cuenta), en: Number(a.en) };
+        } catch (e) { return null; }
+      }
+      function guardarActividad() {
+        if (!cliente) return;
+        actividadGuardadaEn = Date.now();
+        try {
+          localStorage.setItem(ACTIVIDAD_KEY, JSON.stringify({
+            cuenta: String(cliente.id), en: ultimaActividadEn
+          }));
+        } catch (e) { /* sin almacenamiento, el conteo vive en memoria */ }
+      }
+      // Arranca el conteo con el perfil ya cargado (despuesDeSesion).
+      // Entrar es actividad: el conteo nace ahora. La excepción es
+      // la sesión restaurada al abrir: si la última actividad
+      // guardada ya pasó el límite de su rol (p. ej. el equipo
+      // vuelve al día siguiente), la sesión se cierra de una vez
+      // con su mensaje, en vez de revivir como si nada.
+      function iniciarControlInactividad(esRestauracion) {
+        detenerControlInactividad();
+        if (!cliente) return;
+        var guardada = leerActividadGuardada();
+        if (esRestauracion && guardada &&
+            guardada.cuenta === String(cliente.id) &&
+            Date.now() - guardada.en > limiteInactividadMs()) {
+          cerrarSesionPorInactividad();
+          return;
+        }
+        ultimaActividadEn = Date.now();
+        guardarActividad();
+        programarInactividad();
+      }
+      function detenerControlInactividad() {
+        if (inactividadTimer) { clearTimeout(inactividadTimer); inactividadTimer = null; }
+        ocultarAvisoInactividad();
+      }
+      // Programa el siguiente paso contra la hora límite: el aviso
+      // un minuto antes, la cuenta regresiva cada segundo con el
+      // aviso en pantalla, o el cierre. Como todo se calcula desde
+      // ultimaActividadEn, el tiempo en segundo plano cuenta igual
+      // aunque el navegador frene los temporizadores.
+      function programarInactividad() {
+        if (inactividadTimer) { clearTimeout(inactividadTimer); inactividadTimer = null; }
+        if (!cliente || !ultimaActividadEn) return;
+        var limite = limiteInactividadMs();
+        var cierreEn = ultimaActividadEn + limite;
+        var avisoEn = cierreEn - Math.min(INACTIVIDAD_AVISO_MS, limite);
+        var ahora = Date.now();
+        if (ahora >= cierreEn) { cerrarSesionPorInactividad(); return; }
+        if (ahora >= avisoEn) {
+          mostrarAvisoInactividad(Math.ceil((cierreEn - ahora) / 1000));
+          inactividadTimer = setTimeout(programarInactividad,
+            Math.min(1000, cierreEn - ahora));
+          return;
+        }
+        ocultarAvisoInactividad();
+        inactividadTimer = setTimeout(programarInactividad, avisoEn - ahora);
+      }
+      // Actividad real: tocar, teclear, desplazar, escribir. Mover
+      // el ratón sin tocar nada no cuenta. Con el aviso en pantalla,
+      // la actividad fuera de la tarjeta también reinicia (la
+      // persona está ahí); dentro de la tarjeta solo cuenta el
+      // botón de seguir, para no cancelar un “Cerrar ahora”.
+      function registrarActividad(ev) {
+        if (!cliente) return;
+        var destino = ev && ev.target;
+        if (destino && destino.closest && destino.closest("#aviso-inactividad")) return;
+        var ahora = Date.now();
+        var avisoVisible = !!$("aviso-inactividad");
+        if (!avisoVisible && ahora - ultimaActividadEn < 1000) return;
+        ultimaActividadEn = ahora;
+        if (ahora - actividadGuardadaEn >= 10000) guardarActividad();
+        programarInactividad();
+      }
+      ["pointerdown", "keydown", "touchstart", "wheel", "input"].forEach(function (tipo) {
+        document.addEventListener(tipo, registrarActividad, { passive: true, capture: true });
+      });
+      window.addEventListener("scroll", registrarActividad, { passive: true, capture: true });
+      function mostrarAvisoInactividad(segundos) {
+        var caja = $("aviso-inactividad");
+        if (!caja) {
+          caja = document.createElement("div");
+          caja.id = "aviso-inactividad";
+          caja.className = "aviso-inactividad";
+          caja.setAttribute("role", "alertdialog");
+          caja.setAttribute("aria-labelledby", "aviso-inactividad-titulo");
+          caja.setAttribute("aria-describedby", "aviso-inactividad-texto");
+          caja.innerHTML =
+            '<h2 id="aviso-inactividad-titulo">¿Sigues ahí?</h2>' +
+            '<p id="aviso-inactividad-texto" role="status"></p>' +
+            '<div class="aviso-inactividad-botones">' +
+            '<button type="button" class="btn btn-cafetal btn-sm" id="btn-seguir-sesion">Seguir en sesión</button>' +
+            '<button type="button" class="btn btn-outline btn-sm" id="btn-cerrar-ahora">Cerrar sesión ahora</button>' +
+            '</div>';
+          document.body.appendChild(caja);
+          $("btn-seguir-sesion").addEventListener("click", function () {
+            ultimaActividadEn = Date.now();
+            guardarActividad();
+            programarInactividad();
+          });
+          $("btn-cerrar-ahora").addEventListener("click", function () {
+            cerrarSesionPorInactividad(true);
+          });
+        }
+        var texto = $("aviso-inactividad-texto");
+        if (texto) {
+          texto.textContent = "Tu sesión se cerrará en " + segundos +
+            (segundos === 1 ? " segundo" : " segundos") +
+            " por inactividad. Toca Seguir en sesión para quedarte.";
+        }
+      }
+      function ocultarAvisoInactividad() {
+        var caja = $("aviso-inactividad");
+        if (caja && caja.parentNode) caja.parentNode.removeChild(caja);
+      }
+      // Mensaje amable tras el cierre, visible estés donde estés.
+      function mostrarAvisoSesionCerrada(mensaje) {
+        ocultarAvisoInactividad();
+        var caja = $("aviso-sesion-cerrada");
+        if (caja && caja.parentNode) caja.parentNode.removeChild(caja);
+        caja = document.createElement("div");
+        caja.id = "aviso-sesion-cerrada";
+        caja.className = "aviso-inactividad";
+        caja.setAttribute("role", "status");
+        caja.innerHTML = '<h2>Sesión cerrada</h2><p>' + esc(mensaje) + '</p>' +
+          '<div class="aviso-inactividad-botones">' +
+          '<a class="btn btn-cafetal btn-sm" href="#cuenta" id="btn-aviso-entrar">Iniciar sesión</a>' +
+          '<button type="button" class="btn btn-outline btn-sm" id="btn-aviso-entendido">Entendido</button>' +
+          '</div>';
+        document.body.appendChild(caja);
+        function quitar() { if (caja.parentNode) caja.parentNode.removeChild(caja); }
+        $("btn-aviso-entendido").addEventListener("click", quitar);
+        $("btn-aviso-entrar").addEventListener("click", quitar);
+      }
+      // Cierra por inactividad (o desde el botón del aviso): limpia
+      // la sesión y los datos de la cuenta igual que cerrar sesión,
+      // pero el carrito del teléfono se queda como carrito de
+      // invitado, para seguir pidiendo sin cuenta. El marcador
+      // guarda qué traía ese carrito al cerrar, para que al volver
+      // a entrar no se duplique contra el carrito de la cuenta:
+      // solo se suma lo que el invitado haya cambiado después.
+      function cerrarSesionPorInactividad(manual) {
+        if (!cliente) return;
+        var cuentaId = String(cliente.id);
+        var limiteTxt = esRolEquipo(cliente.rol) ? "12 horas" : "30 minutos";
+        var carritoInvitado = {
+          mio: itemsCarritoDatos(carritos.mio),
+          regalo: itemsCarritoDatos(carritos.regalo),
+          claves: carritos.mio.map(function (x) {
+            return { clave: x.clave, cantidad: x.cantidad };
+          })
+        };
+        vaciarGuardadoCarritoCuenta();
+        var token = accessToken;
+        mfaPendiente = null; mfaEnrolando = null; mfaFactores = null; mfaAviso = "";
+        limpiarSesionLocal();
+        if (token) authApi("logout?scope=local", null, "POST", token).catch(function () {});
+        var mensaje = manual
+          ? "Cerramos tu sesión. Tu carrito sigue aquí como invitado; inicia sesión cuando quieras."
+          : "Cerramos tu sesión por seguridad tras " + limiteTxt +
+            " sin actividad. Tu carrito sigue aquí como invitado; inicia sesión cuando quieras.";
+        cuentaAviso = mensaje;
+        limpiarEstadoCuentaUI();
+        carritos = {
+          mio: carritoDesdeGuardado(carritoInvitado.mio),
+          regalo: carritoDesdeGuardado(carritoInvitado.regalo)
+        };
+        modoPedido = "mio";
+        carrito = carritos.mio;
+        guardarCarrito();
+        try {
+          localStorage.setItem(CARRITO_TRAS_CIERRE_KEY, JSON.stringify({
+            cuenta: cuentaId, claves: carritoInvitado.claves
+          }));
+        } catch (e) { /* sin almacenamiento, el carrito sigue en pantalla */ }
+        renderMenuSeccion(); renderPedirForm(); renderCuponera();
+        mostrarAvisoSesionCerrada(mensaje);
+      }
       // Al volver a la pestaña, si el access token está por vencer
       // (o ya venció mientras estaba en segundo plano), se renueva.
+      // También se revisa la inactividad: el tiempo oculta contó, y
+      // si el límite ya pasó, la sesión se cierra al volver.
       document.addEventListener("visibilitychange", function () {
         if (document.hidden) return;
+        if (cliente && ultimaActividadEn) programarInactividad();
         if (refreshToken && sesionExpiraEn && sesionExpiraEn - Date.now() < 120000) renovarSesion();
       });
       // Otra pestaña cerró sesión o rotó los tokens: esta se pone
       // al día sin volver a usar un refresh token ya gastado.
       window.addEventListener("storage", function (ev) {
+        // Actividad real en otra pestaña de la misma cuenta: el
+        // conteo de inactividad se reinicia también aquí.
+        if (ev && ev.key === ACTIVIDAD_KEY) {
+          var actividad = leerActividadGuardada();
+          if (cliente && actividad &&
+              actividad.cuenta === String(cliente.id) &&
+              actividad.en > ultimaActividadEn) {
+            ultimaActividadEn = actividad.en;
+            programarInactividad();
+          }
+          return;
+        }
         if (!ev || ev.key !== SESION_KEY) return;
         if (!ev.newValue) {
           if (cliente || accessToken) {
@@ -5832,6 +6086,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         var pendiente = mfaPendiente;
         desafiarYVerificar(pendiente.factorId, codigo).then(function (data) {
           guardarSesion(data); // tokens nuevos, ya en aal2
+          entradaEsRestauracion = false; // teclear el código es actividad fresca
           mfaPendiente = null;
           var p = jwtPayload(accessToken);
           return completarEntrada((p && p.sub) || pendiente.userId, pendiente.correo);
@@ -5890,6 +6145,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         var guardada = leerSesionGuardada();
         if (!guardada) return Promise.resolve(false);
         restaurandoSesion = true;
+        entradaEsRestauracion = true;
         adoptarSesionGuardada(guardada);
         var listo = sesionExpiraEn > Date.now() + 30000
           ? Promise.resolve(true)
@@ -5897,6 +6153,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         return listo.then(function (ok) {
           restaurandoSesion = false;
           if (!ok || !accessToken) {
+            entradaEsRestauracion = false;
             if (vistaActual === "panel") mostrarVista("principal", true);
             return false;
           }
@@ -7508,7 +7765,44 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             var deCuenta = listaCarritoValida(fila && fila.items);
             var delTelefono = itemsCarritoDatos(carritos.mio);
             if (!deCuenta.length && !delTelefono.length) return;
-            carritos.mio = carritoDesdeGuardado(deCuenta.concat(delTelefono));
+            // Si este carrito del teléfono quedó como invitado tras
+            // un cierre por inactividad de esta misma cuenta, ya
+            // vive también en la cuenta: no se suma dos veces. Solo
+            // se aplica lo que el invitado cambió después del cierre
+            // (agregar o quitar) sobre el carrito de la cuenta.
+            var marcador = null;
+            try {
+              marcador = JSON.parse(localStorage.getItem(CARRITO_TRAS_CIERRE_KEY) || "null");
+              localStorage.removeItem(CARRITO_TRAS_CIERRE_KEY);
+            } catch (e) { marcador = null; }
+            if (marcador && String(marcador.cuenta) === String(idCliente) &&
+                Array.isArray(marcador.claves)) {
+              var base = {};
+              marcador.claves.forEach(function (k) { base[k.clave] = Number(k.cantidad) || 0; });
+              var porClave = {};
+              carritoDesdeGuardado(deCuenta).forEach(function (x) { porClave[x.clave] = x; });
+              var telefono = carritoDesdeGuardado(delTelefono);
+              var clavesTelefono = {};
+              telefono.forEach(function (x) {
+                clavesTelefono[x.clave] = true;
+                var delta = x.cantidad - (base[x.clave] || 0);
+                if (!delta) return;
+                if (porClave[x.clave]) porClave[x.clave].cantidad += delta;
+                else if (delta > 0) { x.cantidad = delta; porClave[x.clave] = x; }
+              });
+              Object.keys(base).forEach(function (clave) {
+                if (!clavesTelefono[clave] && porClave[clave]) {
+                  porClave[clave].cantidad -= base[clave];
+                }
+              });
+              carritos.mio = Object.keys(porClave).map(function (clave) {
+                var x = porClave[clave];
+                x.cantidad = Math.min(50, x.cantidad);
+                return x;
+              }).filter(function (x) { return x.cantidad > 0; });
+            } else {
+              carritos.mio = carritoDesdeGuardado(deCuenta.concat(delTelefono));
+            }
             carrito = carritos[modoPedido];
             guardarCarrito();
             renderMenuSeccion(); renderPedirForm();
@@ -9908,6 +10202,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
       function despuesDeSesion() {
         registroOk = ""; cuentaAviso = "";
+        iniciarControlInactividad(entradaEsRestauracion);
+        entradaEsRestauracion = false;
+        if (!cliente) return; // la sesión restaurada ya había pasado su límite
         if (cliente && !soyEquipoSoloTrabajo()) {
           modoPedido = leerModoGuardado();
           carrito = carritos[modoPedido];
@@ -12646,8 +12943,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         var cplConcepto = (ancho * 0.3 - 14) / (n.tabla * 0.49);
         var cplUnidad = (ancho * 0.13 - 10) / (n.tabla * 0.49);
         (d.conceptos || []).forEach(function (con) {
+          // La descripción respeta sus párrafos en la hoja: cada
+          // línea en blanco entre párrafos ocupa su renglón.
+          var blancos = (normalizarTextoCotiz(con.concepto)
+            .match(/\n{2,}/g) || []).length;
           var lineas = Math.max(1,
-            lineasTextoCotiz(con.concepto, cplConcepto),
+            lineasTextoCotiz(con.concepto, cplConcepto) + blancos,
             lineasTextoCotiz(con.unidad, cplUnidad));
           alto += Math.max(1.78 * n.tabla, lineas * n.tabla * 1.3) +
             0.88 * n.tabla + 0.75;
@@ -13244,9 +13545,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         el.style.height = Math.min(alto, maximo) + "px";
         el.style.overflowY = alto > maximo ? "auto" : "hidden";
       }
-      function ajustarTextosCotizacion() {
-        ajustarAltoTextoCotiz($("cotiz-intro"));
-        ajustarAltoTextoCotiz($("cotiz-cierre"));
+      function ajustarTextosCotizacion(forzar) {
+        var areas = [$("cotiz-intro"), $("cotiz-cierre")];
+        Array.prototype.forEach.call(
+          document.querySelectorAll('[data-cotiz-prop="concepto"]'),
+          function (el) { areas.push(el); });
+        areas.forEach(function (el) {
+          if (!el) return;
+          if (forzar) el._cotizValor = null;
+          ajustarAltoTextoCotiz(el);
+        });
       }
       function pintarCotizacion() {
         var est = cotizacionAbierta;
@@ -13275,7 +13583,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           function num(v) { return v === "" || v == null ? "" : esc(v); }
           return '<tr>' +
             '<td data-label="Ítem" class="num">' + (i + 1) + '</td>' +
-            '<td data-label="Concepto"><input class="input" placeholder="Escribe el apartado" data-cotiz-idx="' + i + '" data-cotiz-prop="concepto" value="' + esc(c.concepto) + '" aria-label="Concepto ' + (i + 1) + '" /></td>' +
+            '<td data-label="Concepto" class="cotiz-celda-concepto"><textarea class="input cotiz-concepto" rows="2" wrap="soft" spellcheck="true" placeholder="Escribe el apartado y su descripción" data-cotiz-idx="' + i + '" data-cotiz-prop="concepto" aria-label="Concepto ' + (i + 1) + '">' + esc(c.concepto) + '</textarea></td>' +
             '<td data-label="Cantidad"><input class="input" type="number" min="0" step="any" inputmode="decimal" data-cotiz-idx="' + i + '" data-cotiz-prop="cantidad" value="' + num(c.cantidad) + '" aria-label="Cantidad del concepto ' + (i + 1) + '" /></td>' +
             '<td data-label="Unidad de medida"><input class="input" data-cotiz-idx="' + i + '" data-cotiz-prop="unidad" value="' + esc(c.unidad || "") + '" aria-label="Unidad de medida del concepto ' + (i + 1) + '" /></td>' +
             '<td data-label="Precio unitario"><input class="input" type="number" min="0" step="any" inputmode="decimal" placeholder="0.00" data-cotiz-idx="' + i + '" data-cotiz-prop="precio" value="' + num(c.precio) + '" aria-label="Precio unitario del concepto ' + (i + 1) + '" /></td>' +
@@ -13322,7 +13630,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           '<div><label class="label" for="cotiz-extra">Precio por bebida extra, más IVA (opcional)</label><input id="cotiz-extra" class="input" type="number" min="0" step="any" inputmode="decimal" placeholder="Opcional" value="' + esc(est.precioExtra) + '" /></div>' +
           '</div>' +
           '<p class="cotiz-bebidas" id="cotiz-bebidas-txt"></p>' +
-          '<table class="cotiz-tabla"><thead><tr>' +
+          '<p class="hint" style="margin-top:1rem">En Concepto escribe la descripción completa, con los párrafos que necesites: el cuadro crece solo y así sale en la propuesta.</p>' +
+          '<table class="cotiz-tabla"><colgroup>' +
+          '<col style="width:3rem" /><col /><col style="width:5.4rem" />' +
+          '<col style="width:6.6rem" /><col style="width:7.4rem" />' +
+          '<col style="width:4.6rem" /><col style="width:6.6rem" />' +
+          '<col style="width:7rem" /></colgroup><thead><tr>' +
           '<th scope="col">Ítem</th><th scope="col">Concepto</th><th scope="col">Cantidad</th>' +
           '<th scope="col">Unidad de medida</th><th scope="col">Precio unitario</th>' +
           '<th scope="col">IVA</th><th scope="col" style="text-align:right">Importe</th>' +
@@ -13858,10 +14171,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       // Al cambiar el ancho (girar el teléfono), las áreas de texto
       // se reajustan a su contenido.
       window.addEventListener("resize", function () {
-        ["cotiz-intro", "cotiz-cierre"].forEach(function (id) {
-          var el = $(id);
-          if (el) { el._cotizValor = null; ajustarAltoTextoCotiz(el); }
-        });
+        ajustarTextosCotizacion(true);
       });
 
       /* ---------- Panel del repartidor ----------
