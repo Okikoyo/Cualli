@@ -2154,7 +2154,18 @@
         var m = texto.match(/CUALLI_[A-Z_]+/);
         return m ? m[0] : "";
       }
+      // Límite de peticiones en servidor (CUALLI_LIMITE:<puerta>):
+      // el mensaje amable viaja en details; se muestra tal cual.
+      function mensajeLimiteCualli(err) {
+        var d = (err && err.data) || {};
+        var texto = [d.message, d.details, d.hint, err && err.message].join(" ");
+        if (texto.indexOf("CUALLI_LIMITE") === -1) return "";
+        var detalle = String(d.details || "").trim();
+        return detalle || "Van varias peticiones seguidas desde aquí. Espera unos minutos y vuelve a intentarlo.";
+      }
       function mensajeErrorPedido(err, generico) {
+        var limite = mensajeLimiteCualli(err);
+        if (limite) return limite;
         var codigo = codigoErrorCualli(err);
         if (codigo === "CUALLI_AGOTADO") return "Algo de tu pedido se agotó mientras pedías. Revisa el menú y vuelve a intentarlo.";
         if (codigo === "CUALLI_DESCUENTO_NO_APLICA") return "El descuento de tu buena noticia ya no aplica a este pedido. Revísalo y vuelve a intentarlo.";
@@ -4580,9 +4591,9 @@
             .then(function () { ajustarReaccionLocal(noticiaId, null, tipo); });
         }
         op.then(function () { pintarReacciones(noticiaId); })
-          .catch(function () {
+          .catch(function (err) {
             btn.disabled = false;
-            if (aviso) aviso.textContent = "No pudimos guardar tu reacción. Inténtalo de nuevo.";
+            if (aviso) aviso.textContent = mensajeLimiteCualli(err) || "No pudimos guardar tu reacción. Inténtalo de nuevo.";
           });
       }
       document.addEventListener("click", function (e) {
@@ -4840,9 +4851,9 @@
                     : "¡Gracias por compartir! Tu noticia ya está en el muro de la comunidad.") + '</p>';
               }
             }
-          }).catch(function () {
+          }).catch(function (err) {
             var msg = $("noticia-msg");
-            if (msg) msg.innerHTML = '<p class="note note-err" role="alert" style="margin-top:1rem">No pudimos guardar tu noticia. Inténtalo de nuevo.</p>';
+            if (msg) msg.innerHTML = '<p class="note note-err" role="alert" style="margin-top:1rem">' + esc(mensajeLimiteCualli(err) || "No pudimos guardar tu noticia. Inténtalo de nuevo.") + '</p>';
             var b = $("btn-noticia");
             if (b) { b.disabled = false; b.textContent = "Compartir mi noticia de hoy"; }
           });
@@ -6565,7 +6576,7 @@
               else if (completoElQuinto(cupAntes, cup)) lanzarMiniCelebracion();
             });
           })
-          .catch(function () { canjeMsg("No pudimos canjear tu código. Inténtalo de nuevo.", true); })
+          .catch(function (err) { canjeMsg(mensajeLimiteCualli(err) || "No pudimos canjear tu código. Inténtalo de nuevo.", true); })
           .then(function () {
             if (btn) { btn.disabled = false; btn.textContent = "Canjear"; }
           });
@@ -6629,10 +6640,10 @@
                 m.innerHTML = '¡Listo! Ya está en el <a href="#noticias" style="font-weight:700;color:var(--cempasuchil);text-decoration:underline;text-underline-offset:4px">muro de buenas noticias</a>, firmado como ' + esc(firma(cliente.apodo, cliente.nombre)) + ".";
               }
             }
-          }).catch(function () {
+          }).catch(function (err) {
             restaurarBoton();
             var m = $(msgId);
-            if (m) m.textContent = "No pudimos publicarlo en el muro. Inténtalo de nuevo.";
+            if (m) m.textContent = mensajeLimiteCualli(err) || "No pudimos publicarlo en el muro. Inténtalo de nuevo.";
           });
         });
       }
@@ -6951,9 +6962,9 @@
           renderEventoForm();
           var card = $("form-evento");
           if (card) card.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
-        }).catch(function () {
+        }).catch(function (err) {
           var msg = $("evento-msg");
-          if (msg) msg.innerHTML = '<p class="note note-err" role="alert" style="margin-top:1rem">' + (etapa === "logo" ? "No pudimos subir tu logo. Revisa que sea una imagen e inténtalo de nuevo, o quita el archivo y envía tu solicitud sin logo." : "No pudimos guardar tu solicitud. Inténtalo de nuevo.") + '</p>';
+          if (msg) msg.innerHTML = '<p class="note note-err" role="alert" style="margin-top:1rem">' + esc(mensajeLimiteCualli(err) || (etapa === "logo" ? "No pudimos subir tu logo. Revisa que sea una imagen e inténtalo de nuevo, o quita el archivo y envía tu solicitud sin logo." : "No pudimos guardar tu solicitud. Inténtalo de nuevo.")) + '</p>';
           btn.disabled = false; btn.textContent = "Enviar mi solicitud";
         });
       }
