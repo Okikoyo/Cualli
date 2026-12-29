@@ -1,4 +1,119 @@
 <!doctype html>
+<!--
+  ==================================================================
+  CUALLI · Café de buenas noticias — portal completo en un archivo
+  ==================================================================
+  Cualli significa "bueno" en náhuatl. Es una cafetería mexicana de
+  café de especialidad: el cliente comparte una buena noticia, pide
+  su café directo (a domicilio o para recoger), suma sellos en su
+  cuponera, puede regalar un café y puede pedir la barra de Cualli
+  para un evento. Lema de la casa: "Cuéntanos algo bueno."
+
+  POR QUÉ UN SOLO index.html
+  · Se publica en GitHub Pages, que solo sirve archivos estáticos:
+    no hay servidor propio, ni paso de compilación, ni paquetes.
+  · Por eso todo vive aquí: estilos en la hoja de estilos de la cabecera, el
+    esqueleto de las vistas en el cuerpo y toda la lógica en
+    el script principal del final. Sin dependencias externas: el
+    único código de terceros es el generador QR incrustado (MIT),
+    justo antes del script principal.
+  · Los únicos archivos aparte son los de assets/ (fuentes propias,
+    isotipo y fotos), referenciados con rutas relativas.
+  · El único origen externo permitido por la CSP es Supabase
+    (datos, cuentas y archivos). No agregues orígenes, scripts ni
+    fuentes de CDN sin revisar la CSP y sin necesidad real.
+
+  MAPA DEL ARCHIVO (busca el código § de cada parte)
+  · Parte A · Cabecera: CSP, título y §CSS (los estilos).
+  · Parte B · Cuerpo: §HTML, el esqueleto de cada vista. Casi todo
+    el contenido lo pinta el JavaScript dentro de contenedores con
+    id (por ejemplo #menu-body, #muro, #cuenta-body, #admin-body).
+  · Parte C · generador QR incrustado (no editar: es de terceros).
+  · Parte D · Script principal: §JS, toda la lógica. Al abrirlo
+    hay un índice de sus secciones. Dentro de cada sección quedan
+    además los separadores con guiones que ya traía el código.
+  Los comentarios de este archivo van en español y explican el por
+  qué, no repiten lo obvio. Si cambias un comportamiento, actualiza
+  el comentario de su sección en el mismo cambio.
+
+  CÓMO HABLA CON SUPABASE (el servidor manda)
+  · sb() llama a la API REST (tablas y RPC) y authApi() a Auth;
+    ver §JS-10. Storage se usa para fotos del menú y logos de
+    eventos, siempre con la imagen ya procesada en el navegador.
+  · SB_KEY es la clave publicable: puede verse en el código porque
+    no da permisos por sí sola. Quien manda es la base: políticas
+    RLS por rol, RPC que validan identidad y reglas, y recálculo
+    de precios, descuento y café gratis en el servidor. El
+    navegador propone; la base dispone. Nunca pegues aquí una
+    clave secreta, una service_role ni un token de pagos.
+  · Ocultar un botón no es seguridad: cada lectura y escritura se
+    acota en la base según el rol (dueño, barista, cajero,
+    repartidor, cliente o invitado). Si una función nueva necesita
+    datos, primero se acota en Supabase y luego se pinta aquí.
+  · Mercado Pago todavía no está ligado: hoy no hay cobro en línea
+    en esta página. Antes de activarlo hay que añadir sus orígenes
+    a la CSP y guardar su token solo como secreto del servidor.
+
+  REGLAS DE NEGOCIO QUE NO SE DEBEN ROMPER
+  · Buena noticia: con cuenta, compartir la buena noticia del día
+    da 10% en el primer pedido directo de ese día. Sin cuenta
+    (invitado) se puede pedir, pero sin descuento y sin sellos.
+  · Cuponera: cada bebida pagada que da sello suma uno (el matcha
+    también; concha, galleta y oreja no). Tras 10 sellos, la
+    siguiente bebida es gratis y solo puede ser Espresso o
+    Americano; el café gratis no da sello. Los códigos de las
+    tarjetitas de plataforma valen 1 sello y sirven una sola vez.
+  · Regala un café: el regalo no lleva el 10%; el café gratis solo
+    entra si el cliente elige regalarlo. Si quien lo recibe no lo
+    acepta no hay reembolso: se recoge el mismo día o va un
+    segundo viaje con costo, según el flujo de §JS-08.
+  · Pedidos: al crear, la base aparta los insumos 20 minutos; el
+    descuento definitivo del inventario ocurre al pasar a
+    "preparando". Un pedido de más de 10 productos solo se prepara
+    con pago anticipado al 100% verificado por cajero o dueño.
+  · Precios: la carta que se ve vive en MENU_LOCAL (§JS-03) y las
+    fotos se toman de Supabase por nombre. Al confirmar, el
+    servidor recalcula todo: si la carta de aquí y la de la base
+    no coinciden, manda la base. Cambiar un precio es cambiarlo
+    en los dos lados, en el mismo despliegue.
+  · Sesiones: clientes cierran por inactividad a los 30 minutos;
+    equipo y dueño a las 12 horas, con aviso un minuto antes.
+    Dueño y equipo usan segundo factor (TOTP) antes de su panel.
+  · Muro: se firma con apodo o iniciales, nunca con el nombre
+    completo. El filtro automático retiene o bloquea según la
+    lista de palabras que administra el dueño.
+
+  SEGURIDAD AL TOCAR ESTE ARCHIVO
+  · Todo dato que venga de la base o del usuario se pinta con
+    esc() antes de entrar a innerHTML. Sin excepción.
+  · Solo se pintan imágenes y enlaces del almacenamiento propio
+    de Cualli (ver esUrlDeBucket); un logo_url ajeno no se pinta.
+  · Al cliente solo le llegan errores en español, claros y sin
+    detalle interno: nunca el mensaje crudo del servidor.
+  · La sesión guardada vive en localStorage (clave propia de
+    Cualli) con tokens que se renuevan; la contraseña nunca se
+    guarda. El resto del estado local (carritos, modo de pedido,
+    última actividad y copias de respaldo) también usa claves
+    propias con prefijo cualli- y versión al final.
+
+  PUBLICAR Y REVERTIR (en términos generales, sin secretos)
+  · Esta copia de trabajo no es producción. La página en vivo se
+    sirve desde el repositorio de GitHub Pages del proyecto,
+    rama principal, con este mismo index.html y su carpeta
+    assets/. Publicar es reemplazar esos archivos por la versión
+    probada; revertir es restaurar la versión anterior guardada
+    (copia previa o commit anterior) y volver a publicar.
+  · Antes de publicar: guardar la versión vigente, probar en
+    escritorio y móvil (menú, muro, eventos, cuenta y paneles),
+    revisar que la consola no marque errores y confirmar que los
+    textos, precios y reglas visibles no cambiaron sin intención.
+  · Los cambios de base de datos (tablas, RPC, políticas) van
+    aparte y coordinados: el código de aquí ya degrada con
+    amabilidad cuando una RPC o tabla todavía no existe, pero esa
+    red de seguridad no sustituye aplicar el SQL que corresponda.
+  · No se publica nada sin orden expresa del dueño.
+  ==================================================================
+-->
 <html lang="es">
   <head>
     <meta charset="utf-8" />
@@ -16,6 +131,16 @@
     <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NDQiIGhlaWdodD0iOTAyIiB2aWV3Qm94PSIwIDAgOTQ0IDkwMiI+Cjx0aXRsZT5DdWFsbGkgQ2Fmw6kgLSBpc290aXBvIGdyYW5vIGRlIGNhZsOpPC90aXRsZT4KPGRlc2M+R3Jhbm8gZGUgY2Fmw6kgbWFycsOzbiBvc2N1cm8gY29uIGzDrW5lYSBjZW50cmFsIGN1cnZhIGVuIG5lZ2F0aXZvIHkgdHJlcyBkZXN0ZWxsb3MgY29sb3IgY2Fmw6kgY2xhcm8uIEZvbmRvIHRyYW5zcGFyZW50ZS48L2Rlc2M+CjxnIGZpbGw9IiM0NjMzMjEiPgo8cGF0aCBkPSJNIDM1Mi4wMCwyMDkuMDAgQyAzNTEuMDAsMjEwLjMzIDM1MC4zMywyMDkuODMgMzU0LjAwLDIxMi4wMCBDIDM1Ny42NywyMTQuMTcgMzY2LjgzLDIxNy42NyAzNzQuMDAsMjIyLjAwIEMgMzgxLjE3LDIyNi4zMyAzODYuODMsMjI5LjE3IDM5Ny4wMCwyMzguMDAgQyA0MDcuMTcsMjQ2LjgzIDQyNC44MywyNjQuMTcgNDM1LjAwLDI3NS4wMCBDIDQ0NS4xNywyODUuODMgNDUwLjMzLDI5Mi4xNyA0NTguMDAsMzAzLjAwIEMgNDY1LjY3LDMxMy44MyA0NzUuNTAsMzMwLjE3IDQ4MS4wMCwzNDAuMDAgQyA0ODYuNTAsMzQ5LjgzIDQ4OC44MywzNTcuODMgNDkxLjAwLDM2Mi4wMCBDIDQ5My4xNywzNjYuMTcgNDkyLjY3LDM2MS42NyA0OTQuMDAsMzY1LjAwIEMgNDk1LjMzLDM2OC4zMyA0OTcuNjcsMzc4LjgzIDQ5OS4wMCwzODIuMDAgQyA1MDAuMzMsMzg1LjE3IDUwMS4zMywzODIuMzMgNTAyLjAwLDM4NC4wMCBDIDUwMi42NywzODUuNjcgNTAxLjY3LDM4OC4wMCA1MDMuMDAsMzkyLjAwIEMgNTA0LjMzLDM5Ni4wMCA1MDguNjcsNDAzLjUwIDUxMC4wMCw0MDguMDAgQyA1MTEuMzMsNDEyLjUwIDUxMC4zMyw0MTYuMzMgNTExLjAwLDQxOS4wMCBDIDUxMS42Nyw0MjEuNjcgNTEyLjgzLDQxOS44MyA1MTQuMDAsNDI0LjAwIEMgNTE1LjE3LDQyOC4xNyA1MTcuMDAsNDM3LjUwIDUxOC4wMCw0NDQuMDAgQyA1MTkuMDAsNDUwLjUwIDUxOS4zMyw0NTkuMTcgNTIwLjAwLDQ2My4wMCBDIDUyMC42Nyw0NjYuODMgNTIwLjgzLDQ1My42NyA1MjIuMDAsNDY3LjAwIEMgNTIzLjE3LDQ4MC4zMyA1MjQuMTcsNTIwLjgzIDUyNy4wMCw1NDMuMDAgQyA1MjkuODMsNTY1LjE3IDUzNi42Nyw1OTAuMTcgNTM5LjAwLDYwMC4wMCBDIDU0MS4zMyw2MDkuODMgNTM5LjAwLDU5Ni4wMCA1NDEuMDAsNjAyLjAwIEMgNTQzLjAwLDYwOC4wMCA1NDkuMDAsNjMwLjE3IDU1MS4wMCw2MzYuMDAgQyA1NTMuMDAsNjQxLjgzIDU1MC4zMyw2MzEuNjcgNTUzLjAwLDYzNy4wMCBDIDU1NS42Nyw2NDIuMzMgNTYyLjAwLDY1OC41MCA1NjcuMDAsNjY4LjAwIEMgNTcyLjAwLDY3Ny41MCA1NzYuMzMsNjg0LjUwIDU4My4wMCw2OTQuMDAgQyA1ODkuNjcsNzAzLjUwIDU5OS42Nyw3MTYuMzMgNjA3LjAwLDcyNS4wMCBDIDYxNC4zMyw3MzMuNjcgNjE5LjAwLDczOC42NyA2MjcuMDAsNzQ2LjAwIEMgNjM1LjAwLDc1My4zMyA2NDYuNjcsNzYzLjAwIDY1NS4wMCw3NjkuMDAgQyA2NjMuMzMsNzc1LjAwIDY3My4wMCw3NzkuMzMgNjc3LjAwLDc4Mi4wMCBDIDY4MS4wMCw3ODQuNjcgNjc2LjMzLDc4My4xNyA2NzkuMDAsNzg1LjAwIEMgNjgxLjY3LDc4Ni44MyA2ODkuODMsNzkxLjUwIDY5My4wMCw3OTMuMDAgQyA2OTYuMTcsNzk0LjUwIDY5Ny4wMCw3OTMuNTAgNjk4LjAwLDc5NC4wMCBDIDY5OS4wMCw3OTQuNTAgNjg1LjUwLDc4OC4xNyA2OTkuMDAsNzk2LjAwIEMgNzEyLjUwLDgwMy44MyA3NjAuNTAsODMwLjgzIDc3OS4wMCw4NDEuMDAgQyA3OTcuNTAsODUxLjE3IDgwMy42Nyw4NTQuMzMgODEwLjAwLDg1Ny4wMCBDIDgxNi4zMyw4NTkuNjcgODE1LjE3LDg1Ny44MyA4MTcuMDAsODU3LjAwIEMgODE4LjgzLDg1Ni4xNyA4MjAuNTAsODU0LjMzIDgyMS4wMCw4NTIuMDAgQyA4MjEuNTAsODQ5LjY3IDgyMy4zMyw4NDkuODMgODIwLjAwLDg0My4wMCBDIDgxNi42Nyw4MzYuMTcgODA1LjY3LDgxOS42NyA4MDEuMDAsODExLjAwIEMgNzk2LjMzLDgwMi4zMyA3OTYuMTcsNzk4LjgzIDc5Mi4wMCw3OTEuMDAgQyA3ODcuODMsNzgzLjE3IDc3OC42Nyw3NjkuMDAgNzc2LjAwLDc2NC4wMCBDIDc3My4zMyw3NTkuMDAgNzc2LjUwLDc2Mi4wMCA3NzYuMDAsNzYxLjAwIEMgNzc1LjUwLDc2MC4wMCA3NzguMDAsNzY3LjMzIDc3My4wMCw3NTguMDAgQyA3NjguMDAsNzQ4LjY3IDc0OS4zMyw3MTcuMzMgNzQ2LjAwLDcwNS4wMCBDIDc0Mi42Nyw2OTIuNjcgNzUxLjUwLDY4Ny42NyA3NTMuMDAsNjg0LjAwIEMgNzU0LjUwLDY4MC4zMyA3NTMuNjcsNjg3LjAwIDc1NS4wMCw2ODMuMDAgQyA3NTYuMzMsNjc5LjAwIDc1OS42Nyw2NjQuMTcgNzYxLjAwLDY2MC4wMCBDIDc2Mi4zMyw2NTUuODMgNzYxLjE3LDY2NS4wMCA3NjMuMDAsNjU4LjAwIEMgNzY0LjgzLDY1MS4wMCA3NjkuODMsNjMxLjY3IDc3Mi4wMCw2MTguMDAgQyA3NzQuMTcsNjA0LjMzIDc3NS4zMyw1ODcuNjcgNzc2LjAwLDU3Ni4wMCBDIDc3Ni42Nyw1NjQuMzMgNzc2LjY3LDU1OS42NyA3NzYuMDAsNTQ4LjAwIEMgNzc1LjMzLDUzNi4zMyA3NzMuMzMsNTE1LjMzIDc3Mi4wMCw1MDYuMDAgQyA3NzAuNjcsNDk2LjY3IDc2OC44Myw0OTYuMzMgNzY4LjAwLDQ5Mi4wMCBDIDc2Ny4xNyw0ODcuNjcgNzY3LjY3LDQ4My4wMCA3NjcuMDAsNDgwLjAwIEMgNzY2LjMzLDQ3Ny4wMCA3NjQuNjcsNDc2LjgzIDc2NC4wMCw0NzQuMDAgQyA3NjMuMzMsNDcxLjE3IDc2My41MCw0NjUuMTcgNzYzLjAwLDQ2My4wMCBDIDc2Mi41MCw0NjAuODMgNzYzLjY3LDQ2OS4wMCA3NjEuMDAsNDYxLjAwIEMgNzU4LjMzLDQ1My4wMCA3NTMuMzMsNDMxLjE3IDc0Ny4wMCw0MTUuMDAgQyA3NDAuNjcsMzk4LjgzIDczMS4wMCwzNzguODMgNzIzLjAwLDM2NC4wMCBDIDcxNS4wMCwzNDkuMTcgNzA5LjY3LDM0MC41MCA2OTkuMDAsMzI2LjAwIEMgNjg4LjMzLDMxMS41MCA2NzEuNjcsMjkwLjUwIDY1OS4wMCwyNzcuMDAgQyA2NDYuMzMsMjYzLjUwIDYzNi4xNywyNTUuMDAgNjIzLjAwLDI0NS4wMCBDIDYwOS44MywyMzUuMDAgNTkxLjUwLDIyMy44MyA1ODAuMDAsMjE3LjAwIEMgNTY4LjUwLDIxMC4xNyA1NjEuMzMsMjA3LjAwIDU1NC4wMCwyMDQuMDAgQyA1NDYuNjcsMjAxLjAwIDUzOS42NywyMDAuMzMgNTM2LjAwLDE5OS4wMCBDIDUzMi4zMywxOTcuNjcgNTQxLjAwLDE5OC4zMyA1MzIuMDAsMTk2LjAwIEMgNTIzLjAwLDE5My42NyA0OTcuNTAsMTg3LjAwIDQ4Mi4wMCwxODUuMDAgQyA0NjYuNTAsMTgzLjAwIDQ1My42NywxODIuODMgNDM5LjAwLDE4NC4wMCBDIDQyNC4zMywxODUuMTcgNDA1LjAwLDE4OS4zMyAzOTQuMDAsMTkyLjAwIEMgMzgzLjAwLDE5NC42NyAzNzcuMTcsMTk4LjY3IDM3My4wMCwyMDAuMDAgQyAzNjguODMsMjAxLjMzIDM3MC4xNywxOTkuNTAgMzY5LjAwLDIwMC4wMCBDIDM2Ny44MywyMDAuNTAgMzY3LjUwLDIwMi4zMyAzNjYuMDAsMjAzLjAwIEMgMzY0LjUwLDIwMy42NyAzNjIuMzMsMjAzLjAwIDM2MC4wMCwyMDQuMDAgQyAzNTcuNjcsMjA1LjAwIDM1My4wMCwyMDcuNjcgMzUyLjAwLDIwOS4wMCBaIi8+PHBhdGggZD0iTSAzMTUuMDAsMjM0LjAwIEMgMzEyLjgzLDIzNS4xNyAzMTEuNjcsMjM1LjUwIDMwNy4wMCwyNDAuMDAgQyAzMDIuMzMsMjQ0LjUwIDI5My42NywyNTIuNjcgMjg3LjAwLDI2MS4wMCBDIDI4MC4zMywyNjkuMzMgMjcyLjUwLDI4MC44MyAyNjcuMDAsMjkwLjAwIEMgMjYxLjUwLDI5OS4xNyAyNTYuMTcsMzExLjAwIDI1NC4wMCwzMTYuMDAgQyAyNTEuODMsMzIxLjAwIDI1NC42NywzMTguMzMgMjU0LjAwLDMyMC4wMCBDIDI1My4zMywzMjEuNjcgMjUwLjY3LDMyNC4zMyAyNTAuMDAsMzI2LjAwIEMgMjQ5LjMzLDMyNy42NyAyNTAuNjcsMzI4LjE3IDI1MC4wMCwzMzAuMDAgQyAyNDkuMzMsMzMxLjgzIDI0OC4wMCwzMzEuMzMgMjQ2LjAwLDMzNy4wMCBDIDI0NC4wMCwzNDIuNjcgMjQwLjUwLDM1My4xNyAyMzguMDAsMzY0LjAwIEMgMjM1LjUwLDM3NC44MyAyMzIuMzMsMzgzLjgzIDIzMS4wMCw0MDIuMDAgQyAyMjkuNjcsNDIwLjE3IDIyOS41MCw0NTUuODMgMjMwLjAwLDQ3My4wMCBDIDIzMC41MCw0OTAuMTcgMjMyLjMzLDQ5NS4xNyAyMzQuMDAsNTA1LjAwIEMgMjM1LjY3LDUxNC44MyAyMzguNjcsNTI3LjE3IDI0MC4wMCw1MzIuMDAgQyAyNDEuMzMsNTM2LjgzIDI0MS41MCw1MzIuMDAgMjQyLjAwLDUzNC4wMCBDIDI0Mi41MCw1MzYuMDAgMjQyLjMzLDU0MS41MCAyNDMuMDAsNTQ0LjAwIEMgMjQzLjY3LDU0Ni41MCAyNDUuMzMsNTQ2LjUwIDI0Ni4wMCw1NDkuMDAgQyAyNDYuNjcsNTUxLjUwIDI0Ni41MCw1NTcuMTcgMjQ3LjAwLDU1OS4wMCBDIDI0Ny41MCw1NjAuODMgMjQ3LjY3LDU1Ni4wMCAyNDkuMDAsNTYwLjAwIEMgMjUwLjMzLDU2NC4wMCAyNTIuMTcsNTc1LjAwIDI1NS4wMCw1ODMuMDAgQyAyNTcuODMsNTkxLjAwIDI2NC4wMCw2MDIuODMgMjY2LjAwLDYwOC4wMCBDIDI2OC4wMCw2MTMuMTcgMjY2LjMzLDYxMi41MCAyNjcuMDAsNjE0LjAwIEMgMjY3LjY3LDYxNS41MCAyNjkuMzMsNjE1LjY3IDI3MC4wMCw2MTcuMDAgQyAyNzAuNjcsNjE4LjMzIDI2Ny41MCw2MTQuODMgMjcxLjAwLDYyMi4wMCBDIDI3NC41MCw2MjkuMTcgMjgyLjUwLDY0Ni4xNyAyOTEuMDAsNjYwLjAwIEMgMjk5LjUwLDY3My44MyAzMTMuODMsNjk0LjAwIDMyMi4wMCw3MDUuMDAgQyAzMzAuMTcsNzE2LjAwIDMzMS42Nyw3MTcuMzMgMzQwLjAwLDcyNi4wMCBDIDM0OC4zMyw3MzQuNjcgMzYxLjgzLDc0OC4zMyAzNzIuMDAsNzU3LjAwIEMgMzgyLjE3LDc2NS42NyAzOTIuMzMsNzcyLjE3IDQwMS4wMCw3NzguMDAgQyA0MDkuNjcsNzgzLjgzIDQxNC4xNyw3ODcuMDAgNDI0LjAwLDc5Mi4wMCBDIDQzMy44Myw3OTcuMDAgNDQ5LjE3LDgwMy44MyA0NjAuMDAsODA4LjAwIEMgNDcwLjgzLDgxMi4xNyA0ODIuMDAsODE1LjMzIDQ4OS4wMCw4MTcuMDAgQyA0OTYuMDAsODE4LjY3IDQ5OS4wMCw4MTcuMzMgNTAyLjAwLDgxOC4wMCBDIDUwNS4wMCw4MTguNjcgNDk4LjE3LDgyMC4wMCA1MDcuMDAsODIxLjAwIEMgNTE1LjgzLDgyMi4wMCA1NDIuMDAsODI0LjAwIDU1NS4wMCw4MjQuMDAgQyA1NjguMDAsODI0LjAwIDU3OC44Myw4MjIuMDAgNTg1LjAwLDgyMS4wMCBDIDU5MS4xNyw4MjAuMDAgNTg5LjAwLDgxOC42NyA1OTIuMDAsODE4LjAwIEMgNTk1LjAwLDgxNy4zMyA2MDAuMTcsODE3LjY3IDYwMy4wMCw4MTcuMDAgQyA2MDUuODMsODE2LjMzIDYwNi42Nyw4MTQuNjcgNjA5LjAwLDgxNC4wMCBDIDYxMS4zMyw4MTMuMzMgNjExLjE3LDgxNS4xNyA2MTcuMDAsODEzLjAwIEMgNjIyLjgzLDgxMC44MyA2MzkuNTAsODAzLjY3IDY0NC4wMCw4MDEuMDAgQyA2NDguNTAsNzk4LjMzIDY0NS41MCw3OTguNTAgNjQ0LjAwLDc5Ny4wMCBDIDY0Mi41MCw3OTUuNTAgNjM3LjE3LDc5Mi44MyA2MzUuMDAsNzkyLjAwIEMgNjMyLjgzLDc5MS4xNyA2MzIuMDAsNzkyLjUwIDYzMS4wMCw3OTIuMDAgQyA2MzAuMDAsNzkxLjUwIDYzMS4zMyw3OTAuNTAgNjI5LjAwLDc4OS4wMCBDIDYyNi42Nyw3ODcuNTAgNjIyLjUwLDc4Ni41MCA2MTcuMDAsNzgzLjAwIEMgNjExLjUwLDc3OS41MCA2MDMuNTAsNzc0LjMzIDU5Ni4wMCw3NjguMDAgQyA1ODguNTAsNzYxLjY3IDU4MS4zMyw3NTUuMzMgNTcyLjAwLDc0NS4wMCBDIDU2Mi42Nyw3MzQuNjcgNTQ5LjgzLDcyMC41MCA1NDAuMDAsNzA2LjAwIEMgNTMwLjE3LDY5MS41MCA1MjAuMTcsNjcyLjgzIDUxMy4wMCw2NTguMDAgQyA1MDUuODMsNjQzLjE3IDUwMS42Nyw2MzIuMDAgNDk3LjAwLDYxNy4wMCBDIDQ5Mi4zMyw2MDIuMDAgNDg3LjgzLDU4Mi4wMCA0ODUuMDAsNTY4LjAwIEMgNDgyLjE3LDU1NC4wMCA0ODAuODMsNTQyLjUwIDQ4MC4wMCw1MzMuMDAgQyA0NzkuMTcsNTIzLjUwIDQ4MC42Nyw1MjEuNjcgNDgwLjAwLDUxMS4wMCBDIDQ3OS4zMyw1MDAuMzMgNDc3LjMzLDQ3OC41MCA0NzYuMDAsNDY5LjAwIEMgNDc0LjY3LDQ1OS41MCA0NzIuODMsNDU4LjUwIDQ3Mi4wMCw0NTQuMDAgQyA0NzEuMTcsNDQ5LjUwIDQ3MS42Nyw0NDQuODMgNDcxLjAwLDQ0Mi4wMCBDIDQ3MC4zMyw0MzkuMTcgNDY4LjY3LDQzOS42NyA0NjguMDAsNDM3LjAwIEMgNDY3LjMzLDQzNC4zMyA0NjcuNjcsNDI4LjY3IDQ2Ny4wMCw0MjYuMDAgQyA0NjYuMzMsNDIzLjMzIDQ2NS4zMyw0MjUuNTAgNDY0LjAwLDQyMS4wMCBDIDQ2Mi42Nyw0MTYuNTAgNDYxLjY3LDQwNi4zMyA0NTkuMDAsMzk5LjAwIEMgNDU2LjMzLDM5MS42NyA0NDkuODMsMzgxLjMzIDQ0OC4wMCwzNzcuMDAgQyA0NDYuMTcsMzcyLjY3IDQ0OC42NywzNzQuNTAgNDQ4LjAwLDM3My4wMCBDIDQ0Ny4zMywzNzEuNTAgNDQ2LjgzLDM3My41MCA0NDQuMDAsMzY4LjAwIEMgNDQxLjE3LDM2Mi41MCA0MzguNTAsMzUyLjMzIDQzMS4wMCwzNDAuMDAgQyA0MjMuNTAsMzI3LjY3IDQwNy44MywzMDUuMzMgMzk5LjAwLDI5NC4wMCBDIDM5MC4xNywyODIuNjcgMzg0LjUwLDI3OC4zMyAzNzguMDAsMjcyLjAwIEMgMzcxLjUwLDI2NS42NyAzNjcuMDAsMjYxLjMzIDM2MC4wMCwyNTYuMDAgQyAzNTMuMDAsMjUwLjY3IDM0Mi42NywyNDMuODMgMzM2LjAwLDI0MC4wMCBDIDMyOS4zMywyMzYuMTcgMzIzLjUwLDIzNC4wMCAzMjAuMDAsMjMzLjAwIEMgMzE2LjUwLDIzMi4wMCAzMTcuMTcsMjMyLjgzIDMxNS4wMCwyMzQuMDAgWiIvPgo8L2c+CjxnIGZpbGw9IiNCNjhGNjgiPgo8cGF0aCBkPSJNIDIwMC4wMCw2NC4wMCBDIDE5Ni44Myw2NS4zMyAxOTMuMzMsNjguMzMgMTkyLjAwLDcyLjAwIEMgMTkwLjY3LDc1LjY3IDE5MS4xNyw4Mi42NyAxOTIuMDAsODYuMDAgQyAxOTIuODMsODkuMzMgMTkxLjE3LDgxLjgzIDE5Ny4wMCw5Mi4wMCBDIDIwMi44MywxMDIuMTcgMjE5LjUwLDEzNC4xNyAyMjcuMDAsMTQ3LjAwIEMgMjM0LjUwLDE1OS44MyAyMzcuMzMsMTYxLjAwIDI0Mi4wMCwxNjkuMDAgQyAyNDYuNjcsMTc3LjAwIDI1MS4xNywxODkuNjcgMjU1LjAwLDE5NS4wMCBDIDI1OC44MywyMDAuMzMgMjYyLjE3LDIwMC4wMCAyNjUuMDAsMjAxLjAwIEMgMjY3LjgzLDIwMi4wMCAyNjkuNTAsMjAxLjgzIDI3Mi4wMCwyMDEuMDAgQyAyNzQuNTAsMjAwLjE3IDI3OC4wMCwxOTguMzMgMjgwLjAwLDE5Ni4wMCBDIDI4Mi4wMCwxOTMuNjcgMjg0LjAwLDE5MC42NyAyODQuMDAsMTg3LjAwIEMgMjg0LjAwLDE4My4zMyAyOTAuODMsMTkzLjUwIDI4MC4wMCwxNzQuMDAgQyAyNjkuMTcsMTU0LjUwIDIzMC41MCw4OC4zMyAyMTkuMDAsNzAuMDAgQyAyMDcuNTAsNTEuNjcgMjE0LjE3LDY1LjAwIDIxMS4wMCw2NC4wMCBDIDIwNy44Myw2My4wMCAyMDMuMTcsNjIuNjcgMjAwLjAwLDY0LjAwIFoiLz48cGF0aCBkPSJNIDM1MC4wMCwyMC4wMCBDIDM0Ni44MywyMC41MCAzNDQuNTAsMjIuNjcgMzQzLjAwLDI0LjAwIEMgMzQxLjUwLDI1LjMzIDM0MS41MCwyNS4xNyAzNDEuMDAsMjguMDAgQyAzNDAuNTAsMzAuODMgMzM5LjgzLDM1LjUwIDM0MC4wMCw0MS4wMCBDIDM0MC4xNyw0Ni41MCAzNDEuMDAsNTQuODMgMzQyLjAwLDYxLjAwIEMgMzQzLjAwLDY3LjE3IDM0NS4xNyw3MS42NyAzNDYuMDAsNzguMDAgQyAzNDYuODMsODQuMzMgMzQ1LjY3LDg2LjY3IDM0Ny4wMCw5OS4wMCBDIDM0OC4zMywxMTEuMzMgMzUxLjgzLDE0Mi4wMCAzNTQuMDAsMTUyLjAwIEMgMzU2LjE3LDE2Mi4wMCAzNTguMDAsMTU3LjMzIDM2MC4wMCwxNTkuMDAgQyAzNjIuMDAsMTYwLjY3IDM2My4xNywxNjEuNjcgMzY2LjAwLDE2Mi4wMCBDIDM2OC44MywxNjIuMzMgMzc0LjAwLDE2Mi41MCAzNzcuMDAsMTYxLjAwIEMgMzgwLjAwLDE1OS41MCAzODIuNjcsMTU2LjUwIDM4NC4wMCwxNTMuMDAgQyAzODUuMzMsMTQ5LjUwIDM4NS42NywxNDYuNjcgMzg1LjAwLDE0MC4wMCBDIDM4NC4zMywxMzMuMzMgMzgwLjgzLDExOS4xNyAzODAuMDAsMTEzLjAwIEMgMzc5LjE3LDEwNi44MyAzODAuNTAsMTA2LjMzIDM4MC4wMCwxMDMuMDAgQyAzNzkuNTAsOTkuNjcgMzc4LjgzLDEwNS42NyAzNzcuMDAsOTMuMDAgQyAzNzUuMTcsODAuMzMgMzcxLjUwLDM5LjAwIDM2OS4wMCwyNy4wMCBDIDM2Ni41MCwxNS4wMCAzNjUuMTcsMjIuMTcgMzYyLjAwLDIxLjAwIEMgMzU4LjgzLDE5LjgzIDM1My4xNywxOS41MCAzNTAuMDAsMjAuMDAgWiIvPjxwYXRoIGQ9Ik0gODMuMDAsMTg4LjAwIEMgODEuODMsMTkxLjMzIDgxLjgzLDE5Ni41MCA4My4wMCwyMDAuMDAgQyA4NC4xNywyMDMuNTAgODEuMzMsMjAyLjY3IDkwLjAwLDIwOS4wMCBDIDk4LjY3LDIxNS4zMyAxMjQuMzMsMjMwLjY3IDEzNS4wMCwyMzguMDAgQyAxNDUuNjcsMjQ1LjMzIDE1MC4wMCwyNTAuMzMgMTU0LjAwLDI1My4wMCBDIDE1OC4wMCwyNTUuNjcgMTU2LjY3LDI1Mi41MCAxNTkuMDAsMjU0LjAwIEMgMTYxLjMzLDI1NS41MCAxNjQuMzMsMjU5LjUwIDE2OC4wMCwyNjIuMDAgQyAxNzEuNjcsMjY0LjUwIDE3Ny4xNywyNjcuODMgMTgxLjAwLDI2OS4wMCBDIDE4NC44MywyNzAuMTcgMTg4LjAwLDI3MC4xNyAxOTEuMDAsMjY5LjAwIEMgMTk0LjAwLDI2Ny44MyAxOTcuNTAsMjY1LjUwIDE5OS4wMCwyNjIuMDAgQyAyMDAuNTAsMjU4LjUwIDIwMC42NywyNTEuNTAgMjAwLjAwLDI0OC4wMCBDIDE5OS4zMywyNDQuNTAgMjA0LjE3LDI0Ny42NyAxOTUuMDAsMjQxLjAwIEMgMTg1LjgzLDIzNC4zMyAxNTYuNjcsMjE2LjE3IDE0NS4wMCwyMDguMDAgQyAxMzMuMzMsMTk5LjgzIDEzMi4xNywxOTYuODMgMTI1LjAwLDE5Mi4wMCBDIDExNy44MywxODcuMTcgMTA3LjgzLDE4MS4wMCAxMDIuMDAsMTc5LjAwIEMgOTYuMTcsMTc3LjAwIDkzLjE3LDE3OC41MCA5MC4wMCwxODAuMDAgQyA4Ni44MywxODEuNTAgODQuMTcsMTg0LjY3IDgzLjAwLDE4OC4wMCBaIi8+CjwvZz4KPC9zdmc+" type="image/svg+xml" />
     <title>Cualli — Café de buenas noticias</title>
     <style>
+      /* ==========================================================
+         §CSS-01 · Identidad: fuentes, paleta y base
+         Fuentes propias desde assets/fonts (sin CDN, por la CSP).
+         Paleta de marca con rol funcional, no etiquetas de
+         producto: Cacao texto y fondos oscuros, Masa fondo claro,
+         Cempasúchil acento y llamados, Chile alertas y acciones
+         fuertes, Cafetal confirmaciones y paneles. Títulos en
+         Bricolage Grotesque, texto en DM Sans. La página es solo
+         clara (color-scheme: light): no hay modo oscuro.
+         ========================================================== */
       @font-face {
         font-family: "Bricolage Grotesque";
         font-style: normal;
@@ -78,6 +203,14 @@
       @media (min-width: 640px) { .wrap { padding: 0 1.5rem; } }
       section { scroll-margin-top: 9rem; }
 
+      /* ==========================================================
+         §CSS-02 · Encabezado, navegación y controles base
+         Barra fija con marca y menú; en pantallas angostas el menú
+         principal se esconde y manda la navegación móvil. La vista
+         activa (Inicio, Eventos, Mi cuenta, Panel) se marca con
+         subrayado cempasúchil. Botones píldora e inputs comparten
+         tamaños táctiles mínimos para usarse con el dedo.
+         ========================================================== */
       /* Encabezado */
       header.site {
         position: sticky; top: 0; z-index: 40;
@@ -133,6 +266,11 @@
       .note-ok { background: var(--cafetal); color: var(--masa); }
       .hint { margin-top: 0.375rem; font-size: 0.875rem; color: rgba(59,34,24,0.65); }
 
+      /* ==========================================================
+         §CSS-03 · Portada: hero y tarjetas de noticia
+         El hero lleva el lema y la taza decorativa; debajo, las
+         tarjetas de "Lo bueno de hoy" y del muro comparten forma.
+         ========================================================== */
       /* Hero */
       .hero-panel {
         display: grid; gap: 2rem; align-items: center;
@@ -172,6 +310,15 @@
       .news-text { margin-top: 0.75rem; flex: 1; line-height: 1.6; }
       .news-author { margin-top: 0.75rem; font-size: 0.875rem; font-weight: 700; }
 
+      /* ==========================================================
+         §CSS-04 · Pedir: menú, variables, carrito y formularios
+         Incluye las tarjetas del menú (principal y completo), la
+         marca corta de cada bebida, la hoja de variables al
+         agregar, el carrito dentro de Pedir, la lista de pedidos
+         y su seguimiento. Ojo: aquí también viven los estilos de
+         Agotados, Inventario y Cafés de temporada del panel de
+         dueño, aunque su lógica está en §JS-04, §JS-05 y §JS-23.
+         ========================================================== */
       /* Pedir */
       .pedir-panel { border-radius: 2rem; background: var(--cacao); color: var(--masa); padding: 1.5rem; }
       @media (min-width: 640px) { .pedir-panel { padding: 2.5rem; } }
@@ -429,6 +576,12 @@
         .seg-label { font-size: 0.7rem; }
       }
 
+      /* ==========================================================
+         §CSS-05 · Descuento, origen, cuenta y cuponera
+         Tarjetas del 10%, sección de origen, paneles de cuenta y
+         la cuponera con sus sellos (el grano que cae, el sello
+         GRATIS que late cuando falta uno y la celebración).
+         ========================================================== */
       /* Tarjetas de descuento */
       .tipos { margin-top: 2rem; display: grid; gap: 1rem; }
       @media (min-width: 768px) { .tipos { grid-template-columns: repeat(3, 1fr); } }
@@ -531,6 +684,13 @@
       @keyframes sello-onda { 0% { transform: scale(0.35); opacity: 0.85; } 100% { transform: scale(1.45); opacity: 0; } }
       @keyframes sello-latido { from { transform: scale(1); } to { transform: scale(1.1); } }
 
+      /* ==========================================================
+         §CSS-06 · Movimiento y adornos con propósito
+         Grano que saluda, pantalla de bienvenida breve, carrusel
+         de Lo bueno de hoy, reacciones del muro y la taza que se
+         llena. Todo respeta prefers-reduced-motion: si la persona
+         pidió menos movimiento, la animación se apaga.
+         ========================================================== */
       /* El grano que se mueve */
       .logo-cualli .vapor path { animation: vaporcito 2.8s ease-in-out infinite; }
       .logo-cualli .vapor .v2 { animation-delay: 0.4s; }
@@ -606,6 +766,12 @@
         .progress > div { transition: none; }
       }
 
+      /* ==========================================================
+         §CSS-07 · Cualli en tu evento (sección pública)
+         Panel de la estación de café para eventos, sus pasos y la
+         solicitud. La cotización del dueño tiene su propio bloque
+         en §CSS-12.
+         ========================================================== */
       /* Cualli en tu evento */
       .evento-panel { border-radius: 2rem; background: var(--cempasuchil); padding: 1.5rem; }
       @media (min-width: 640px) { .evento-panel { padding: 2.5rem; } }
@@ -627,6 +793,12 @@
       .oferta p { margin: 0.375rem 0 0; line-height: 1.55; color: rgba(59,34,24,0.75); font-size: 0.95rem; }
       .oferta .bean { display: inline-flex; height: 2.5rem; width: 2.5rem; align-items: center; justify-content: center; border-radius: 999px; background: rgba(242,168,29,0.25); }
 
+      /* ==========================================================
+         §CSS-08 · Paneles del equipo y estadísticas
+         Caja común de los paneles por rol, pestañas del panel de
+         dueño (un módulo a la vez), cifras de estadísticas,
+         palabras del filtro del muro y tarjetas de pedidos.
+         ========================================================== */
       /* Paneles del equipo */
       .panel-box { border-radius: 2rem; border: 2px solid var(--cacao); background: #fff; padding: 1.5rem; }
       @media (min-width: 640px) { .panel-box { padding: 2rem; } }
@@ -697,6 +869,13 @@
       .toggle-btn.on { background: var(--cafetal); border-color: var(--cafetal); color: var(--masa); }
       .rot-opts { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.25rem; }
       .rot-opts .toggle-btn { min-width: 5.5rem; padding: 0.6rem 1.25rem; font-size: 1rem; }
+      /* ==========================================================
+         §CSS-09 · Regalo, entrega, canje y códigos de plataforma
+         Frases sugeridas del mensaje, opciones de entrega, canje
+         del código de tarjetita, lista de códigos por lotes en el
+         panel y la vista para imprimir las tarjetitas (con su
+         @media print: al imprimir solo salen las tarjetas).
+         ========================================================== */
       /* Frases sugeridas para el mensaje de un regalo */
       .frases { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
       .frase-chip { border-radius: 999px; border: 2px solid rgba(59,34,24,0.3); background: #fff; padding: 0.35rem 0.875rem; font-family: var(--font-body); font-size: 0.9rem; font-weight: 600; color: var(--cacao); cursor: pointer; }
@@ -773,6 +952,13 @@
         body.imprimiendo-codigos .tarjeta-codigo:nth-child(12n) { break-after: page; }
       }
 
+      /* ==========================================================
+         §CSS-10 · Ticket y hoja de envío imprimibles
+         Fondo degradado Cualli muy suave con el isotipo como marca
+         de agua. Para que salga en papel, el navegador debe tener
+         activos los gráficos de fondo; el texto manda siempre
+         sobre el adorno y se lee sin el fondo.
+         ========================================================== */
       /* Vista limpia del ticket del pedido, lista para imprimir */
       #vista-ticket { position: fixed; inset: 0; z-index: 96; background: #fff; color: var(--cacao); overflow-y: auto; padding: 1.5rem 1rem 3rem; }
       .ticket-wrap { max-width: 26rem; margin: 0 auto; }
@@ -820,6 +1006,13 @@
         body.imprimiendo-ticket .ticket-paper, body.imprimiendo-ticket .ticket-marca-agua, body.imprimiendo-ticket .ticket-brand-logo { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       }
 
+      /* ==========================================================
+         §CSS-11 · Regala un café: explicación, gracias y tarjeta
+         Tres pasos para regalar, la vista de quien recibe sin
+         cuenta, el agradecimiento que regresa, el código de
+         entrega, la incidencia de no aceptado, la tarjeta física
+         imprimible y el modal "No olvides notificar".
+         ========================================================== */
       /* Regala un café: explicación en tres pasos y cierre del círculo.
          Un solo acento (cempasúchil en las líneas y el botón) sobre
          superficie clara, entre el panel cacao de Pedir y el cafetal
@@ -940,6 +1133,16 @@
       .gracias-contador { text-align: right; font-size: 0.875rem; color: rgba(59,34,24,0.65); margin: 0.375rem 0 0; }
       .gracias-volver { margin-top: 1.5rem; text-align: center; }
 
+      /* ==========================================================
+         §CSS-12 · Cotización de eventos y propuesta en papel
+         Solo dueño: plantilla con encabezado y condiciones
+         editables en cuadros amplios, tabla de conceptos (en
+         móvil cada concepto se apila como tarjeta), paquetes por
+         sector y la propuesta limpia en hoja carta. La carta es
+         la referencia, no un límite: si el contenido es largo
+         pasa a otra hoja con letra legible, sin encogerse. El
+         aviso de cierre por inactividad también se estila aquí.
+         ========================================================== */
       /* Cotización de eventos (solo dueño): plantilla con texto fijo
          editable y tabla de conceptos. Un solo acento, cempasúchil,
          y un solo radio (1rem) en toda la vista. En móvil cada fila
@@ -1230,6 +1433,13 @@
       .hidden { display: none !important; }
       .mt-4 { margin-top: 1rem; } .mt-6 { margin-top: 1.5rem; }
       .lead { margin-top: 0.75rem; max-width: 36rem; font-size: 1.125rem; line-height: 1.6; }
+      /* ==========================================================
+         §CSS-13 · Cierre de la portada
+         Nota de domicilio bajo el menú, galería, ubicación y
+         preguntas frecuentes. Galería, ubicación y temporada
+         pueden decir "Próximamente" con texto humano mientras no
+         haya datos reales: no se ocultan.
+         ========================================================== */
       /* “Pídelo a domicilio.” bajo el título del menú: se lee como parte
          del encabezado, no como nota al pie: más grande y en cacao pleno */
       .lead-menu { font-size: 1.35rem; font-weight: 700; color: var(--cacao); }
@@ -1258,6 +1468,13 @@
     </style>
   </head>
   <body>
+    <!-- ==========================================================
+         §HTML-01 · Cuerpo: bienvenida y encabezado
+         La bienvenida es solo un saludo breve que se desvanece
+         solo; nunca bloquea la página. El encabezado trae la
+         marca y los huecos de navegación que llena renderNav()
+         según haya sesión y según el rol.
+         ========================================================== -->
     <div id="splash" aria-hidden="true">
       <div class="splash-in">
         <svg class="logo-cualli" viewBox="0 0 944 902" width="96" height="92" aria-hidden="true"><g class="vapor" fill="#B68F68"><path class="v1" d="M 83.00,188.00 C 81.83,191.33 81.83,196.50 83.00,200.00 C 84.17,203.50 81.33,202.67 90.00,209.00 C 98.67,215.33 124.33,230.67 135.00,238.00 C 145.67,245.33 150.00,250.33 154.00,253.00 C 158.00,255.67 156.67,252.50 159.00,254.00 C 161.33,255.50 164.33,259.50 168.00,262.00 C 171.67,264.50 177.17,267.83 181.00,269.00 C 184.83,270.17 188.00,270.17 191.00,269.00 C 194.00,267.83 197.50,265.50 199.00,262.00 C 200.50,258.50 200.67,251.50 200.00,248.00 C 199.33,244.50 204.17,247.67 195.00,241.00 C 185.83,234.33 156.67,216.17 145.00,208.00 C 133.33,199.83 132.17,196.83 125.00,192.00 C 117.83,187.17 107.83,181.00 102.00,179.00 C 96.17,177.00 93.17,178.50 90.00,180.00 C 86.83,181.50 84.17,184.67 83.00,188.00 Z"/><path class="v2" d="M 200.00,64.00 C 196.83,65.33 193.33,68.33 192.00,72.00 C 190.67,75.67 191.17,82.67 192.00,86.00 C 192.83,89.33 191.17,81.83 197.00,92.00 C 202.83,102.17 219.50,134.17 227.00,147.00 C 234.50,159.83 237.33,161.00 242.00,169.00 C 246.67,177.00 251.17,189.67 255.00,195.00 C 258.83,200.33 262.17,200.00 265.00,201.00 C 267.83,202.00 269.50,201.83 272.00,201.00 C 274.50,200.17 278.00,198.33 280.00,196.00 C 282.00,193.67 284.00,190.67 284.00,187.00 C 284.00,183.33 290.83,193.50 280.00,174.00 C 269.17,154.50 230.50,88.33 219.00,70.00 C 207.50,51.67 214.17,65.00 211.00,64.00 C 207.83,63.00 203.17,62.67 200.00,64.00 Z"/><path class="v3" d="M 350.00,20.00 C 346.83,20.50 344.50,22.67 343.00,24.00 C 341.50,25.33 341.50,25.17 341.00,28.00 C 340.50,30.83 339.83,35.50 340.00,41.00 C 340.17,46.50 341.00,54.83 342.00,61.00 C 343.00,67.17 345.17,71.67 346.00,78.00 C 346.83,84.33 345.67,86.67 347.00,99.00 C 348.33,111.33 351.83,142.00 354.00,152.00 C 356.17,162.00 358.00,157.33 360.00,159.00 C 362.00,160.67 363.17,161.67 366.00,162.00 C 368.83,162.33 374.00,162.50 377.00,161.00 C 380.00,159.50 382.67,156.50 384.00,153.00 C 385.33,149.50 385.67,146.67 385.00,140.00 C 384.33,133.33 380.83,119.17 380.00,113.00 C 379.17,106.83 380.50,106.33 380.00,103.00 C 379.50,99.67 378.83,105.67 377.00,93.00 C 375.17,80.33 371.50,39.00 369.00,27.00 C 366.50,15.00 365.17,22.17 362.00,21.00 C 358.83,19.83 353.17,19.50 350.00,20.00 Z"/></g><g class="grano-saludo" fill="#463321"><path d="M 352.00,209.00 C 351.00,210.33 350.33,209.83 354.00,212.00 C 357.67,214.17 366.83,217.67 374.00,222.00 C 381.17,226.33 386.83,229.17 397.00,238.00 C 407.17,246.83 424.83,264.17 435.00,275.00 C 445.17,285.83 450.33,292.17 458.00,303.00 C 465.67,313.83 475.50,330.17 481.00,340.00 C 486.50,349.83 488.83,357.83 491.00,362.00 C 493.17,366.17 492.67,361.67 494.00,365.00 C 495.33,368.33 497.67,378.83 499.00,382.00 C 500.33,385.17 501.33,382.33 502.00,384.00 C 502.67,385.67 501.67,388.00 503.00,392.00 C 504.33,396.00 508.67,403.50 510.00,408.00 C 511.33,412.50 510.33,416.33 511.00,419.00 C 511.67,421.67 512.83,419.83 514.00,424.00 C 515.17,428.17 517.00,437.50 518.00,444.00 C 519.00,450.50 519.33,459.17 520.00,463.00 C 520.67,466.83 520.83,453.67 522.00,467.00 C 523.17,480.33 524.17,520.83 527.00,543.00 C 529.83,565.17 536.67,590.17 539.00,600.00 C 541.33,609.83 539.00,596.00 541.00,602.00 C 543.00,608.00 549.00,630.17 551.00,636.00 C 553.00,641.83 550.33,631.67 553.00,637.00 C 555.67,642.33 562.00,658.50 567.00,668.00 C 572.00,677.50 576.33,684.50 583.00,694.00 C 589.67,703.50 599.67,716.33 607.00,725.00 C 614.33,733.67 619.00,738.67 627.00,746.00 C 635.00,753.33 646.67,763.00 655.00,769.00 C 663.33,775.00 673.00,779.33 677.00,782.00 C 681.00,784.67 676.33,783.17 679.00,785.00 C 681.67,786.83 689.83,791.50 693.00,793.00 C 696.17,794.50 697.00,793.50 698.00,794.00 C 699.00,794.50 685.50,788.17 699.00,796.00 C 712.50,803.83 760.50,830.83 779.00,841.00 C 797.50,851.17 803.67,854.33 810.00,857.00 C 816.33,859.67 815.17,857.83 817.00,857.00 C 818.83,856.17 820.50,854.33 821.00,852.00 C 821.50,849.67 823.33,849.83 820.00,843.00 C 816.67,836.17 805.67,819.67 801.00,811.00 C 796.33,802.33 796.17,798.83 792.00,791.00 C 787.83,783.17 778.67,769.00 776.00,764.00 C 773.33,759.00 776.50,762.00 776.00,761.00 C 775.50,760.00 778.00,767.33 773.00,758.00 C 768.00,748.67 749.33,717.33 746.00,705.00 C 742.67,692.67 751.50,687.67 753.00,684.00 C 754.50,680.33 753.67,687.00 755.00,683.00 C 756.33,679.00 759.67,664.17 761.00,660.00 C 762.33,655.83 761.17,665.00 763.00,658.00 C 764.83,651.00 769.83,631.67 772.00,618.00 C 774.17,604.33 775.33,587.67 776.00,576.00 C 776.67,564.33 776.67,559.67 776.00,548.00 C 775.33,536.33 773.33,515.33 772.00,506.00 C 770.67,496.67 768.83,496.33 768.00,492.00 C 767.17,487.67 767.67,483.00 767.00,480.00 C 766.33,477.00 764.67,476.83 764.00,474.00 C 763.33,471.17 763.50,465.17 763.00,463.00 C 762.50,460.83 763.67,469.00 761.00,461.00 C 758.33,453.00 753.33,431.17 747.00,415.00 C 740.67,398.83 731.00,378.83 723.00,364.00 C 715.00,349.17 709.67,340.50 699.00,326.00 C 688.33,311.50 671.67,290.50 659.00,277.00 C 646.33,263.50 636.17,255.00 623.00,245.00 C 609.83,235.00 591.50,223.83 580.00,217.00 C 568.50,210.17 561.33,207.00 554.00,204.00 C 546.67,201.00 539.67,200.33 536.00,199.00 C 532.33,197.67 541.00,198.33 532.00,196.00 C 523.00,193.67 497.50,187.00 482.00,185.00 C 466.50,183.00 453.67,182.83 439.00,184.00 C 424.33,185.17 405.00,189.33 394.00,192.00 C 383.00,194.67 377.17,198.67 373.00,200.00 C 368.83,201.33 370.17,199.50 369.00,200.00 C 367.83,200.50 367.50,202.33 366.00,203.00 C 364.50,203.67 362.33,203.00 360.00,204.00 C 357.67,205.00 353.00,207.67 352.00,209.00 Z"/><path d="M 315.00,234.00 C 312.83,235.17 311.67,235.50 307.00,240.00 C 302.33,244.50 293.67,252.67 287.00,261.00 C 280.33,269.33 272.50,280.83 267.00,290.00 C 261.50,299.17 256.17,311.00 254.00,316.00 C 251.83,321.00 254.67,318.33 254.00,320.00 C 253.33,321.67 250.67,324.33 250.00,326.00 C 249.33,327.67 250.67,328.17 250.00,330.00 C 249.33,331.83 248.00,331.33 246.00,337.00 C 244.00,342.67 240.50,353.17 238.00,364.00 C 235.50,374.83 232.33,383.83 231.00,402.00 C 229.67,420.17 229.50,455.83 230.00,473.00 C 230.50,490.17 232.33,495.17 234.00,505.00 C 235.67,514.83 238.67,527.17 240.00,532.00 C 241.33,536.83 241.50,532.00 242.00,534.00 C 242.50,536.00 242.33,541.50 243.00,544.00 C 243.67,546.50 245.33,546.50 246.00,549.00 C 246.67,551.50 246.50,557.17 247.00,559.00 C 247.50,560.83 247.67,556.00 249.00,560.00 C 250.33,564.00 252.17,575.00 255.00,583.00 C 257.83,591.00 264.00,602.83 266.00,608.00 C 268.00,613.17 266.33,612.50 267.00,614.00 C 267.67,615.50 269.33,615.67 270.00,617.00 C 270.67,618.33 267.50,614.83 271.00,622.00 C 274.50,629.17 282.50,646.17 291.00,660.00 C 299.50,673.83 313.83,694.00 322.00,705.00 C 330.17,716.00 331.67,717.33 340.00,726.00 C 348.33,734.67 361.83,748.33 372.00,757.00 C 382.17,765.67 392.33,772.17 401.00,778.00 C 409.67,783.83 414.17,787.00 424.00,792.00 C 433.83,797.00 449.17,803.83 460.00,808.00 C 470.83,812.17 482.00,815.33 489.00,817.00 C 496.00,818.67 499.00,817.33 502.00,818.00 C 505.00,818.67 498.17,820.00 507.00,821.00 C 515.83,822.00 542.00,824.00 555.00,824.00 C 568.00,824.00 578.83,822.00 585.00,821.00 C 591.17,820.00 589.00,818.67 592.00,818.00 C 595.00,817.33 600.17,817.67 603.00,817.00 C 605.83,816.33 606.67,814.67 609.00,814.00 C 611.33,813.33 611.17,815.17 617.00,813.00 C 622.83,810.83 639.50,803.67 644.00,801.00 C 648.50,798.33 645.50,798.50 644.00,797.00 C 642.50,795.50 637.17,792.83 635.00,792.00 C 632.83,791.17 632.00,792.50 631.00,792.00 C 630.00,791.50 631.33,790.50 629.00,789.00 C 626.67,787.50 622.50,786.50 617.00,783.00 C 611.50,779.50 603.50,774.33 596.00,768.00 C 588.50,761.67 581.33,755.33 572.00,745.00 C 562.67,734.67 549.83,720.50 540.00,706.00 C 530.17,691.50 520.17,672.83 513.00,658.00 C 505.83,643.17 501.67,632.00 497.00,617.00 C 492.33,602.00 487.83,582.00 485.00,568.00 C 482.17,554.00 480.83,542.50 480.00,533.00 C 479.17,523.50 480.67,521.67 480.00,511.00 C 479.33,500.33 477.33,478.50 476.00,469.00 C 474.67,459.50 472.83,458.50 472.00,454.00 C 471.17,449.50 471.67,444.83 471.00,442.00 C 470.33,439.17 468.67,439.67 468.00,437.00 C 467.33,434.33 467.67,428.67 467.00,426.00 C 466.33,423.33 465.33,425.50 464.00,421.00 C 462.67,416.50 461.67,406.33 459.00,399.00 C 456.33,391.67 449.83,381.33 448.00,377.00 C 446.17,372.67 448.67,374.50 448.00,373.00 C 447.33,371.50 446.83,373.50 444.00,368.00 C 441.17,362.50 438.50,352.33 431.00,340.00 C 423.50,327.67 407.83,305.33 399.00,294.00 C 390.17,282.67 384.50,278.33 378.00,272.00 C 371.50,265.67 367.00,261.33 360.00,256.00 C 353.00,250.67 342.67,243.83 336.00,240.00 C 329.33,236.17 323.50,234.00 320.00,233.00 C 316.50,232.00 317.17,232.83 315.00,234.00 Z"/></g></svg>
@@ -1290,6 +1507,15 @@
       <nav class="mobile hidden" id="nav-mobile" aria-label="Navegación móvil"></nav>
     </header>
 
+    <!-- ==========================================================
+         §HTML-02 · Vista principal (portada)
+         Una sola vista larga: hero, Lo bueno de hoy, menú, cafés
+         de temporada, pedir (con su modo Para mí / Para regalar),
+         regala, cuponera con canje, muro de buenas noticias,
+         origen, galería, ubicación y preguntas frecuentes. Los
+         contenedores con id se llenan desde §JS; el texto fijo de
+         cada sección vive aquí y es el que lee el cliente.
+         ========================================================== -->
     <main class="wrap">
       <div id="vista-principal">
       <!-- Hero -->
@@ -1504,6 +1730,9 @@
 
       </div><!-- /vista-principal -->
 
+    <!-- §HTML-03 · Vista Eventos: explicación y solicitud de la
+         estación de café. El formulario lo pinta renderEventoForm()
+         y la fecha solo puede ser hoy o futura. -->
       <div id="vista-eventos" class="hidden">
       <!-- Cualli en tu evento -->
       <section id="evento" class="section" style="padding-top:0">
@@ -1534,6 +1763,8 @@
       </section>
       </div><!-- /vista-eventos -->
 
+    <!-- §HTML-04 · Vista Menú completo: la carta entera por
+         categorías, con el mismo carrito de la portada. -->
       <div id="vista-menu" class="hidden">
       <!-- Menú completo -->
       <section id="menu-completo" class="section" style="padding-top:0" aria-label="Menú completo de Cualli">
@@ -1544,6 +1775,9 @@
       </section>
       </div><!-- /vista-menu -->
 
+    <!-- §HTML-05 · Vista Mi cuenta: perfil, pedidos, cuponera y
+         segundo factor. Sin sesión muestra entrar o crear cuenta;
+         el equipo además ve su acceso al panel. -->
       <div id="vista-cuenta" class="hidden">
       <!-- Tu cuenta: solo el perfil -->
       <section id="cuenta" class="section" style="padding-top:0">
@@ -1553,6 +1787,9 @@
       </section>
       </div><!-- /vista-cuenta -->
 
+    <!-- §HTML-06 · Vista Aviso de privacidad: texto fijo, sin
+         lógica. Si cambia el tratamiento de datos, se actualiza
+         aquí y se revisa con el dueño antes de publicar. -->
       <div id="vista-privacidad" class="hidden">
       <!-- Aviso de privacidad -->
       <section id="privacidad" class="section" style="padding-top:0" aria-label="Aviso de privacidad de Cualli">
@@ -1640,6 +1877,15 @@
       </div>
     </footer>
 
+    <!-- ==========================================================
+         §HTML-07 · Diálogos y vistas de impresión
+         Fuera del flujo principal viven las capas que se abren
+         encima: tarjetitas de códigos para imprimir, hoja de
+         variables de una bebida, vista de quien recibe un regalo,
+         ticket, modal de notificar, tarjeta física del regalo y
+         la cotización con su versión limpia para imprimir o PDF.
+         Todas nacen ocultas (clase hidden) y las abre §JS.
+         ========================================================== -->
     <!-- Vista para imprimir las tarjetitas con los códigos de plataforma -->
     <div id="vista-imprimir" class="hidden" role="dialog" aria-modal="true" aria-label="Tarjetas de códigos para imprimir">
       <div class="vi-bar no-print">
@@ -1732,6 +1978,56 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     </script>
     <script>
       "use strict";
+      /* ==========================================================
+         §JS-00 · Índice del script principal y cómo leerlo
+         Todo corre en un solo ámbito, sin módulos ni framework.
+         El estado vive en variables var de arriba y cada pantalla
+         se repinta con innerHTML ya escapado. Convenciones:
+         renderX pinta una sección, enlazarX conecta sus botones,
+         cargarX trae datos de Supabase, sb() es REST y authApi()
+         es Auth (§JS-10), esc() escapa todo dato antes de pintarlo.
+         Secciones, en el orden en que aparecen en el archivo:
+         §JS-01 Configuración y catálogos fijos
+         §JS-02 Estado global (sesión, muro, pedidos, códigos)
+         §JS-03 Carta local, variables, agotados e inventario
+         §JS-04 Crear pedido por RPC: reserva, pago y errores
+         §JS-05 Inventario en el panel de dueño y temporada local
+         §JS-06 Ayudantes de pantalla: detalle, propina, entrega
+         §JS-07 Ticket, ticket de entrega y ticket por correo
+         §JS-08 Regalo: gracias, no aceptado, códigos y tarjeta
+         §JS-09 Utilidades: fechas, firma del muro e imágenes
+         §JS-10 Cliente de Supabase: REST, Storage y Auth
+         §JS-11 Cuenta segura: sesión, recuperación, segundo
+                factor e inactividad
+         §JS-12 Filtro automático del muro
+         §JS-13 Cargas de datos y actualización del menú
+         §JS-14 Seguimiento del pedido y estado derivado
+         §JS-15 Navegación y vistas
+         §JS-16 Lo bueno de hoy, muro y compartir noticia
+         §JS-17 Menú, carrito y hoja de variables
+         §JS-18 Pedir: modos Para mí / Para regalar y confirmar
+         §JS-19 Regala un café y quien recibe (#gracias)
+         §JS-20 Cuponera, canje de código y demostración
+         §JS-21 Eventos: solicitud de estación
+         §JS-22 Mi cuenta: registro, sesión, perfil, segundo factor
+         §JS-23 Paneles del equipo y panel de dueño
+         §JS-24 Cotización de eventos y propuesta en PDF
+         §JS-25 Panel del repartidor y panel del equipo
+         §JS-26 Inicio: enlaces, rutas por # y primera carga
+         Dentro de cada sección quedan los separadores con guiones
+         que ya traía el código; este índice solo les da mapa.
+         ========================================================== */
+
+      /* ==========================================================
+         §JS-01 · Configuración y catálogos fijos
+         Dirección del proyecto Supabase y su clave publicable (no
+         es un secreto: los permisos los dan RLS y las RPC, ver el
+         encabezado del archivo). Debajo, los catálogos que no
+         cambian en caliente: tipo de noticia y su 10%, estados
+         del pedido y del evento, roles, modos de entrega,
+         parentescos del regalo y frases de respaldo del mensaje.
+         Cambiar un id de aquí exige cambiarlo también en la base.
+         ========================================================== */
       var SB_URL = "https://ugujojnogemlbfemkedk.supabase.co";
       var SB_KEY = "sb_publishable_-f-JNIaxVVHkRIrSWSqG8g_VDPohtcQ";
 
@@ -1773,6 +2069,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       // se usa mientras la tabla responde o si la lectura falla.
       var FRASES_REGALO_DEFECTO = ["Te lo mereces.", "Gracias por todo.", "Un cafecito para alegrarte el día."];
 
+      /* ==========================================================
+         §JS-02 · Estado global de la página
+         Todo lo que la pantalla recuerda mientras está abierta:
+         sesión y segundo factor, cierre por inactividad, palabras
+         del filtro, cliente en sesión, muro y reacciones, mis
+         noticias y pedidos, códigos de cuponera y el estado del
+         panel de dueño. Lo que debe sobrevivir a recargar se
+         guarda aparte, en localStorage con claves cualli-; el
+         resto muere al cerrar la pestaña y se vuelve a cargar.
+         ========================================================== */
       var accessToken = "";
       // Sesión persistente (28 de diciembre de 2026): el access token,
       // el refresh token y su vencimiento se guardan en localStorage
@@ -1840,6 +2146,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var codigosNombrePorId = {}; // nombre de cada cliente, para decir quién canjeó cada código en el panel
       var codigosFiltro = "todos"; // filtro de la lista de códigos del panel: todos | sin | usados
       var codigosLotesAbiertos = null; // lotes (por fecha) abiertos en el panel; null = todavía ninguno
+      /* ==========================================================
+         §JS-03 · Carta local, variables, agotados e inventario
+         La carta visible (MENU_LOCAL), las variables de cada
+         bebida (tamaño, leche, jarabe, shot, dulzor, temperatura
+         o hielo) con su precio en vivo, qué bebida se apaga
+         cuando falta su insumo y la lógica de inventario:
+         existencias, recetas que descuentan, alertas por nivel,
+         mermas y sincronización con la base. El precio que aquí
+         se calcula es para mostrar; al confirmar, el servidor
+         recalcula y manda (§JS-04). No cambies un precio solo
+         aquí: carta y base se actualizan juntas.
+         ========================================================== */
       /* Carta aprobada de Cualli (24 de diciembre de 2026): 17 bebidas
          con precio + 3 para acompañar, con sus tamaños, su marca corta
          temperatura · dulzor y las variables que el cliente puede mover
@@ -2617,6 +2935,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         var tamanos = m.tamanos ? m.tamanos.map(function (t) { return t.id; }) : [varsDefecto(m).tamano];
         return tamanos.every(function (t) { return invVasoAgotado(m, t); });
       }
+      /* ==========================================================
+         §JS-04 · Crear pedido por RPC: reserva, pago y errores
+         El único camino para crear pedidos (cliente, invitado y
+         regalo) es la RPC crear_pedido: valida identidad,
+         descuento, café gratis e inventario, aparta insumos 20
+         minutos y marca si exige pago anticipado. Aquí solo se
+         arma el detalle, se cuida que un reintento no duplique el
+         pedido y se traducen los errores a español claro, sin
+         mostrar jamás el mensaje crudo del servidor.
+         ========================================================== */
       /* ---------- Crear pedido por RPC (reserva e inventario) ----------
          La base es la autoridad: crear_pedido valida identidad,
          descuento y detalle, aparta insumos 20 minutos y devuelve
@@ -2868,6 +3196,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         }
       }
 
+      /* ==========================================================
+         §JS-05 · Inventario en el panel de dueño y temporada
+         La pantalla de inventario (existencias, movimientos,
+         merma por accidente, equivocación o cliente), su resumen
+         ilustrado en Estadísticas y la lógica local de los cafés
+         de temporada con su insumo propio. Si las tablas aún no
+         existen en la base, todo degrada a la copia local de este
+         navegador sin romper el panel.
+         ========================================================== */
       /* ----- Módulo Inventario del panel de dueño ----- */
       function invOpcionesInsumo(sel) {
         return INV_INSUMOS.map(function (i) {
@@ -3419,6 +3756,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var cupDemoActiva = false;     // true mientras corre la demostración “Ver cómo se llena”
       var cupDemoTimers = [];        // temporizadores de la demostración, para poder cerrarla limpia
 
+      /* ==========================================================
+         §JS-06 · Ayudantes de pantalla
+         $() y esc() son la base de todo pintado. Después: cómo se
+         lee el detalle guardado de un pedido (formato nuevo con
+         variables y formato anterior), etiquetas de estado, rol
+         y entrega, enlace a mapas, frases del regalo y propina.
+         Son piezas chicas que comparten portada, cuenta, ticket
+         y paneles: un cambio aquí se ve en todas partes.
+         ========================================================== */
       function $(id) { return document.getElementById(id); }
       // Selector [data-x="valor"] con un id que viene de datos: el
       // valor se escapa para que no rompa el selector ni apunte a
@@ -3625,6 +3971,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (!isFinite(v) || v <= 0) return "";
         return '<div class="meta">Propina: ' + dinero2(v) + '</div>';
       }
+      /* ==========================================================
+         §JS-07 · Ticket, hoja de envío y ticket por correo
+         El ticket del pedido y la hoja del repartidor comparten
+         datos (ticketDatos) y se imprimen con el fondo Cualli de
+         §CSS-10. El buscador por folio sirve a los paneles. El
+         ticket por correo ya arma su plantilla, pero el envío
+         sigue preparado sin activarse: si la función de correo no
+         existe, falla en silencio y nada se rompe en pantalla.
+         ========================================================== */
       /* ---------- Ticket del pedido ----------
          Al levantar un pedido se puede ver su ticket con solo los
          datos que el pedido ya tiene: su folio (pedidos.folio) y
@@ -3998,6 +4353,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       // El regalo lo paga el cliente que lo regala: los paneles que
       // cobran (dueño y cajero) pasan su nombre como `pagador` y la
       // fila lo deja claro; a la persona que lo recibe no se le cobra.
+      /* ---------- Regalo dentro del detalle del pedido ----------
+         Cómo se lee un regalo en ticket y paneles: quién lo paga,
+         para quién es, parentesco, mensaje y su código. La
+         historia completa del regalo sigue en §JS-08 y §JS-19. */
       function regaloDetalleHtml(p, pagador) {
         if (!p.es_regalo) return "";
         var rel = (p.regalo_relacion || "").trim(), msg = (p.regalo_mensaje || "").trim();
@@ -4883,6 +5242,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           });
         });
       }
+      /* ==========================================================
+         §JS-09 · Utilidades: fechas, firma e imágenes
+         Fechas en horario de Cualli (America/Mexico_City): el día
+         de hoy manda para el 10%, la cuponera y la fecha mínima
+         de evento. Firma del muro con apodo o iniciales, nunca el
+         nombre completo. Y el procesado de imágenes antes de
+         subirlas: se verifica el formato real, se recodifica sin
+         datos EXIF y con tamaño acotado; el original nunca sube.
+         ========================================================== */
       function rolCorto(r) { var x = ROLES.find(function (y) { return y.id === r; }); return x ? x.corto : r; }
       function rolLabel(r) { var x = ROLES.find(function (y) { return y.id === r; }); return x ? x.label : r; }
       function formatFecha(iso) {
@@ -5325,6 +5693,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         return "$" + (isFinite(v) ? v.toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : esc(n));
       }
 
+      /* ==========================================================
+         §JS-10 · Cliente de Supabase: REST, Storage y Auth
+         sb() es la puerta a tablas y RPC; authApi() a cuentas;
+         Storage sube imágenes ya procesadas y firma los logos de
+         eventos para que solo el dueño los vea. Toda llamada
+         lleva la clave publicable y, si hay sesión, el token de
+         la persona: la base decide con RLS qué puede ver o tocar
+         cada rol. Aquí no se guarda ningún secreto.
+         ========================================================== */
       /* ---------- Cliente de Supabase (REST + Auth) ---------- */
       function sb(path, opts) {
         opts = opts || {};
@@ -5476,6 +5853,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           });
       }
 
+      /* ==========================================================
+         §JS-11 · Cuenta segura: sesión, recuperación, segundo
+         factor e inactividad
+         Contraseña mínima de 10, sesión persistente que se renueva
+         sola, recuperación por correo sin revelar si la cuenta
+         existe, segundo factor TOTP para dueño y equipo antes de
+         entrar a su panel y cierre por inactividad (clientes 30
+         minutos, equipo y dueño 12 horas, aviso un minuto antes).
+         Mientras falta el código del segundo factor, la sesión no
+         se guarda en el teléfono. El conteo de inactividad arranca
+         recién con el perfil cargado, nunca durante el TOTP.
+         ========================================================== */
       /* ---------- Cuentas fortalecidas: sesión segura, recuperación
          y segundo factor (28 de diciembre de 2026) ----------
          Público sigue viendo menú, muro y pedido de invitado sin
@@ -6213,6 +6602,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         return true;
       }
 
+      /* ==========================================================
+         §JS-12 · Filtro automático del muro
+         Revisa cada buena noticia contra la lista de palabras que
+         administra el dueño: lo grave se bloquea y lo dudoso queda
+         en revisión. Normaliza acentos, repeticiones y variantes
+         para que no se cuele con trucos de escritura. Es una
+         ayuda en el navegador; la moderación final es del dueño
+         en su panel.
+         ========================================================== */
       /* ---------- Filtro automático del muro ----------
          Al publicar, el texto se revisa contra palabras_filtro sin
          importar mayúsculas ni acentos y por palabra completa. Una
@@ -6365,6 +6763,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         return "limpia";
       }
 
+      /* ==========================================================
+         §JS-13 · Cargas de datos y actualización del menú
+         Lecturas que alimentan la portada y la cuenta: muro y
+         reacciones, carta con fotos, cafés de temporada,
+         disponibilidad de insumos, si ya hay dueño, frases del
+         regalo, mis pedidos, mis códigos y mi perfil. El menú se
+         revisa solo cada 30 segundos sin pisar lo que el cliente
+         esté escribiendo ni vaciar su carrito.
+         ========================================================== */
       /* ---------- Cargas de datos ---------- */
       // Muro público desde noticias_muro y reacciones_resumen: sin
       // cliente_id ni datos de contacto. Solo si la vista todavía
@@ -6766,6 +7173,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           .then(function (rows) { misPedidos = rows || []; renderNav(); renderMisPedidos(); renderPedirForm(); renderCuponera(); segProgramar(); cargarAgradecimientos(); cargarIncidenciasRegalo(); })
           .catch(function () { misPedidos = []; });
       }
+      /* ==========================================================
+         §JS-14 · Seguimiento del pedido y estado derivado
+         Los 4 pasos del pedido en curso (solo con cuenta), con
+         consulta periódica mientras haya pedidos activos. Y el
+         estado que se deriva de los datos: noticia de hoy,
+         descuento activo, sellos y café gratis de la cuponera y
+         quién soy según mi rol. La cuponera se cuenta desde los
+         pedidos y códigos reales, no desde un contador guardado.
+         ========================================================== */
       /* ---------- Seguimiento del pedido (solo con cuenta) ----------
          El cliente ve su pedido paso a paso. A domicilio son 5 pasos:
          Recibido → Preparando → Listo → En camino → Entregado (el
@@ -7065,6 +7481,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       // sigue viendo todo el portal, igual que los clientes sin rol.
       function soyEquipoSoloTrabajo() { return soyBarista() || soyCajero() || soyRepartidor(); }
 
+      /* ==========================================================
+         §JS-15 · Navegación y vistas
+         El menú cambia según sesión y rol: el equipo que no es
+         dueño solo ve su Panel y su Mi cuenta. mostrarVista()
+         alterna Principal, Eventos, Menú completo, Mi cuenta,
+         Privacidad y Panel, y las rutas por # (por ejemplo
+         #evento, #cuenta, #admin) abren la vista que toca.
+         ========================================================== */
       /* ---------- Navegación ---------- */
       function renderNav() {
         var panelLink = "";
@@ -7234,6 +7658,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
       window.addEventListener("hashchange", rutaDesdeHash);
       window.addEventListener("popstate", rutaDesdeHash);
+      /* ==========================================================
+         §JS-16 · Lo bueno de hoy, muro y compartir noticia
+         Carrusel de las buenas noticias del día con su insignia a
+         la más celebrada, reacciones de cariño (corazón y fiesta,
+         sin conteos de rechazo), el muro completo de la comunidad
+         y el formulario para compartir la noticia que da el 10%.
+         Compartir exige cuenta; leer el muro es público.
+         ========================================================== */
       /* ---------- Lo bueno de hoy + muro ---------- */
       var hoyIdx = 0, hoyTotal = 0, hoyTimer = null;
       var reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -7622,6 +8054,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         });
       }
 
+      /* ==========================================================
+         §JS-17 · Menú, carrito y hoja de variables
+         Categorías en píldoras, tarjetas con marca corta y precio
+         de carta, y dos carritos separados: Para mí y Para
+         regalar, cada uno con su guardado. Al agregar una bebida
+         se abre su hoja de variables con precio en vivo; lo ya
+         agregado se reconcilia con la carta vigente al recargar
+         sin perder lo que sigue existiendo. La barra fija del
+         carrito acompaña en móvil.
+         ========================================================== */
       /* ---------- Menú “Pide tu café” ---------- */
       // La carta se lee de public.menu (la misma tabla que usa Pedir) y se
       // agrupa por su categoría. “Agregar” suma el producto al pedido: el
@@ -8515,6 +8957,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         });
       }
 
+      /* ==========================================================
+         §JS-18 · Pedir: modos, cierre y confirmación
+         El interruptor Para mí / Para regalar cambia de carrito y
+         de cierre: cada modo confirma su propio pedido y ticket
+         para no confundir al equipo. Aquí viven entrega, propina,
+         café gratis si toca, pedido de invitado sin cuenta y la
+         confirmación con su folio. Crear el pedido siempre pasa
+         por la RPC de §JS-04; esta sección solo junta los datos.
+         ========================================================== */
       /* ---------- Pedir ---------- */
       /* ---------- Modo del pedido: Para mí / Para regalar ---------- */
       // Un solo menú para los dos modos. Cambiar de modo no vacía ni
@@ -9216,6 +9667,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         cargarCodigosEntregaDeLista(misPedidos.filter(pedidoEnCurso));
       }
 
+      /* ==========================================================
+         §JS-19 · Regala un café y quien recibe
+         La explicación en tres pasos lleva al modo Para regalar
+         de §JS-18. Quien recibe abre su enlace #gracias sin
+         cuenta, ve su café y, tras la entrega, puede dejar unas
+         palabras de gracias que regresan a quien regaló. El
+         código del enlace es la llave: no se adivina ni se lista.
+         ========================================================== */
       /* ---------- Regala un café: explicación y entrada ---------- */
       // La sección explica en tres pasos y lleva a Pedir en modo
       // “Para regalar”, con el mismo menú de siempre. Se ve también
@@ -9397,6 +9856,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           });
       }
 
+      /* ==========================================================
+         §JS-20 · Cuponera, canje de código y demostración
+         Sellos que caen cuando un pedido nuevo suma, celebración
+         al completar, canje del código de la tarjetita de
+         plataforma (1 sello, una sola vez, también desde el QR
+         que abre con #codigo) y la demostración "Mira cómo se
+         llena" para quien aún no tiene cuenta. El conteo real
+         viene de §JS-14; aquí solo se pinta y se celebra.
+         ========================================================== */
       /* ---------- Cuponera ---------- */
       function activarCaida(box) {
         var pendientes = box ? box.querySelectorAll(".stamps li.cae:not(.cayendo)") : [];
@@ -9807,6 +10275,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         }
       }
 
+      /* ==========================================================
+         §JS-21 · Eventos: solicitud de estación
+         Formulario público para pedir la barra de Cualli en un
+         evento: fecha de hoy en adelante, personas, qué se celebra
+         y logo opcional para vasos rotulados (se procesa como en
+         §JS-09 y solo lo ve el dueño). Es una solicitud, no una
+         contratación: el dueño contacta y cotiza desde §JS-24.
+         ========================================================== */
       /* ---------- Cualli en tu evento: solicitud de estación ---------- */
       // El formulario es abierto: no pide cuenta. La solicitud se guarda en
       // public.solicitudes_evento y el equipo la ve en el panel de dueño.
@@ -9941,6 +10417,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         });
       }
 
+      /* ==========================================================
+         §JS-22 · Mi cuenta: registro, sesión y perfil
+         Crear cuenta, entrar, recuperar contraseña, datos de
+         envío, cambio de contraseña o correo con reautenticación,
+         activación del primer dueño y el segundo factor en Mi
+         cuenta (activar, confirmar y quitar). La seguridad de
+         fondo vive en §JS-11; aquí están las pantallas.
+         ========================================================== */
       /* ---------- Cuenta: registro, sesión y perfil ---------- */
       function campoErr(id, msg) {
         var el = $(id);
@@ -10599,6 +11083,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         });
       }
 
+      /* ==========================================================
+         §JS-23 · Paneles del equipo y panel de dueño
+         Pedidos en vivo por rol con transiciones de estado que la
+         base valida, cobro, verificación de pago anticipado,
+         aviso sonoro al cajero y reparto. El panel de dueño suma
+         módulos: pedidos, menú, cafés de temporada, agotados,
+         inventario, estadísticas, palabras del filtro, códigos de
+         plataforma con su impresión, clientes y roles, eventos y
+         cotización. Cada módulo se pinta solo si el rol lo puede
+         ver, y la base acota los datos aunque se fuerce la vista.
+         ========================================================== */
       /* ---------- Paneles del equipo ---------- */
       // Reserva y pago anticipado en los paneles. La base manda:
       // aquí solo se filtran opciones por rol/estado y se
@@ -11056,6 +11551,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       function panelDetener() { if (panelTimer) { clearInterval(panelTimer); panelTimer = null; } }
       // Opciones del desplegable de categoría del panel del menú: las
       // tres categorías de la carta, con su nombre visible.
+      /* ---------- Panel de dueño: confirmación y temporada ----------
+         Antes de guardar menú o temporada se resume el cambio y
+         el dueño confirma. Alta y edición de cafés de temporada
+         con variables, foto e insumo propio. */
       function opcionesCategoriaMenu(sel) {
         return CATS_MENU.map(function (c) {
           return '<option value="' + esc(c) + '"' + (c === sel ? " selected" : "") + '>' + esc(etiquetaCat(c)) + '</option>';
@@ -11466,6 +11965,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       // y deja de ofrecerse al momento, sin diálogo de confirmación
       // (es para el momento en que algo se acaba). Solo el Dueño ve
       // esta sección, porque vive dentro de su panel.
+      /* ---------- Panel de dueño: agotados y menú ----------
+         Un interruptor por insumo apaga las bebidas que lo usan;
+         la carta del panel edita nombre, descripción, categoría,
+         precio y foto. Recuerda: precio nuevo va también en la
+         base y en MENU_LOCAL (§JS-03), en el mismo despliegue. */
       function agotadosPanelHtml() {
         var grupos = [];
         INSUMOS.forEach(function (i) { if (grupos.indexOf(i.grupo) === -1) grupos.push(i.grupo); });
@@ -11608,6 +12112,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           else m.setAttribute("hidden", "");
         });
       }
+      /* ---------- Panel de dueño: estadísticas de ventas ----------
+         Ventas por periodo desde los pedidos guardados, con su
+         gráfica y el detalle de insumos. Lee precios guardados
+         del pedido cuando existen; no inventa cifras. */
       /* ---------- Estadísticas de ventas (panel de dueño) ----------
          Todo se calcula en el momento, con los pedidos leídos de
          Supabase y los precios VIGENTES del menú (más los cafés de
@@ -11884,6 +12392,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           pintarEstadisticas();
         });
       }
+      /* ---------- Panel de dueño: carga y módulos ----------
+         cargarPanelAdmin() trae todo en paralelo (pedidos,
+         clientes, noticias, eventos, códigos, temporada, menú,
+         filtro, agotados, inventario, incidencias y cotización)
+         y pinta un módulo a la vez. Si la sesión o el rol se
+         pierden mientras carga, no se pinta nada de lo que llegó.
+         Abajo: palabras del filtro, códigos por lotes con su
+         impresión y cambio de roles. */
       function cargarPanelAdmin() {
         if (!soyAdmin()) { vaciarPaneles(); if (vistaActual === "panel") mostrarVista(mfaPendiente ? "cuenta" : "principal", true); return; }
         var box = $("admin-body");
@@ -12547,6 +13063,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         });
       }
       /* ---------- Flujo de reparto ----------
+         El cajero asigna repartidor a un pedido listo a domicilio
+         y al iniciar la repartición el pedido pasa a En camino.
+         Los contactos de entrega los acota la base por rol: el
+         repartidor solo ve sus entregas. */
+      /* ---------- Flujo de reparto ----------
          El cajero asigna cada entrega: en su panel, un pedido en
          estado “listo” y con entrega a domicilio trae el desplegable
          de repartidores (solo id y nombre de los clientes con rol
@@ -12614,6 +13135,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           })
           .catch(function () { return pedidos; });
       }
+      /* ==========================================================
+         §JS-24 · Cotización de eventos y propuesta en PDF
+         Solo el dueño cotiza y ve precios. Plantilla con texto
+         fijo y solo conceptos modificables (encabezado, tabla de
+         ítem, concepto, cantidad, unidad, precio, IVA e importe,
+         y condiciones), paquetes cerrados por sector de personas,
+         folio con versiones e historial, y salida por copiar,
+         correo, WhatsApp, imprimible o PDF. La propuesta usa la
+         hoja carta como referencia y pagina limpio si es larga.
+         La lógica pura de cálculo va marcada COTIZACION-LOGICA
+         para poder probarla fuera del navegador; no la mezcles
+         con el pintado. Sin precios capturados no se inventa
+         ninguno: el paquete se captura por sector en el panel.
+         ========================================================== */
       /* ---------- Cotización de eventos (solo dueño) ----------
          Tres apartados en orden: 1. Encabezado, 2. Descripción de
          la cotización y 3. Condiciones de contratación. El
@@ -12981,6 +13516,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
       /* COTIZACION-LOGICA-FIN */
 
+      /* ---------- Cotización: pantallas del panel ----------
+         Paquetes por sector, cotizar desde cada solicitud, textos
+         de la plantilla en cuadros amplios que crecen al escribir,
+         concepto en cuadro de varias líneas, historial de
+         versiones y guardado. Todo acotado al dueño en la base. */
       function mensajeMotivoCotiz(motivo) {
         var mensajes = {
           sin_permiso: "Solo el dueño puede cotizar. Entra con tu cuenta de dueño.",
@@ -13985,6 +14525,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
       // Iconos simples de línea para la tarjeta de datos y la
       // vigencia (dibujados aquí, sin dependencias ni orígenes).
+      /* ---------- Cotización: propuesta imprimible y PDF ----------
+         La hoja carta con marca, folio, datos del evento, tabla,
+         totales, vigencia y condiciones. Descargar PDF genera el
+         archivo desde esta misma vista, sin librerías externas. */
       function iconoCotiz(nombre) {
         var trazos = {
           persona: '<circle cx="12" cy="8" r="3.6" /><path d="M4.5 20c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5" />',
@@ -14174,6 +14718,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         ajustarTextosCotizacion(true);
       });
 
+      /* ==========================================================
+         §JS-25 · Panel del repartidor y panel del equipo
+         El repartidor ve solo sus entregas, con su hoja de envío
+         y la verificación del código al entregar o recoger,
+         incluido el regalo no aceptado. Barista y cajero ven los
+         pedidos del día según su rol; el cajero además asigna
+         reparto, cobra, verifica pagos y busca clientes. Nadie
+         del equipo ve módulos de dueño aunque fuerce la ruta.
+         ========================================================== */
       /* ---------- Panel del repartidor ----------
          Solo sus entregas asignadas de hoy (repartidor_id = su id).
          La consulta pide del cliente únicamente nombre y teléfono:
@@ -14448,6 +15001,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         });
       }
 
+      /* ==========================================================
+         §JS-26 · Inicio: enlaces, rutas por # y primera carga
+         Al abrir: se conectan los botones fijos, se lee el código
+         del QR (#codigo) y el enlace de regalo (#gracias) sin
+         esperar sesión, se detecta el regreso de un correo de
+         Auth limpiando los tokens de la dirección, se abre la
+         vista que pida el # y se pinta todo como invitado antes
+         de restaurar la sesión guardada, para que el menú público
+         nunca espere a la cuenta.
+         ========================================================== */
       /* ---------- Inicio ---------- */
       $("btn-demo-cuponera").addEventListener("click", verComoSeLlena);
       $("form-canje").addEventListener("submit", onCanjearCodigo);
