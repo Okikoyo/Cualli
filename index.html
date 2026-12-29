@@ -176,6 +176,13 @@
       .pedir-panel { border-radius: 2rem; background: var(--cacao); color: var(--masa); padding: 1.5rem; }
       @media (min-width: 640px) { .pedir-panel { padding: 2.5rem; } }
       @media (min-width: 1024px) { .pedir-panel { padding: 3rem; } }
+      .modo-pedido { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 2rem; padding: 0.375rem; border: 2px solid rgba(255,244,220,0.35); border-radius: 999px; }
+      .modo-pedido button { min-height: 3rem; border: none; border-radius: 999px; background: transparent; color: var(--masa); font-family: var(--font-body); font-size: 1rem; font-weight: 700; cursor: pointer; padding: 0.625rem 1rem; transition: background-color 160ms ease-out, color 160ms ease-out, transform 120ms ease-out; }
+      .modo-pedido button:active { transform: scale(0.98); }
+      .modo-pedido button[aria-checked="true"] { background: var(--cempasuchil); color: var(--cacao); }
+      .modo-pedido .modo-n { font-weight: 800; }
+      .modo-aviso { margin: -1.25rem 0 1.75rem; }
+      @media (prefers-reduced-motion: reduce) { .modo-pedido button { transition: none; } .modo-pedido button:active { transform: none; } }
       .pedir-grid { display: grid; gap: 2.5rem; }
       @media (min-width: 1024px) { .pedir-grid { grid-template-columns: 1fr 1.1fr; } }
       .steps { margin-top: 1.75rem; display: grid; gap: 0.75rem; list-style: none; padding: 0; }
@@ -221,6 +228,8 @@
       .btn-agregar:active { transform: scale(0.97); }
       .menu-en-pedido { position: absolute; top: 1.25rem; right: 1.25rem; border-radius: 999px; background: rgba(242,168,29,0.4); padding: 0.25rem 0.75rem; font-size: 0.8rem; font-weight: 700; }
       /* Menú básico de la página principal: tarjetas compactas, solo cafés */
+      .menu-modo-nota { margin-top: 1rem; border-radius: 999px; background: rgba(242,168,29,0.35); color: var(--cacao); padding: 0.5rem 1rem; font-weight: 700; display: inline-block; }
+      .menu-modo-nota a { color: var(--cacao); text-decoration: underline; text-underline-offset: 3px; }
       .menu-basico-cat { font-family: var(--font-display); font-size: 1.25rem; font-weight: 800; letter-spacing: -0.01em; margin: 1.75rem 0 0; }
       .menu-basico-cat:first-child { margin-top: 1.5rem; }
       .menu-basico-grid { margin-top: 0.75rem; display: grid; gap: 0.75rem; }
@@ -936,10 +945,11 @@
       <!-- Pedir -->
       <section id="pedir" class="section">
         <div class="pedir-panel">
+          <div id="modo-pedido"></div>
           <div class="pedir-grid">
             <div>
               <h2 class="title">Pide aquí mismo</h2>
-              <ol class="steps" aria-label="Pasos para pedir">
+              <ol class="steps" id="pedir-pasos" aria-label="Pasos para pedir">
                 <li><span class="step-num">1</span><span class="txt">Elige tu café y cuántos quieres.</span></li>
                 <li><span class="step-num">2</span><span class="txt">Con tu cuenta, tu buena noticia de hoy vale 10% y cada café o matcha suma sellos a tu cuponera.</span></li>
                 <li><span class="step-num">3</span><span class="txt"><strong>Confirma y listo.</strong> Puedes pedir con tu cuenta o como invitado; como invitado no aplica el 10% ni sumas sellos.</span></li>
@@ -2831,7 +2841,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var statsTemporadaCache = [];  // cafés de temporada vigentes, para los precios
       var hayAdmin = true;
       var menuCompletoCat = "Café caliente"; // categoría visible en la vista “Menú completo”
-      var carrito = [];              // lo que se suma con “Agregar”: un renglón por combinación { id, nombre, detalle, precio, cantidad, vars, clave }
+      var carritos = { mio: [], regalo: [] }; // un carrito por modo: nunca se mezclan
+      var modoPedido = "mio";        // mio = Para mí · regalo = Para regalar
+      var carrito = carritos.mio;    // carrito activo: lo que se suma con “Agregar” en el modo visible
+      var avisoRegaloInvitado = false; // el invitado tocó “Para regalar”: aviso corto, sigue en Para mí
       // El carrito se guarda en el navegador (localStorage) para que siga
       // ahí aunque se cierre la página o se vuelva mañana. Solo se guardan
       // el id de cada producto, su cantidad y sus variables, nunca datos
@@ -2842,6 +2855,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       // por cliente): así lo sigue entre dispositivos. Sin sesión — y
       // para los invitados — queda solo en el teléfono, como siempre.
       var CARRITO_KEY = "cualli-carrito-v1";
+      var CARRITOS_KEY = "cualli-carritos-v2";
+      var MODO_PEDIDO_KEY = "cualli-modo-pedido-v1";
       var carritoCuentaTimer = null; // espera breve antes de guardar el carrito en la cuenta, para no escribir en cada toque
       var registroOk = "";         // mensaje tras registrarse (confirmar correo)
       var eventoOk = "";           // mensaje tras enviar una solicitud de evento
@@ -2865,13 +2880,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       // guarda en pedidos.propina, se suma al total después del 10% y
       // no da sellos ni toca el descuento ni la cuponera.
       var propinaTexto = "";
+      var propinasPorModo = { mio: "", regalo: "" };
       // El café gratis del canje solo puede ser uno de estos dos: al
       // canjear el 11.º, el cliente elige cuál quiere, para él o de regalo.
       var CAFES_GRATIS = ["Espresso", "Americano"];
       // Canje del café gratis (el 11.º): para el cliente o de regalo.
       // Se guardan en pedidos.es_regalo, pedidos.regalo_para,
       // pedidos.regalo_relacion y pedidos.regalo_mensaje.
-      var regaloEsRegalo = false;    // false = “Es para mí”, true = “Es un regalo”
+      // (el modo activo vive en modoPedido)
       var regaloCafeGratis = "Espresso"; // café elegido para el canje (Espresso o Americano)
       var regaloParaTxt = "";        // nombre de la persona que recibe el regalo
       var regaloRelacionTxt = "";    // parentesco de esa persona con quien obsequia
@@ -2879,22 +2895,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var regaloModoEntrega = "envio"; // cómo lo recibe esa persona: envio | recolecto
       var regaloDireccionTxt = "";   // dirección de esa persona, solo si es envío
       var frasesRegalo = FRASES_REGALO_DEFECTO.slice(); // sugerencias vigentes (tabla mensajes_regalo)
-      // “Regalar un café” en cualquier momento (solo con sesión): un pedido
-      // normal, marcado como regalo, que PAGA quien lo regala, igual que
-      // un pedido suyo; la persona que lo recibe no paga nada. El cobro
-      // queda a nombre del cliente que regala en su ticket y en los
-      // paneles, y el ticket de entrega avisa que a quien lo recibe no
-      // se le cobra. No toca la cuponera ni el canje del café gratis
-      // del 11.º.
-      var rgCafeId = "";             // café elegido del menú para regalar
-      var rgCantidad = 1;            // cuántos cafés se regalan
-      var rgParaTxt = "";            // nombre de la persona que recibe
-      var rgRelacionTxt = "";        // parentesco con quien obsequia
-      var rgMensajeTxt = "";         // palabras para esa persona
-      var rgModoEntrega = "envio";   // cómo lo recibe: envio | recolecto
-      var rgDireccionTxt = "";       // su dirección, solo si es envío
-      var rgOk = "";                 // mensaje de confirmación tras regalar
-      var rgOkPagoHtml = "";         // confirmación distinta si el regalo espera pago anticipado
+      // “Para regalar” usa el mismo menú y el mismo cierre de
+      // destinatario de arriba (regaloParaTxt y compañía); lo único
+      // propio es su carrito, separado del de “Para mí”.
+      var regaloUsarGratis = false;  // en modo regalo, el café gratis solo entra si el cliente lo elige
       var busquedaCajero = "", resultadoCajero = null;
       var busquedaFolioAdmin = "";   // texto del buscador por folio del panel de dueño (se conserva entre recargas del panel)
       var busquedaFolioEquipo = "";  // texto del buscador por folio de los paneles de barista y cajero
@@ -3083,7 +3087,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       // escribe nada, no se cobra propina.
       function placeholderPropina() {
         var t = carritoTotales();
-        var activo = cliente ? descuentoActivoHoy() : 0;
+        var activo = cliente && modoPedido === "mio" ? descuentoActivoHoy() : 0;
         var base = t.total - (activo > 0 ? t.total * activo / 100 : 0);
         return String(Math.max(0, Math.round(base * 0.10)));
       }
@@ -4340,7 +4344,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         intencionPanel = false;
         vaciarGuardadoCarritoCuenta();
         segDetener();
-        cliente = null; misPedidos = []; misPedidosTab = "curso"; misCodigos = []; misNoticias = []; resultadoCajero = null; busquedaCajero = ""; busquedaFolioAdmin = ""; busquedaFolioEquipo = ""; busquedaFolioReparto = ""; repartidoresLista = []; repartoAviso = ""; cajeroListosConocidos = null; cupCaidaPendiente = null; cupSellosPrevios = null; carrito = []; guardarCarrito(); regaloEsRegalo = false; regaloCafeGratis = "Espresso"; regaloParaTxt = ""; regaloRelacionTxt = ""; regaloMensajeTxt = ""; regaloDireccionTxt = ""; regaloModoEntrega = "envio"; rgCafeId = ""; rgCantidad = 1; rgParaTxt = ""; rgRelacionTxt = ""; rgMensajeTxt = ""; rgDireccionTxt = ""; rgModoEntrega = "envio"; rgOk = "";
+        cliente = null; misPedidos = []; misPedidosTab = "curso"; misCodigos = []; misNoticias = []; resultadoCajero = null; busquedaCajero = ""; busquedaFolioAdmin = ""; busquedaFolioEquipo = ""; busquedaFolioReparto = ""; repartidoresLista = []; repartoAviso = ""; cajeroListosConocidos = null; cupCaidaPendiente = null; cupSellosPrevios = null; carritos = { mio: [], regalo: [] }; carrito = carritos.mio; modoPedido = "mio"; avisoRegaloInvitado = false; propinasPorModo = { mio: "", regalo: "" }; propinaTexto = ""; guardarCarrito(); regaloUsarGratis = false; regaloCafeGratis = "Espresso"; regaloParaTxt = ""; regaloRelacionTxt = ""; regaloMensajeTxt = ""; regaloDireccionTxt = ""; regaloModoEntrega = "envio";
         renderNav(); renderCuenta(); renderNoticiaForm(); renderPedirForm(); renderMisPedidos(); renderCuponera(); renderPaneles(); renderEventoForm(); renderMenuSeccion(); renderCanjeCodigo(); canjeMsg("");
         cargarReacciones();
         if (vistaActual === "panel") mostrarVista("principal", true);
@@ -4981,7 +4985,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           pintarVarsPanel();
         }
         pintarInterruptoresInsumos();
-        actualizarOpcionesRegalar();
       }
       // Todo lo que se puede pedir: el menú vigente más los cafés de
       // temporada. El carrito, su guardado y la cuponera buscan aquí.
@@ -5015,17 +5018,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             m.insumoId || "", Number(m.insumoCantidad) || 0, m.local ? 1 : 0];
         }));
       }
-      // ¿Hay un pedido en plena confirmación? Los tres botones de
-      // confirmar (con cuenta, invitado y “Regalar un café”) se
+      // ¿Hay un pedido en plena confirmación? Los botones de
+      // confirmar (con cuenta e invitado, en cualquier modo) se
       // deshabilitan y dicen “Registrando…” mientras su pedido se guarda.
       function pedidoEnConfirmacion() {
-        return ["btn-pedido", "btn-invitado", "btn-regalo"].some(function (id) {
+        return ["btn-pedido", "btn-invitado"].some(function (id) {
           var b = $(id);
           return !!(b && b.disabled);
         });
       }
-      // ¿El cliente está escribiendo en el formulario de Pedir o en el
-      // de Regalar un café? En ese caso el carrito se actualiza en su
+      // ¿El cliente está escribiendo en el formulario de Pedir? En ese
+      // caso el carrito se actualiza en su
       // lugar (precios por renglón y total), sin redibujar el formulario,
       // para no quitarle el foco ni lo que lleva escrito.
       function escribiendoEnPedido() {
@@ -5033,11 +5036,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (!ae || !ae.closest) return false;
         var tag = ae.tagName;
         if (tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") return false;
-        return !!(ae.closest("#pedir-form") || ae.closest("#regalar"));
+        return !!ae.closest("#pedir-form");
       }
       // Actualiza en su lugar los precios ya pintados del carrito dentro
       // de Pedir (nombre, precio por unidad y total de cada renglón, más
-      // el desglose) y el total de “Regalar un café”, sin tocar el resto
+      // el desglose), sin tocar el resto
       // del formulario.
       function actualizarCarritoEnSuLugar() {
         Array.prototype.forEach.call(document.querySelectorAll(".cart-line"), function (li) {
@@ -5054,11 +5057,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           if (tot) tot.textContent = dinero2(x.precio * x.cantidad);
         });
         actualizarTotalesCarrito();
-        var rgT = $("rg-total");
-        if (rgT) {
-          var m = catalogoProductos().find(function (y) { return String(y.id) === String(rgCafeId); });
-          if (m) rgT.innerHTML = 'Total a pagar: <strong>' + dinero2(precioRegalar(m) * rgCantidad) + '</strong>';
-        }
       }
       // Una revisión: relee la carta y la temporada con las mismas
       // consultas de la carga inicial; solo si algo cambió se aplica
@@ -5096,7 +5094,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             return !carrito.some(function (x) { return String(x.id) === id; });
           });
           renderMenuSeccion();
-          // Escribiendo en Pedir o en Regalar y sin productos caídos:
+          // Escribiendo en Pedir y sin productos caídos:
           // el carrito se refresca en su lugar, sin redibujar el
           // formulario. En cualquier otro caso se repinta como siempre.
           if (escribiendoEnPedido() && !seCayoAlgo) actualizarCarritoEnSuLugar();
@@ -5144,7 +5142,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
       function cargarMisPedidos() {
         if (!cliente) { misPedidos = []; segDetener(); return Promise.resolve(); }
-        return sb("pedidos?select=id,folio,cafe,cantidad,direccion_envio,modo_entrega,es_regalo,regalo_para,regalo_relacion,regalo_mensaje,descuento,propina,detalle_precios,estado,cobrado,noticia_id,creado_en,productos_total,reserva_estado,reserva_expira_en,requiere_pago_anticipado,pago_anticipado_estado,pago_anticipado_metodo,pago_anticipado_referencia,pago_anticipado_verificado_en&cliente_id=eq." + cliente.id + "&order=creado_en.desc&limit=50")
+        return sb("pedidos?select=id,folio,cafe,cantidad,direccion_envio,modo_entrega,es_regalo,regalo_para,regalo_relacion,regalo_mensaje,descuento,propina,detalle_precios,estado,cobrado,noticia_id,creado_en,productos_total,reserva_estado,reserva_expira_en,requiere_pago_anticipado,pago_anticipado_estado,pago_anticipado_metodo,pago_anticipado_referencia,pago_anticipado_verificado_en,sellos_otorgados,gratis_canjeado&cliente_id=eq." + cliente.id + "&order=creado_en.desc&limit=50")
           .then(function (rows) { misPedidos = rows || []; renderNav(); renderMisPedidos(); renderPedirForm(); renderCuponera(); segProgramar(); })
           .catch(function () { misPedidos = []; });
       }
@@ -5387,14 +5385,25 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             return;
           }
           var p = ev.pedido;
-          var d = cafesDePedido(p);
-          var n = d.pagados;
-          if (d.canjea) {
-            if (gratis > 0) gratis -= 1; // este pedido trae el café gratis marcado: lo gasta
-          } else if (gratis > 0 && n > 0) {
-            // Pedidos de antes de la marca “(gratis)”: el primer café
-            // pagado del pedido era el del canje, tampoco da sello.
-            gratis -= 1; n -= 1;
+          var n, canjea;
+          if (p.sellos_otorgados != null || p.gratis_canjeado != null) {
+            // La base ya calculó sellos y canje al crear el pedido:
+            // eso manda sobre el texto del detalle.
+            n = Number(p.sellos_otorgados) || 0;
+            canjea = !!p.gratis_canjeado;
+            if (canjea && gratis > 0) gratis -= 1;
+          } else {
+            var d = cafesDePedido(p);
+            n = d.pagados;
+            if (d.canjea) {
+              if (gratis > 0) gratis -= 1; // este pedido trae el café gratis marcado: lo gasta
+            } else if (!p.es_regalo && gratis > 0 && n > 0) {
+              // Pedidos de antes de la marca “(gratis)”: el primer café
+              // pagado del pedido era el del canje, tampoco da sello.
+              // Un regalo pagado no entra aquí: el gratis guardado
+              // solo se gasta si el cliente decide regalarlo.
+              gratis -= 1; n -= 1;
+            }
           }
           sellos += n;
           var avance = ciclo + n;
@@ -5570,6 +5579,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         else if (h === "#evento") mostrarVista("eventos", true);
         else if (h === "#menu-completo") mostrarVista("menu", true);
         else if (h === "#privacidad") mostrarVista("privacidad", true);
+        else if (!h && vistaActual !== "principal") mostrarVista("principal", true);
         else if (h && h.charAt(0) === "#" && vistaActual !== "principal") {
           var destino = null;
           try { destino = document.querySelector(selectorDatos("id", h.slice(1))); } catch (e) { destino = null; }
@@ -5998,8 +6008,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       // igual en el teléfono (localStorage) y en la cuenta (columna
       // items de la tabla carrito). Nombre, detalle y precio nunca se
       // guardan: se recalculan de la carta y las variables al leer.
-      function itemsCarritoDatos() {
-        return carrito.map(function (x) {
+      function itemsCarritoDatos(lista) {
+        return (lista || carrito).map(function (x) {
           var g = { id: String(x.id), cantidad: x.cantidad };
           if (x.vars) g.vars = x.vars;
           return g;
@@ -6019,24 +6029,48 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           return r;
         });
       }
-      // Guarda el carrito en el navegador cada vez que cambia (agregar,
-      // quitar, cambiar cantidad o vaciar). Con el carrito vacío no queda
-      // nada guardado: la clave se borra. Con sesión, el mismo cambio
-      // también se programa para guardarse en la cuenta.
+      // Guarda los dos carritos en el navegador cada vez que uno
+      // cambia. La clave vieja sigue guardando solo el de “Para mí”,
+      // para que una versión anterior de la página no pierda ese
+      // carrito; el de regalo vive en la clave nueva, en este
+      // teléfono. Con sesión, el de “Para mí” también se programa
+      // para guardarse en la cuenta, como siempre.
       function guardarCarrito() {
         try {
-          if (!carrito.length) { localStorage.removeItem(CARRITO_KEY); }
-          else localStorage.setItem(CARRITO_KEY, JSON.stringify(itemsCarritoDatos()));
-        } catch (e) { /* sin almacenamiento disponible, el carrito vive solo en memoria, como antes */ }
+          localStorage.setItem(CARRITOS_KEY, JSON.stringify({
+            mio: itemsCarritoDatos(carritos.mio),
+            regalo: itemsCarritoDatos(carritos.regalo)
+          }));
+          if (!carritos.mio.length) localStorage.removeItem(CARRITO_KEY);
+          else localStorage.setItem(CARRITO_KEY, JSON.stringify(itemsCarritoDatos(carritos.mio)));
+        } catch (e) { /* sin almacenamiento disponible, los carritos viven solo en memoria */ }
         programarGuardadoCarritoCuenta();
       }
-      // Lee lo guardado en el teléfono: solo renglones válidos.
-      function leerCarritoGuardado() {
+      // Lee los dos carritos guardados en el teléfono. Si solo existe
+      // la clave vieja, ese carrito es el de “Para mí”.
+      function leerCarritosGuardados() {
         try {
-          var raw = localStorage.getItem(CARRITO_KEY);
-          if (!raw) return [];
-          return listaCarritoValida(JSON.parse(raw));
-        } catch (e) { return []; }
+          var raw = localStorage.getItem(CARRITOS_KEY);
+          if (raw) {
+            var datos = JSON.parse(raw) || {};
+            return { mio: listaCarritoValida(datos.mio), regalo: listaCarritoValida(datos.regalo) };
+          }
+          var viejo = localStorage.getItem(CARRITO_KEY);
+          return { mio: viejo ? listaCarritoValida(JSON.parse(viejo)) : [], regalo: [] };
+        } catch (e) { return { mio: [], regalo: [] }; }
+      }
+      function leerModoGuardado() {
+        try { return localStorage.getItem(MODO_PEDIDO_KEY) === "regalo" ? "regalo" : "mio"; }
+        catch (e) { return "mio"; }
+      }
+      // Vacía solo el carrito del modo activo; el otro espera intacto.
+      function vaciarCarritoActivo() {
+        carritos[modoPedido] = [];
+        carrito = carritos[modoPedido];
+        guardarCarrito();
+      }
+      function cantidadCarrito(lista) {
+        return (lista || []).reduce(function (a, x) { return a + x.cantidad; }, 0);
       }
       // Con sesión, cada cambio del carrito se guarda también en la
       // cuenta (tabla carrito), con una pequeña espera para no escribir
@@ -6060,7 +6094,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (!cliente || !accessToken) return Promise.resolve();
         var idCliente = cliente.id;
         return sb("carrito?on_conflict=cliente_id", { method: "POST", prefer: "resolution=merge-duplicates", body: {
-          cliente_id: idCliente, items: itemsCarritoDatos(), actualizado_en: new Date().toISOString()
+          cliente_id: idCliente, items: itemsCarritoDatos(carritos.mio), actualizado_en: new Date().toISOString()
         } }).catch(function () { /* el carrito del teléfono no se toca */ });
       }
       // Si hay un guardado en la cuenta todavía en espera, lo escribe ya
@@ -6086,9 +6120,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             if (!cliente || cliente.id !== idCliente) return;
             var fila = rows && rows[0];
             var deCuenta = listaCarritoValida(fila && fila.items);
-            var delTelefono = itemsCarritoDatos();
+            var delTelefono = itemsCarritoDatos(carritos.mio);
             if (!deCuenta.length && !delTelefono.length) return;
-            carrito = carritoDesdeGuardado(deCuenta.concat(delTelefono));
+            carritos.mio = carritoDesdeGuardado(deCuenta.concat(delTelefono));
+            carrito = carritos[modoPedido];
             guardarCarrito();
             renderMenuSeccion(); renderPedirForm();
           })
@@ -6119,22 +6154,31 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         });
         return nuevo;
       }
-      // Al cargar la página: si hay un carrito guardado, se restaura. No
-      // se reescribe lo guardado todavía, porque el menú en vivo de
-      // Supabase aún puede traer un producto que la carta local no trae.
+      // Al cargar la página: si hay carritos guardados, se restauran
+      // los dos y el modo en el que quedó el cliente. Sin sesión, el
+      // modo regalo no se abre: se entra en “Para mí” y su carrito
+      // espera guardado hasta iniciar sesión.
       function restaurarCarrito() {
-        var guardado = leerCarritoGuardado();
-        if (!guardado.length) return;
-        carrito = carritoDesdeGuardado(guardado);
+        var guardados = leerCarritosGuardados();
+        carritos = {
+          mio: carritoDesdeGuardado(guardados.mio),
+          regalo: carritoDesdeGuardado(guardados.regalo)
+        };
+        modoPedido = cliente ? leerModoGuardado() : "mio";
+        carrito = carritos[modoPedido];
       }
-      // Cuando el menú vigente ya cargó (cargarMenu): el carrito se
-      // reconcilia con esa carta — se cae lo que ya no exista, nombre y
-      // precio se actualizan, y lo guardado queda limpio.
+      // Cuando el menú vigente ya cargó (cargarMenu): los dos carritos
+      // se reconcilian con esa carta — se cae lo que ya no exista,
+      // nombre y precio se actualizan, y lo guardado queda limpio.
       function reconciliarCarritoConMenu() {
-        var base = leerCarritoGuardado();
-        if (!base.length && carrito.length) base = itemsCarritoDatos();
-        if (!base.length) { carrito = []; return; }
-        carrito = carritoDesdeGuardado(base);
+        var guardados = leerCarritosGuardados();
+        var baseMio = guardados.mio.length ? guardados.mio : itemsCarritoDatos(carritos.mio);
+        var baseRegalo = guardados.regalo.length ? guardados.regalo : itemsCarritoDatos(carritos.regalo);
+        carritos = {
+          mio: carritoDesdeGuardado(baseMio),
+          regalo: carritoDesdeGuardado(baseRegalo)
+        };
+        carrito = carritos[modoPedido];
         guardarCarrito();
       }
       // Dibujitos sencillos (SVG en línea, colores Cualli) solo para las
@@ -6279,13 +6323,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       function barraCarritoHtml(vaciarId) {
         var t = carritoTotales();
         if (!t.n) return "";
-        return '<div class="cart-bar" role="status"><span class="cb-txt">Tu pedido lleva <strong>' + t.n + (t.n === 1 ? " producto" : " productos") + '</strong> · Total <strong>' + dinero2(t.total) + '</strong></span>' +
+        return '<div class="cart-bar" role="status"><span class="cb-txt">' + (modoPedido === "regalo" ? "Tu regalo lleva" : "Tu pedido lleva") + ' <strong>' + t.n + (t.n === 1 ? " producto" : " productos") + '</strong> · Total <strong>' + dinero2(t.total) + '</strong></span>' +
           '<span style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap"><button type="button" class="cart-vaciar" id="' + vaciarId + '">Vaciar</button>' +
           '<a href="#pedir" class="btn btn-sol btn-sm">Confirmar en Pedir ↓</a></span></div>';
       }
       function enlazarBarraCarrito(box, vaciarId) {
         var vaciar = box.querySelector("#" + vaciarId);
-        if (vaciar) vaciar.addEventListener("click", function () { carrito = []; guardarCarrito(); renderMenuSeccion(); renderPedirForm(); });
+        if (vaciar) vaciar.addEventListener("click", function () { vaciarCarritoActivo(); renderMenuSeccion(); renderPedirForm(); });
       }
       // Marca corta de la bebida (temperatura · dulzor base) en su tarjeta.
       function marcaMenuHtml(m) {
@@ -6313,6 +6357,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       // La carta completa vive en su propia vista (#vista-menu), con lo
       // de acompañar; agregar desde cualquiera de las dos suma al mismo
       // carrito, y en las bebidas primero se eligen sus variables.
+      // En modo regalo el menú lo dice arriba: lo que se agregue va
+      // al carrito de regalo, no al de “Para mí”. En “Para mí” no
+      // hace falta nota: es el modo de siempre.
+      function notaModoMenuHtml() {
+        if (modoPedido !== "regalo") return "";
+        return '<p class="menu-modo-nota" role="status">Para regalar: lo que agregues va a tu regalo. <a href="#pedir">Cambiar en Pedir</a></p>';
+      }
+      function enCarritoEtiqueta(n) { return n + (modoPedido === "regalo" ? " en tu regalo" : " en tu pedido"); }
+      function agregarEtiqueta(nombre) { return "Agregar " + nombre + (modoPedido === "regalo" ? " a tu regalo" : " a tu pedido"); }
       function renderMenuSeccion() {
         var box = $("menu-body");
         if (!box) return;
@@ -6333,14 +6386,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
               '<div class="mm-meta"><span class="mm-price">' + precioCartaHtml(m) + '</span>' +
               (m.marca ? '<span class="mm-marca">' + esc(m.marca) + '</span>' : "") +
               (agotada ? '<span class="mm-agotado" role="status">Agotado</span>' : "") +
-              (n ? '<span class="mm-en-pedido" role="status">' + n + ' en tu pedido</span>' : "") + '</div></div>' +
+              (n ? '<span class="mm-en-pedido" role="status">' + enCarritoEtiqueta(n) + '</span>' : "") + '</div></div>' +
               (agotada
                 ? '<button type="button" class="btn-agregar" disabled aria-label="' + esc(m.nombre) + ' está agotado ahorita">Agotado</button>'
-                : '<button type="button" class="btn-agregar" data-agregar="' + esc(m.id) + '" aria-label="Agregar ' + esc(m.nombre) + ' a tu pedido">Agregar</button>') + '</article>';
+                : '<button type="button" class="btn-agregar" data-agregar="' + esc(m.id) + '" aria-label="' + esc(agregarEtiqueta(m.nombre)) + '">Agregar</button>') + '</article>';
           }).join("");
           return '<h3 class="menu-basico-cat">' + esc(etiquetaCat(c)) + '</h3><div class="menu-basico-grid">' + cards + '</div>';
         }).join("");
-        box.innerHTML = grupos + barraCarritoHtml("cart-vaciar");
+        box.innerHTML = notaModoMenuHtml() + grupos + barraCarritoHtml("cart-vaciar");
         Array.prototype.forEach.call(box.querySelectorAll("[data-agregar]"), function (b) {
           b.addEventListener("click", function () { agregarAlCarrito(b.getAttribute("data-agregar"), b); });
         });
@@ -6366,7 +6419,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           var n = enCarrito(m.id);
           var agotada = bebidaAgotada(m);
           return '<article class="menu-card' + (agotada ? " agotada" : "") + '">' +
-            (n ? '<span class="menu-en-pedido" role="status">' + n + ' en tu pedido</span>'
+            (n ? '<span class="menu-en-pedido" role="status">' + enCarritoEtiqueta(n) + '</span>'
                : (agotada ? '<span class="menu-agotado" role="status">Agotado</span>' : "")) +
             visualMenuHtml(m) +
             '<h3' + ((n || agotada) ? ' style="padding-right:6.5rem"' : "") + '>' + esc(m.nombre) + '</h3>' +
@@ -6376,7 +6429,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             '<div class="foot"><span class="menu-price">' + precioCartaHtml(m) + '</span>' +
             (agotada
               ? '<button type="button" class="btn-agregar" disabled aria-label="' + esc(m.nombre) + ' está agotado ahorita">Agotado</button>'
-              : '<button type="button" class="btn-agregar" data-agregar-temp="' + esc(m.id) + '" aria-label="Agregar ' + esc(m.nombre) + ' a tu pedido">Agregar</button>') + '</div></article>';
+              : '<button type="button" class="btn-agregar" data-agregar-temp="' + esc(m.id) + '" aria-label="' + esc(agregarEtiqueta(m.nombre)) + '">Agregar</button>') + '</div></article>';
         }).join("");
         box.innerHTML = '<div class="menu-grid">' + cards + '</div>' + barraCarritoHtml("cart-vaciar-temporada");
         Array.prototype.forEach.call(box.querySelectorAll("[data-agregar-temp]"), function (b) {
@@ -6405,7 +6458,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           var n = enCarrito(m.id);
           var agotada = bebidaAgotada(m);
           return '<article class="menu-card' + (agotada ? " agotada" : "") + '">' +
-            (n ? '<span class="menu-en-pedido" role="status">' + n + ' en tu pedido</span>'
+            (n ? '<span class="menu-en-pedido" role="status">' + enCarritoEtiqueta(n) + '</span>'
                : (agotada ? '<span class="menu-agotado" role="status">Agotado</span>' : "")) +
             visualMenuHtml(m) +
             '<h3' + ((n || agotada) ? ' style="padding-right:6.5rem"' : "") + '>' + esc(m.nombre) + '</h3>' +
@@ -6415,9 +6468,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             '<div class="foot"><span class="menu-price">' + precioCartaHtml(m) + '</span>' +
             (agotada
               ? '<button type="button" class="btn-agregar" disabled aria-label="' + esc(m.nombre) + ' está agotado ahorita">Agotado</button>'
-              : '<button type="button" class="btn-agregar" data-agregar="' + esc(m.id) + '" aria-label="Agregar ' + esc(m.nombre) + ' a tu pedido">Agregar</button>') + '</div></article>';
+              : '<button type="button" class="btn-agregar" data-agregar="' + esc(m.id) + '" aria-label="' + esc(agregarEtiqueta(m.nombre)) + '">Agregar</button>') + '</div></article>';
         }).join("");
-        box.innerHTML = '<div class="menu-cats" role="group" aria-label="Categorías del menú">' + pills + '</div>' +
+        box.innerHTML = notaModoMenuHtml() + '<div class="menu-cats" role="group" aria-label="Categorías del menú">' + pills + '</div>' +
           '<div class="menu-grid">' + cards + '</div>' + barraCarritoHtml("cart-vaciar-completo");
         Array.prototype.forEach.call(box.querySelectorAll("[data-cat-completo]"), function (b) {
           b.addEventListener("click", function () { menuCompletoCat = b.getAttribute("data-cat-completo"); renderMenuCompleto(); });
@@ -6629,7 +6682,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (btn) {
           // Si la bebida se agotó con la hoja abierta, ya no se puede
           // agregar; cambiar un renglón del carrito sí sigue abierto.
-          var agotada = varsEstado.reemplazarIdx == null && (bebidaAgotada(m) || invVasoAgotado(m, v.tamano));
+          var agotada = (bebidaAgotada(m) || invVasoAgotado(m, v.tamano)) &&
+            (varsEstado.reemplazarIdx == null || varsEstado.cantidad > varsEstado.cantidadOriginal);
           btn.disabled = agotada;
           btn.textContent = agotada ? "Agotado" :
             (varsEstado.reemplazarIdx != null ? "Guardar cambios · " : "Agregar · ") +
@@ -6662,6 +6716,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           m: m,
           vars: varsInicio,
           cantidad: Math.max(1, Math.min(50, opts.cantidad || 1)),
+          cantidadOriginal: Math.max(1, Math.min(50, opts.cantidad || 1)),
           reemplazarIdx: opts.reemplazarIdx != null ? opts.reemplazarIdx : null,
           volverA: opts.volverA || null
         };
@@ -6704,22 +6759,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       // corregirla.
       function totalesCarritoHtml() {
         var t = carritoTotales();
-        var activo = cliente ? descuentoActivoHoy() : 0;
+        var activo = cliente && modoPedido === "mio" ? descuentoActivoHoy() : 0;
         var descMonto = activo > 0 ? t.total * activo / 100 : 0;
         var prop = propinaActual();
         var propMonto = prop.ok ? prop.monto : 0;
         var totalFinal = t.total - descMonto + propMonto;
         // Más de 10 productos, café gratis incluido: aviso de pago
         // anticipado antes de confirmar, en carrito e invitado.
-        var avisoPago = avisoPagoAnticipadoHtml(t.n + (cliente && miCuponera().siguienteGratis ? 1 : 0));
+        var avisoPago = avisoPagoAnticipadoHtml(t.n + (cliente && miCuponera().siguienteGratis && (modoPedido === "mio" || regaloUsarGratis) ? 1 : 0));
         if (activo > 0 || propMonto > 0) {
           var h = '<div class="cart-sub-row"><span>Subtotal</span><span>' + dinero2(t.total) + '</span></div>';
           if (activo > 0) h += '<div class="cart-sub-row"><span>Tu buena noticia de hoy (−' + activo + '%)</span><span class="desc-monto">−' + dinero2(descMonto) + '</span></div>';
           if (propMonto > 0) h += '<div class="cart-sub-row"><span>Propina</span><span>' + dinero2(propMonto) + '</span></div>';
-          h += '<div class="cart-total-row"><strong>Total de tu pedido</strong><strong>' + dinero2(totalFinal) + '</strong></div>';
+          h += '<div class="cart-total-row"><strong>' + (modoPedido === "regalo" ? "Total de tu regalo" : "Total de tu pedido") + '</strong><strong>' + dinero2(totalFinal) + '</strong></div>';
           return h + avisoPago;
         }
-        return '<div class="cart-total-row"><strong>Total de tu pedido</strong><strong>' + dinero2(t.total) + '</strong></div>' + avisoPago;
+        return '<div class="cart-total-row"><strong>' + (modoPedido === "regalo" ? "Total de tu regalo" : "Total de tu pedido") + '</strong><strong>' + dinero2(t.total) + '</strong></div>' + avisoPago;
       }
       // Refresca solo el desglose del carrito ya pintado (al escribir la
       // propina), sin redibujar el formulario de Pedir. De paso, el
@@ -6736,13 +6791,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       // un mensaje corto que invita a elegir en “Pide tu café”, sin listar
       // toda la carta aquí.
       function bloquePedidoVacio() {
-        return '<p class="note note-soft" role="status" style="margin-top:0.75rem">Aún no hay nada aquí. Elige tu café en el menú.</p>';
+        return '<p class="note note-soft" role="status" style="margin-top:0.75rem">Aún no hay nada aquí. <a href="#menu" class="link-cafetal">' + (modoPedido === "regalo" ? "Elige el café en el menú" : "Elige tu café en el menú") + '</a>.</p>';
       }
       function enlazarCarrito() {
         Array.prototype.forEach.call(document.querySelectorAll("[data-cart-inc]"), function (b) {
           b.addEventListener("click", function () {
             var it = carrito[Number(b.getAttribute("data-cart-inc"))];
-            if (it) { it.cantidad = Math.min(50, it.cantidad + 1); guardarCarrito(); }
+            // Lo agotado no se agrega más, en ningún modo: subir la
+            // cantidad de un renglón ya en el carrito también cuenta.
+            var prodInc = it && catalogoProductos().find(function (x) { return String(x.id) === String(it.id); });
+            if (it && !(prodInc && bebidaAgotada(prodInc))) { it.cantidad = Math.min(50, it.cantidad + 1); guardarCarrito(); }
             renderMenuSeccion(); renderPedirForm();
           });
         });
@@ -6778,9 +6836,130 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
 
       /* ---------- Pedir ---------- */
+      /* ---------- Modo del pedido: Para mí / Para regalar ---------- */
+      // Un solo menú para los dos modos. Cambiar de modo no vacía ni
+      // mezcla: cada carrito espera intacto y solo se ve el activo.
+      // El otro se anuncia con su cantidad en el interruptor, sin
+      // mostrar los dos a la vez.
+      function cambiarModoPedido(modo) {
+        if (modo !== "mio" && modo !== "regalo") return;
+        if (soyEquipoSoloTrabajo()) return;
+        if (modo === "regalo" && !cliente) {
+          avisoRegaloInvitado = true;
+          renderPedirForm();
+          enfocarModoPedido("regalo");
+          return;
+        }
+        avisoRegaloInvitado = false;
+        if (modo === modoPedido) { renderPedirForm(); enfocarModoPedido(modo); return; }
+        propinasPorModo[modoPedido] = propinaTexto;
+        modoPedido = modo;
+        propinaTexto = propinasPorModo[modoPedido] || "";
+        carrito = carritos[modoPedido];
+        try { localStorage.setItem(MODO_PEDIDO_KEY, modoPedido); } catch (e) {}
+        guardarCarrito();
+        renderMenuSeccion();
+        renderPedirForm();
+        enfocarModoPedido(modo);
+      }
+      // Al repintar Pedir el interruptor se recrea: el foco vuelve al
+      // botón tocado para no perder el lugar con teclado.
+      function enfocarModoPedido(modo) {
+        var b = document.querySelector('[data-modo-pedido="' + modo + '"]');
+        if (b) b.focus({ preventScroll: true });
+      }
+      function renderModoPedido() {
+        var box = $("modo-pedido");
+        if (!box) return;
+        if (soyEquipoSoloTrabajo()) { box.innerHTML = ""; return; }
+        function boton(modo, etiqueta) {
+          var n = cantidadCarrito(carritos[modo]);
+          var activo = modoPedido === modo;
+          var senal = !activo && n ? ' <span class="modo-n" aria-hidden="true">· ' + n + '</span>' : "";
+          var aria = !activo && n ? ' aria-label="' + etiqueta + ", " + n + (n === 1 ? " producto guardado" : " productos guardados") + '"' : "";
+          return '<button type="button" role="radio" aria-checked="' + (activo ? "true" : "false") + '"' + aria + ' data-modo-pedido="' + modo + '">' +
+            etiqueta + senal + '</button>';
+        }
+        box.innerHTML = '<div class="modo-pedido" role="radiogroup" aria-label="¿Para quién es tu pedido?">' +
+          boton("mio", "Para mí") + boton("regalo", "Para regalar") + '</div>' +
+          (avisoRegaloInvitado && !cliente
+            ? '<p class="note modo-aviso" role="status" style="background:rgba(242,168,29,0.3);color:var(--cacao)">Para regalar necesitas tu cuenta. <a href="#cuenta" style="font-weight:700;text-decoration:underline;text-underline-offset:4px">Inicia sesión o regístrate</a></p>'
+            : "");
+        Array.prototype.forEach.call(box.querySelectorAll("[data-modo-pedido]"), function (b) {
+          b.addEventListener("click", function () { cambiarModoPedido(b.getAttribute("data-modo-pedido")); });
+        });
+        var pasos = $("pedir-pasos");
+        if (pasos) {
+          pasos.innerHTML = modoPedido === "regalo"
+            ? '<li><span class="step-num">1</span><span class="txt">Elige el café en el menú, igual que para ti.</span></li>' +
+              '<li><span class="step-num">2</span><span class="txt">Dinos para quién es y déjale unas palabras.</span></li>' +
+              '<li><span class="step-num">3</span><span class="txt"><strong>Confirma y listo.</strong> Se lo entregamos a esa persona.</span></li>'
+            : '<li><span class="step-num">1</span><span class="txt">Elige tu café y cuántos quieres.</span></li>' +
+              '<li><span class="step-num">2</span><span class="txt">Con tu cuenta, tu buena noticia de hoy vale 10% y cada café o matcha suma sellos a tu cuponera.</span></li>' +
+              '<li><span class="step-num">3</span><span class="txt"><strong>Confirma y listo.</strong> Puedes pedir con tu cuenta o como invitado; como invitado no aplica el 10% ni sumas sellos.</span></li>';
+        }
+      }
+      // Cierre de regalo: destinatario, relación, mensaje y cómo lo
+      // recibe. Lo comparten el pedido de regalo pagado y el café
+      // gratis regalado; nunca se ve junto al cierre de “Para mí”.
+      function bloqueCierreRegalo() {
+        return '<div class="field" id="p-regalo-detalle">' +
+          '<label class="label" for="p-regalo-para">¿A quién se lo regalas?</label>' +
+          '<input id="p-regalo-para" class="input" placeholder="Nombre de la persona" autocomplete="off" value="' + esc(regaloParaTxt) + '" />' +
+          '<label class="label" for="p-regalo-relacion" style="margin-top:1rem">¿Qué es de ti?</label>' +
+          '<select id="p-regalo-relacion" class="input">' + relacionesOpts(regaloRelacionTxt) + '</select>' +
+          '<label class="label" for="p-regalo-mensaje" style="margin-top:1rem">Unas palabras para esa persona</label>' +
+          frasesHtml(regaloMensajeTxt) +
+          '<textarea id="p-regalo-mensaje" class="input" rows="2" placeholder="Elige una frase o escribe las tuyas" style="margin-top:0.5rem">' + esc(regaloMensajeTxt) + '</textarea>' +
+          '<span class="label" id="p-regalo-entrega-label" style="margin-top:1rem">¿Cómo lo recibe?</span>' +
+          '<div class="entrega-opts" role="radiogroup" aria-labelledby="p-regalo-entrega-label">' +
+          '<button type="button" role="radio" aria-checked="' + (regaloModoEntrega === "envio" ? "true" : "false") + '" class="entrega-opt' + (regaloModoEntrega === "envio" ? " on" : "") + '" data-regalo-entrega="envio"><span class="dot" aria-hidden="true"></span>Se lo enviamos a su dirección</button>' +
+          '<button type="button" role="radio" aria-checked="' + (regaloModoEntrega === "recolecto" ? "true" : "false") + '" class="entrega-opt' + (regaloModoEntrega === "recolecto" ? " on" : "") + '" data-regalo-entrega="recolecto"><span class="dot" aria-hidden="true"></span>Pasa por él a la cafetería</button>' +
+          '</div>' +
+          '<div id="p-regalo-dir-wrap" class="entrega-detalle' + (regaloModoEntrega === "envio" ? "" : " hidden") + '">' +
+          '<label class="label" for="p-regalo-direccion">Dirección de esa persona</label>' +
+          '<textarea id="p-regalo-direccion" class="input" rows="2" placeholder="Calle, número, colonia y ciudad">' + esc(regaloDireccionTxt) + '</textarea></div>' +
+          '<div id="p-regalo-recolecto-wrap" class="entrega-detalle' + (regaloModoEntrega === "recolecto" ? "" : " hidden") + '">' +
+          '<p class="note note-soft">Queda a nombre de esa persona para que pase por él a la cafetería.</p></div>' +
+          '<p class="err hidden" id="err-p-regalo" role="alert"></p></div>';
+      }
+      function enlazarCierreRegalo(box) {
+        Array.prototype.forEach.call(box.querySelectorAll("[data-regalo-entrega]"), function (b) {
+          b.addEventListener("click", function () {
+            regaloModoEntrega = b.getAttribute("data-regalo-entrega");
+            Array.prototype.forEach.call(box.querySelectorAll("[data-regalo-entrega]"), function (x) {
+              var activo = x.getAttribute("data-regalo-entrega") === regaloModoEntrega;
+              x.classList.toggle("on", activo);
+              x.setAttribute("aria-checked", activo ? "true" : "false");
+            });
+            var dw = $("p-regalo-dir-wrap");
+            if (dw) dw.classList.toggle("hidden", regaloModoEntrega !== "envio");
+            var rw = $("p-regalo-recolecto-wrap");
+            if (rw) rw.classList.toggle("hidden", regaloModoEntrega !== "recolecto");
+            var eR = $("err-p-regalo");
+            if (eR) eR.classList.add("hidden");
+          });
+        });
+        var paraEl = $("p-regalo-para");
+        if (paraEl) paraEl.addEventListener("input", function () { regaloParaTxt = paraEl.value; });
+        var relEl = $("p-regalo-relacion");
+        if (relEl) relEl.addEventListener("change", function () { regaloRelacionTxt = relEl.value; });
+        var msgEl = $("p-regalo-mensaje");
+        if (msgEl) msgEl.addEventListener("input", function () {
+          regaloMensajeTxt = msgEl.value;
+          Array.prototype.forEach.call(box.querySelectorAll("[data-frase]"), function (x) {
+            x.classList.toggle("on", x.getAttribute("data-frase") === regaloMensajeTxt);
+          });
+        });
+        enlazarFrases(box, "p-regalo-mensaje", function (f) { regaloMensajeTxt = f; });
+        var dirEl = $("p-regalo-direccion");
+        if (dirEl) dirEl.addEventListener("input", function () { regaloDireccionTxt = dirEl.value; });
+      }
+
       function renderPedirForm() {
         var box = $("pedir-form");
         if (!box) return;
+        renderModoPedido();
         if (soyEquipoSoloTrabajo()) {
           // Solo trabajo: sin formulario de pedir para el equipo; su
           // lugar es el Panel. “Mis pedidos” y “Regala un café”
@@ -6794,6 +6973,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           return;
         }
         renderRegalar();
+        if (!cliente && modoPedido === "regalo") modoPedido = "mio";
+        carrito = carritos[modoPedido];
         if (!cliente) {
           // Pedido de invitado ya registrado: la confirmación muestra el
           // resumen completo y el folio del pedido (CUALLI-00001…).
@@ -6890,9 +7071,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           enlazarPropina("inv-propina", "err-inv-propina");
           return;
         }
-        var activo = descuentoActivoHoy();
+        var esModoRegalo = modoPedido === "regalo";
+        var activo = esModoRegalo ? 0 : descuentoActivoHoy();
         var hoy = miNoticiaDeHoy();
-        var avisoDesc = activo > 0
+        var avisoDesc = esModoRegalo ? "" : activo > 0
           ? '<p class="note" role="status" style="margin-top:1rem;background:rgba(242,168,29,0.3)">Tu buena noticia de hoy aplica −' + activo + '% a todo este pedido.</p>'
           : hoy
             ? '<p class="note note-soft" role="status" style="margin-top:1rem">Este pedido va sin descuento: el de tu buena noticia de hoy ya se aplicó a tu primer pedido del día.</p>'
@@ -6901,56 +7083,36 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           ? bloqueCarrito()
           : bloquePedidoVacio();
         var guardada = (cliente.direccion_envio || "").trim();
-        // Canje del café gratis: cuando hay un café gratis guardado, el
-        // siguiente café (el 11.º) es gratis y el cliente elige si es para
-        // él o si se lo regala a alguien. Si lo regala, la entrega normal
-        // del pedido se sustituye por los datos de esa persona.
+        // Canje del café gratis: en “Para mí” entra como siempre. En
+        // “Para regalar” solo entra si el cliente elige usarlo en este
+        // regalo; si no, se guarda para después.
         var tocaGratis = miCuponera().siguienteGratis;
+        var usaGratis = tocaGratis && (!esModoRegalo || regaloUsarGratis);
         var bloqueGratis = "";
         if (tocaGratis) {
           bloqueGratis =
           '<div class="field" style="margin-top:1.5rem;border:2px solid var(--cempasuchil);border-radius:1rem;padding:1rem 1.125rem;background:rgba(242,168,29,0.12)">' +
-          '<p style="margin:0;line-height:1.55"><strong>¡Tu café número 11 va por nuestra cuenta!</strong> Este pedido usa tu café gratis de la cuponera.</p>' +
+          '<p style="margin:0;line-height:1.55"><strong>¡Tu café número 11 va por nuestra cuenta!</strong>' +
+          (esModoRegalo ? ' Puedes usarlo en este regalo o guardarlo.' : ' Este pedido usa tu café gratis de la cuponera.') + '</p>' +
+          (esModoRegalo
+            ? '<label class="check-row" for="p-usar-gratis"><input type="checkbox" id="p-usar-gratis"' + (regaloUsarGratis ? " checked" : "") + ' /><span>Usar mi café gratis en este regalo</span></label>'
+            : "") +
+          '<div id="p-gratis-eleccion"' + (usaGratis ? "" : ' class="hidden"') + '>' +
           '<span class="label" id="p-gratis-cafe-label" style="margin-top:1rem">Elige tu café gratis</span>' +
           '<div class="entrega-opts" role="radiogroup" aria-labelledby="p-gratis-cafe-label">' +
           CAFES_GRATIS.map(function (nombre) {
             return '<button type="button" role="radio" aria-checked="' + (regaloCafeGratis === nombre ? "true" : "false") + '" class="entrega-opt' + (regaloCafeGratis === nombre ? " on" : "") + '" data-gratis-cafe="' + esc(nombre) + '"><span class="dot" aria-hidden="true"></span>' + esc(nombre) + '</button>';
           }).join("") +
-          '</div>' +
-          '<span class="label" id="p-regalo-label" style="margin-top:1rem">¿Para quién es tu café gratis?</span>' +
-          '<div class="entrega-opts" role="radiogroup" aria-labelledby="p-regalo-label">' +
-          '<button type="button" role="radio" aria-checked="' + (!regaloEsRegalo ? "true" : "false") + '" class="entrega-opt' + (!regaloEsRegalo ? " on" : "") + '" data-regalo="mio"><span class="dot" aria-hidden="true"></span>Me lo quedo yo</button>' +
-          '<button type="button" role="radio" aria-checked="' + (regaloEsRegalo ? "true" : "false") + '" class="entrega-opt' + (regaloEsRegalo ? " on" : "") + '" data-regalo="regalo"><span class="dot" aria-hidden="true"></span>Es un regalo</button>' +
-          '</div>' +
-          '<div id="p-regalo-detalle" class="entrega-detalle' + (regaloEsRegalo ? "" : " hidden") + '">' +
-          '<label class="label" for="p-regalo-para">¿A quién se lo regalas?</label>' +
-          '<input id="p-regalo-para" class="input" placeholder="Nombre de la persona" autocomplete="off" value="' + esc(regaloParaTxt) + '" />' +
-          '<label class="label" for="p-regalo-relacion" style="margin-top:1rem">¿Qué es de ti?</label>' +
-          '<select id="p-regalo-relacion" class="input">' + relacionesOpts(regaloRelacionTxt) + '</select>' +
-          '<label class="label" for="p-regalo-mensaje" style="margin-top:1rem">Unas palabras para esa persona</label>' +
-          frasesHtml(regaloMensajeTxt) +
-          '<textarea id="p-regalo-mensaje" class="input" rows="2" placeholder="Elige una frase o escribe las tuyas" style="margin-top:0.5rem">' + esc(regaloMensajeTxt) + '</textarea>' +
-          '<span class="label" id="p-regalo-entrega-label" style="margin-top:1rem">¿Cómo lo recibe?</span>' +
-          '<div class="entrega-opts" role="radiogroup" aria-labelledby="p-regalo-entrega-label">' +
-          '<button type="button" role="radio" aria-checked="' + (regaloModoEntrega === "envio" ? "true" : "false") + '" class="entrega-opt' + (regaloModoEntrega === "envio" ? " on" : "") + '" data-regalo-entrega="envio"><span class="dot" aria-hidden="true"></span>Se lo enviamos a su dirección</button>' +
-          '<button type="button" role="radio" aria-checked="' + (regaloModoEntrega === "recolecto" ? "true" : "false") + '" class="entrega-opt' + (regaloModoEntrega === "recolecto" ? " on" : "") + '" data-regalo-entrega="recolecto"><span class="dot" aria-hidden="true"></span>Pasa por él a la cafetería</button>' +
-          '</div>' +
-          '<div id="p-regalo-dir-wrap" class="entrega-detalle' + (regaloModoEntrega === "envio" ? "" : " hidden") + '">' +
-          '<label class="label" for="p-regalo-direccion">Dirección de esa persona</label>' +
-          '<textarea id="p-regalo-direccion" class="input" rows="2" placeholder="Calle, número, colonia y ciudad">' + esc(regaloDireccionTxt) + '</textarea>' +
-          '</div>' +
-          '<div id="p-regalo-recolecto-wrap" class="entrega-detalle' + (regaloModoEntrega === "recolecto" ? "" : " hidden") + '">' +
-          '<p class="note note-soft">Queda a nombre de esa persona para que pase por él a la cafetería.</p></div>' +
-          '</div>' +
-          '<p class="err hidden" id="err-p-regalo" role="alert"></p></div>';
+          '</div></div></div>';
         }
-        box.innerHTML = '<form class="form-card" id="form-pedido"><h3>Tu pedido directo</h3>' +
+        box.innerHTML = '<form class="form-card" id="form-pedido"><h3>' + (esModoRegalo ? "Tu regalo" : "Tu pedido directo") + '</h3>' +
           '<p style="margin-top:0.5rem;color:rgba(59,34,24,0.75)">Pedido a nombre de <strong>' + esc(cliente.nombre) + '</strong>' +
           (cliente.telefono ? ' · ' + esc(cliente.telefono) : '') +
           '. <a href="#cuenta" class="link-cafetal">Cambiar mis datos</a></p>' +
           '<p class="step-head">Paso 1 · Elige tu café</p>' + paso1 + bloqueGratis +
-          '<p class="step-head">Pasos 2 y 3 · Tu noticia y la confirmación</p>' +
-          '<div class="field' + (tocaGratis && regaloEsRegalo ? " hidden" : "") + '" id="p-entrega-normal"><span class="label" id="p-entrega-label">¿Cómo recibes tu pedido?</span>' +
+          '<p class="step-head">' + (esModoRegalo ? "Paso 2 · Para quién" : "Pasos 2 y 3 · Tu noticia y la confirmación") + '</p>' +
+          (esModoRegalo ? bloqueCierreRegalo() :
+          '<div class="field" id="p-entrega-normal"><span class="label" id="p-entrega-label">¿Cómo recibes tu pedido?</span>' +
           '<div class="entrega-opts" role="radiogroup" aria-labelledby="p-entrega-label">' +
           MODOS_ENTREGA.map(function (m) {
             return '<button type="button" role="radio" aria-checked="' + (pedidoModo === m.id ? "true" : "false") + '" class="entrega-opt' + (pedidoModo === m.id ? " on" : "") + '" data-modo="' + m.id + '"><span class="dot" aria-hidden="true"></span>' + esc(m.label) + '</button>';
@@ -6970,9 +7132,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           '</div>' +
           '<div id="p-detalle-recolecto" class="entrega-detalle' + (pedidoModo === "recolecto" ? "" : " hidden") + '">' +
           '<p class="note note-soft">Pasas por tu café a la cafetería; no necesitas dirección.</p></div>' +
-          '<p class="err hidden" id="err-p-entrega" role="alert"></p></div>' +
+          '<p class="err hidden" id="err-p-entrega" role="alert"></p></div>' ) +
           avisoDesc + bloquePropinaHtml("p-propina", "err-p-propina") + '<div id="pedido-msg"></div>' +
-          '<button type="submit" class="btn btn-cacao" style="margin-top:1.5rem" id="btn-pedido"' + (!carrito.length && !tocaGratis ? " disabled" : "") + '>Confirmar pedido directo</button></form>';
+          '<button type="submit" class="btn btn-cacao" style="margin-top:1.5rem" id="btn-pedido"' + (!carrito.length && !usaGratis ? " disabled" : "") + '>' + (esModoRegalo ? "Confirmar regalo" : "Confirmar pedido directo") + '</button></form>';
         if (carrito.length) enlazarCarrito();
         $("form-pedido").addEventListener("submit", onPedir);
         Array.prototype.forEach.call(box.querySelectorAll("[data-modo]"), function (b) {
@@ -7011,53 +7173,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             });
           });
         });
-        // Canje del café gratis: para mí o de regalo, y cómo lo recibe la persona.
-        Array.prototype.forEach.call(box.querySelectorAll("[data-regalo]"), function (b) {
-          b.addEventListener("click", function () {
-            regaloEsRegalo = b.getAttribute("data-regalo") === "regalo";
-            Array.prototype.forEach.call(box.querySelectorAll("[data-regalo]"), function (x) {
-              var activo = (x.getAttribute("data-regalo") === "regalo") === regaloEsRegalo;
-              x.classList.toggle("on", activo);
-              x.setAttribute("aria-checked", activo ? "true" : "false");
-            });
-            var det = $("p-regalo-detalle");
-            if (det) det.classList.toggle("hidden", !regaloEsRegalo);
-            var normal = $("p-entrega-normal");
-            if (normal) normal.classList.toggle("hidden", regaloEsRegalo);
-            var eR = $("err-p-regalo");
-            if (eR) eR.classList.add("hidden");
-          });
+        var usarGratisEl = $("p-usar-gratis");
+        if (usarGratisEl) usarGratisEl.addEventListener("change", function () {
+          regaloUsarGratis = usarGratisEl.checked;
+          renderPedirForm();
         });
-        Array.prototype.forEach.call(box.querySelectorAll("[data-regalo-entrega]"), function (b) {
-          b.addEventListener("click", function () {
-            regaloModoEntrega = b.getAttribute("data-regalo-entrega");
-            Array.prototype.forEach.call(box.querySelectorAll("[data-regalo-entrega]"), function (x) {
-              var activo = x.getAttribute("data-regalo-entrega") === regaloModoEntrega;
-              x.classList.toggle("on", activo);
-              x.setAttribute("aria-checked", activo ? "true" : "false");
-            });
-            var dw = $("p-regalo-dir-wrap");
-            if (dw) dw.classList.toggle("hidden", regaloModoEntrega !== "envio");
-            var rw = $("p-regalo-recolecto-wrap");
-            if (rw) rw.classList.toggle("hidden", regaloModoEntrega !== "recolecto");
-            var eR = $("err-p-regalo");
-            if (eR) eR.classList.add("hidden");
-          });
-        });
-        var regaloParaEl = $("p-regalo-para");
-        if (regaloParaEl) regaloParaEl.addEventListener("input", function () { regaloParaTxt = regaloParaEl.value; });
-        var regaloRelEl = $("p-regalo-relacion");
-        if (regaloRelEl) regaloRelEl.addEventListener("change", function () { regaloRelacionTxt = regaloRelEl.value; });
-        var regaloMsgEl = $("p-regalo-mensaje");
-        if (regaloMsgEl) regaloMsgEl.addEventListener("input", function () {
-          regaloMensajeTxt = regaloMsgEl.value;
-          Array.prototype.forEach.call(box.querySelectorAll("[data-frase]"), function (x) {
-            x.classList.toggle("on", x.getAttribute("data-frase") === regaloMensajeTxt);
-          });
-        });
-        enlazarFrases(box, "p-regalo-mensaje", function (f) { regaloMensajeTxt = f; });
-        var regaloDirEl = $("p-regalo-direccion");
-        if (regaloDirEl) regaloDirEl.addEventListener("input", function () { regaloDireccionTxt = regaloDirEl.value; });
+        if (esModoRegalo) enlazarCierreRegalo(box);
       }
       // Pedido como invitado: sin cuenta, sin contraseña y sin correo de
       // confirmación. Se guarda con cliente_id NULL, el nombre y el
@@ -7124,9 +7245,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             subtotal: totales.total, propina: propInv.monto,
             total: totales.total + propInv.monto, modo: modo, direccion: direccion
           };
-          carrito = [];
-          guardarCarrito();
-          propinaTexto = "";
+          vaciarCarritoActivo();
+          propinaTexto = ""; propinasPorModo.mio = "";
           invitadoNombre = ""; invitadoTelefono = ""; invitadoDireccion = ""; invitadoModo = "envio";
           renderMenuSeccion();
           renderPedirForm();
@@ -7145,8 +7265,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         // por canjear, no hay pedido que confirmar y se invita a elegir
         // del menú; con un gratis guardado, el pedido puede ser solo ese
         // café.
+        var modoAlConfirmar = modoPedido;
+        var esModoRegalo = modoAlConfirmar === "regalo";
         var usaCarrito = carrito.length > 0;
-        var tocaGratis = miCuponera().siguienteGratis;
+        var tocaGratis = miCuponera().siguienteGratis && (!esModoRegalo || regaloUsarGratis);
         var cafe, cantidadPedido;
         var totalesPedido = usaCarrito ? carritoTotales() : { n: 0, total: 0 };
         var lineasPedido = [];
@@ -7161,15 +7283,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         var propElPed = $("p-propina");
         var propPed = leerPropina(propElPed ? propElPed.value : propinaTexto);
         if (propElPed) propinaTexto = propElPed.value;
-        // Canje del café gratis: si toca el 11.º y el cliente eligió
-        // regalarlo, el pedido va a nombre de esa persona: se guarda
-        // es_regalo y regalo_para, y la entrega es a su dirección
-        // (modo “otra”, con su dirección) o su recolección en cafetería.
-        // Si es para el cliente, o no toca gratis, vale la entrega normal:
+        // En modo regalo el pedido va a nombre de esa persona: se
+        // guarda es_regalo y regalo_para, y la entrega es a su
+        // dirección (modo “otra”) o su recolección en cafetería. El
+        // café gratis solo entra si el cliente eligió usarlo aquí.
+        // En “Para mí” vale la entrega normal:
         // la dirección guardada (sin escribir nada), otra dirección solo
         // para este pedido (que solo se guarda si el cliente marca el
         // cuadrito) o recolecto en cafetería (sin dirección).
-        var esRegalo = !!(tocaGratis && regaloEsRegalo);
+        var esRegalo = esModoRegalo;
         var regaloPara = null;
         var regaloRelacion = null;
         var regaloMensaje = null;
@@ -7214,7 +7336,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           if (msgVacio) msgVacio.innerHTML = '<p class="note note-err" role="alert" style="margin-top:1rem">Aún no hay nada aquí. Elige tu café en el menú.</p>';
           ok = false;
         }
-        if (errEntrega) { eD.textContent = errEntrega; eD.classList.remove("hidden"); ok = false; } else eD.classList.add("hidden");
+        if (eD) {
+          if (errEntrega) { eD.textContent = errEntrega; eD.classList.remove("hidden"); ok = false; }
+          else eD.classList.add("hidden");
+        } else if (errEntrega) ok = false;
         var eR = $("err-p-regalo");
         if (eR) {
           if (errRegalo) { eR.textContent = errRegalo; eR.classList.remove("hidden"); ok = false; }
@@ -7228,7 +7353,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (!ok) return;
         var btn = $("btn-pedido");
         btn.disabled = true; btn.textContent = "Registrando…";
-        var activo = descuentoActivoHoy();
+        var activo = esModoRegalo ? 0 : descuentoActivoHoy();
         var noticia = activo > 0 ? miNoticiaDeHoy() : null;
         var cupAntes = miCuponera();
         var pedidoNuevo = null; // la fila creada: su seguimiento va en la confirmación
@@ -7244,7 +7369,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           ticketItemsConf.push({ id: mGratis ? String(mGratis.id) : "", nombre: regaloCafeGratis, detalle: regaloCafeGratis, categoria: "Café caliente", cantidad: 1, precio: 0, gratis: true });
         }
         renglonesDetallePrecios().forEach(function (r) { ticketItemsConf.push(r); });
-        crearPedidoRpc("cuenta", {
+        crearPedidoRpc("cuenta-" + modoAlConfirmar, {
           cafe: cafe, direccion_envio: direccion,
           modo_entrega: modo, es_regalo: esRegalo, regalo_para: regaloPara,
           regalo_relacion: regaloRelacion, regalo_mensaje: regaloMensaje,
@@ -7253,10 +7378,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         }).then(function (res) {
           pedidoNuevo = res.pedido || null;
           if (pedidoNuevo && pedidoNuevo.detalle_precios) ticketItemsConf = pedidoNuevo.detalle_precios;
-          if (usaCarrito) { carrito = []; guardarCarrito(); renderMenuSeccion(); }
-          propinaTexto = "";
-          pedidoOtraDireccion = ""; pedidoGuardarNueva = false;
-          regaloEsRegalo = false; regaloParaTxt = ""; regaloRelacionTxt = ""; regaloMensajeTxt = ""; regaloDireccionTxt = ""; regaloModoEntrega = "envio"; regaloCafeGratis = "Espresso";
+          if (usaCarrito) { carritos[modoAlConfirmar] = []; carrito = carritos[modoPedido]; guardarCarrito(); renderMenuSeccion(); }
+          // Solo se limpia lo del modo confirmado: el otro carrito y
+          // su cierre (destinatario o dirección) esperan intactos,
+          // aunque el cliente haya cambiado de modo mientras se
+          // registraba el pedido.
+          propinasPorModo[modoAlConfirmar] = "";
+          if (modoPedido === modoAlConfirmar) propinaTexto = "";
+          if (esRegalo) {
+            regaloUsarGratis = false; regaloParaTxt = ""; regaloRelacionTxt = ""; regaloMensajeTxt = ""; regaloDireccionTxt = ""; regaloModoEntrega = "envio"; regaloCafeGratis = "Espresso";
+          } else {
+            pedidoOtraDireccion = ""; pedidoGuardarNueva = false;
+          }
           // La dirección nueva solo reemplaza a la guardada si el cliente
           // marcó “Guardar esta dirección para mis próximos pedidos”.
           if (modo === "otra" && guardarNueva && direccion !== (cliente.direccion_envio || "")) {
@@ -7281,7 +7414,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 ? '<p style="font-weight:700;margin:0">¡Pedido registrado!</p>' + pagoPendienteConf
                 : '<p style="font-weight:700;margin:0">¡Pedido registrado! Te lo preparamos en Cualli.</p>' +
                   (segP && segP.folio ? '<p style="margin-top:0.25rem;color:rgba(255,244,220,0.9)">Tu folio de pedido es <strong>' + esc(segP.folio) + '</strong>.</p>' : "")) +
-              (esRegalo ? '<p style="margin-top:0.25rem;color:rgba(255,244,220,0.9)">Tu café gratis va de regalo para <strong>' + esc(regaloPara) + '</strong>: ' + (modo === "recolecto" ? "pasa por él a la cafetería, a su nombre." : "se lo enviamos a su dirección.") + (regaloMensaje ? ' Lleva tus palabras: “' + esc(regaloMensaje) + '”' : "") + '</p>' : "") +
+              (esRegalo ? '<p style="margin-top:0.25rem;color:rgba(255,244,220,0.9)">Tu regalo para <strong>' + esc(regaloPara) + '</strong>: ' + (modo === "recolecto" ? "pasa por él a la cafetería, a su nombre." : "se lo enviamos a su dirección.") + (regaloMensaje ? ' Lleva tus palabras: “' + esc(regaloMensaje) + '”' : "") + '</p>' : "") +
               (activo > 0 ? '<p style="margin-top:0.25rem;color:rgba(255,244,220,0.9)">Tu buena noticia de hoy te ahorró ' + dinero2(totalesPedido.total * activo / 100) + ': tu pedido de ' + dinero2(totalesPedido.total) + ' quedó en ' + dinero2(totalesPedido.total - totalesPedido.total * activo / 100) + '.</p>' : "") +
               (propPed.monto > 0 ? '<p style="margin-top:0.25rem;color:rgba(255,244,220,0.9)">Propina: <strong>' + dinero2(propPed.monto) + '</strong> · Total a pagar: <strong>' + dinero2(totalConf) + '</strong></p>' : "") +
               '<p style="margin-top:0.25rem;color:rgba(255,244,220,0.9)">Tu cuponera lleva ' + cup.sellos + (cup.sellos === 1 ? " bebida acumulada." : " bebidas acumuladas.") + '</p>' +
@@ -7289,6 +7422,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
               (segP ? '<div style="margin-top:0.875rem;border-top:1px solid rgba(255,244,220,0.35);padding-top:0.875rem"><button type="button" class="btn btn-sol btn-sm" id="btn-ticket-confirmacion">Imprimir ticket</button></div>' : "") +
               (esRegalo ? '<div style="margin-top:0.875rem;border-top:1px solid rgba(255,244,220,0.35);padding-top:0.875rem"><button type="button" class="btn btn-sol btn-sm" id="btn-compartir-regalo">Compartir en el muro</button><p id="pedido-share-msg" role="status" style="margin:0.5rem 0 0;color:rgba(255,244,220,0.92)"></p></div>' : "") +
               '</div>';
+            renderModoPedido();
             segProgramar();
             // Ticket por correo (preparado): solo con cuenta, al correo
             // registrado. Mientras la función enviar-ticket no exista
@@ -7306,10 +7440,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           if (btnCompartirRegalo) btnCompartirRegalo.addEventListener("click", compartirCafeRegalado);
           if (!cupAntes.siguienteGratis && cup.siguienteGratis) lanzarCelebracion();
           else if (completoElQuinto(cupAntes, cup)) lanzarMiniCelebracion();
-          btn.disabled = false; btn.textContent = "Confirmar pedido directo";
+          btn.disabled = false; btn.textContent = esModoRegalo ? "Confirmar regalo" : "Confirmar pedido directo";
           if (!esRegalo && !confirmacionPagoPendienteHtml(pedidoNuevo, true) && cup.sellos > cupAntes.sellos) {
             // Baja hasta la cuponera para que se vea el granito caer en su lugar.
-            // Si el café gratis fue de regalo no baja: la confirmación trae la
+            // Si fue regalo no baja: la confirmación trae la
             // opción de compartir “Hoy compartí un café.” y se queda a la vista.
             setTimeout(function () {
               var sec = document.querySelector("#cuponera");
@@ -7319,7 +7453,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         }).catch(function (err) {
           var msg = $("pedido-msg");
           if (msg) msg.innerHTML = '<p class="note note-err" role="alert" style="margin-top:1rem">' + esc(mensajeErrorPedido(err, "No pudimos registrar tu pedido. Inténtalo de nuevo.")) + '</p>';
-          btn.disabled = false; btn.textContent = "Confirmar pedido directo";
+          btn.disabled = false; btn.textContent = esModoRegalo ? "Confirmar regalo" : "Confirmar pedido directo";
         });
       }
       function renderMisPedidos() {
@@ -7363,181 +7497,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         enlazarBotonesTicket(box, misPedidos, function () { return { conDireccion: true }; });
       }
 
-      /* ---------- Regalar un café (cuando quieras, solo con sesión) ---------- */
-      // Precio del café de regalo: el de su combinación de partida
-      // (tamaño de siempre y la primera leche que sí hay), igual que
-      // si se agregara desde el menú sin mover nada.
-      function precioRegalar(m) {
-        return tieneVars(m) ? precioConVars(m, varsDefecto(m)) : (Number(m.precio) || 0);
-      }
-      // Opciones del selector de “Regalar un café”: la bebida agotada
-      // por un insumo apagado se ve marcada y no se puede elegir.
-      function opcionesRegalarHtml() {
-        return menuItems.concat(temporadaItems).map(function (m) {
-          var nombreRg = tieneVars(m) ? detalleVarsTexto(m, varsDefecto(m)) : m.nombre;
-          var agotada = bebidaAgotada(m);
-          return '<option value="' + esc(m.id) + '"' + (String(m.id) === String(rgCafeId) ? " selected" : "") + (agotada ? " disabled" : "") + '>' +
-            esc(nombreRg) + ' — ' + dinero2(precioRegalar(m)) + (agotada ? ' · Agotado' : '') + '</option>';
-        }).join("");
-      }
-      // Si los insumos cambian con el formulario de regalo en
-      // pantalla, sus opciones se ponen al día sin redibujarlo (para
-      // no perder lo que el cliente lleva escrito).
-      function actualizarOpcionesRegalar() {
-        var sel = $("rg-cafe");
-        if (!sel) return;
-        sel.innerHTML = opcionesRegalarHtml();
-        sel.value = rgCafeId;
-      }
+      /* ---------- Regala un café: entrada corta (solo con sesión) ---------- */
+      // La sección ya no trae formulario: lleva a Pedir en modo
+      // “Para regalar”, con el mismo menú de siempre.
       function renderRegalar() {
         var sec = $("regalar"), box = $("regalar-body");
         if (!sec || !box) return;
         if (!cliente || soyEquipoSoloTrabajo()) { sec.classList.add("hidden"); box.innerHTML = ""; return; }
         sec.classList.remove("hidden");
-        if (!catalogoProductos().some(function (m) { return String(m.id) === String(rgCafeId); })) {
-          rgCafeId = menuItems.length ? menuItems[0].id : "";
-        }
-        var elegido = catalogoProductos().find(function (m) { return String(m.id) === String(rgCafeId); });
-        var total = elegido ? dinero2(precioRegalar(elegido) * rgCantidad) : "$0.00";
-        var opts = opcionesRegalarHtml();
-        box.innerHTML = '<form class="form-card" id="form-regalo"><h3>Un café de regalo, hoy mismo</h3>' +
-          '<p style="margin-top:0.5rem;line-height:1.6;color:rgba(59,34,24,0.75)">Lo pagas tú, como un pedido tuyo, y se lo entregamos a esa persona: a ella no se le cobra nada. El café gratis de tu cuponera sigue siendo el premio del número 11.</p>' +
-          '<p class="step-head" style="margin-top:1.25rem">El café</p>' +
-          '<div class="grid-2" style="margin-top:0.75rem">' +
-          '<div><label class="label" for="rg-cafe">¿Qué café le regalas?</label>' +
-          '<select id="rg-cafe" class="input">' + opts + '</select></div>' +
-          '<div><label class="label" for="rg-cantidad">¿Cuántos?</label>' +
-          '<input id="rg-cantidad" class="input" type="number" min="1" max="50" step="1" value="' + rgCantidad + '" /></div>' +
-          '</div>' +
-          '<p class="note note-sol" id="rg-total" role="status" style="margin-top:1rem">Total a pagar: <strong>' + total + '</strong></p>' +
-          '<div id="rg-aviso-pago">' + avisoPagoAnticipadoHtml(rgCantidad) + '</div>' +
-          '<p class="step-head">Para quién</p>' +
-          '<div class="grid-2" style="margin-top:0.75rem">' +
-          '<div><label class="label" for="rg-para">¿A quién se lo regalas?</label>' +
-          '<input id="rg-para" class="input" placeholder="Nombre de la persona" autocomplete="off" value="' + esc(rgParaTxt) + '" /></div>' +
-          '<div><label class="label" for="rg-relacion">¿Qué es de ti?</label>' +
-          '<select id="rg-relacion" class="input">' + relacionesOpts(rgRelacionTxt) + '</select></div>' +
-          '</div>' +
-          '<div class="field"><label class="label" for="rg-mensaje">Unas palabras para esa persona</label>' +
-          frasesHtml(rgMensajeTxt) +
-          '<textarea id="rg-mensaje" class="input" rows="2" placeholder="Elige una frase o escribe las tuyas" style="margin-top:0.5rem">' + esc(rgMensajeTxt) + '</textarea></div>' +
-          '<p class="step-head">La entrega</p>' +
-          '<div class="field" style="margin-top:0.75rem"><span class="label" id="rg-entrega-label">¿Cómo lo recibe?</span>' +
-          '<div class="entrega-opts dos" role="radiogroup" aria-labelledby="rg-entrega-label">' +
-          '<button type="button" role="radio" aria-checked="' + (rgModoEntrega === "envio" ? "true" : "false") + '" class="entrega-opt' + (rgModoEntrega === "envio" ? " on" : "") + '" data-rg-entrega="envio"><span class="dot" aria-hidden="true"></span>Se lo enviamos a su dirección</button>' +
-          '<button type="button" role="radio" aria-checked="' + (rgModoEntrega === "recolecto" ? "true" : "false") + '" class="entrega-opt' + (rgModoEntrega === "recolecto" ? " on" : "") + '" data-rg-entrega="recolecto"><span class="dot" aria-hidden="true"></span>Pasa por él a la cafetería</button>' +
-          '</div>' +
-          '<div id="rg-dir-wrap" class="entrega-detalle' + (rgModoEntrega === "envio" ? "" : " hidden") + '">' +
-          '<label class="label" for="rg-direccion">Dirección de esa persona</label>' +
-          '<textarea id="rg-direccion" class="input" rows="2" placeholder="Calle, número, colonia y ciudad">' + esc(rgDireccionTxt) + '</textarea></div>' +
-          '<div id="rg-recolecto-wrap" class="entrega-detalle' + (rgModoEntrega === "recolecto" ? "" : " hidden") + '">' +
-          '<p class="note note-soft">Queda a nombre de esa persona para que pase por él a la cafetería.</p></div>' +
-          '<p class="err hidden" id="err-rg" role="alert"></p></div>' +
-          '<div id="rg-msg">' + (rgOkPagoHtml
-            ? '<div class="note note-ok" role="status">' + rgOkPagoHtml + '</div>'
-            : (rgOk ? '<div class="note note-ok" role="status"><p style="font-weight:700;margin:0">' + esc(rgOk) + '</p></div>' : "")) + '</div>' +
-          '<button type="submit" class="btn btn-cacao" style="margin-top:1.5rem" id="btn-regalo">Regalar este café</button></form>';
-        $("form-regalo").addEventListener("submit", onRegalar);
-        function actualizarTotal() {
-          var m = catalogoProductos().find(function (x) { return String(x.id) === String(rgCafeId); });
-          var t = $("rg-total");
-          if (t && m) t.innerHTML = 'Total a pagar: <strong>' + dinero2(precioRegalar(m) * rgCantidad) + '</strong>';
-          var avisoRg = $("rg-aviso-pago");
-          if (avisoRg) avisoRg.innerHTML = avisoPagoAnticipadoHtml(rgCantidad);
-        }
-        var cafeSel = $("rg-cafe");
-        cafeSel.addEventListener("change", function () { rgCafeId = cafeSel.value; rgOk = ""; rgOkPagoHtml = ""; actualizarTotal(); });
-        var cantEl = $("rg-cantidad");
-        cantEl.addEventListener("input", function () {
-          var v = parseInt(cantEl.value, 10);
-          rgCantidad = isFinite(v) ? Math.min(50, Math.max(1, v)) : 1;
-          actualizarTotal();
-        });
-        var paraEl = $("rg-para");
-        paraEl.addEventListener("input", function () { rgParaTxt = paraEl.value; });
-        var relEl = $("rg-relacion");
-        relEl.addEventListener("change", function () { rgRelacionTxt = relEl.value; });
-        var msgEl = $("rg-mensaje");
-        msgEl.addEventListener("input", function () {
-          rgMensajeTxt = msgEl.value;
-          Array.prototype.forEach.call(box.querySelectorAll("[data-frase]"), function (x) {
-            x.classList.toggle("on", x.getAttribute("data-frase") === rgMensajeTxt);
-          });
-        });
-        enlazarFrases(box, "rg-mensaje", function (f) { rgMensajeTxt = f; });
-        Array.prototype.forEach.call(box.querySelectorAll("[data-rg-entrega]"), function (b) {
-          b.addEventListener("click", function () {
-            rgModoEntrega = b.getAttribute("data-rg-entrega");
-            Array.prototype.forEach.call(box.querySelectorAll("[data-rg-entrega]"), function (x) {
-              var activo = x.getAttribute("data-rg-entrega") === rgModoEntrega;
-              x.classList.toggle("on", activo);
-              x.setAttribute("aria-checked", activo ? "true" : "false");
-            });
-            var dw = $("rg-dir-wrap");
-            if (dw) dw.classList.toggle("hidden", rgModoEntrega !== "envio");
-            var rw = $("rg-recolecto-wrap");
-            if (rw) rw.classList.toggle("hidden", rgModoEntrega !== "recolecto");
-            var eR = $("err-rg");
-            if (eR) eR.classList.add("hidden");
-          });
-        });
-        var dirEl = $("rg-direccion");
-        dirEl.addEventListener("input", function () { rgDireccionTxt = dirEl.value; });
-      }
-      function onRegalar(ev) {
-        ev.preventDefault();
-        if (soyEquipoSoloTrabajo()) return; // regalar un café es de cliente, no del equipo
-        var elegido = catalogoProductos().find(function (m) { return String(m.id) === String(rgCafeId); });
-        var para = rgParaTxt.trim();
-        var relacion = rgRelacionTxt.trim();
-        var mensaje = rgMensajeTxt.trim();
-        var direccion = rgModoEntrega === "envio" ? rgDireccionTxt.trim() : "";
-        var err = "";
-        if (!elegido) err = "Elige el café que quieres regalar.";
-        else if (bebidaAgotada(elegido)) err = "Ese café está agotado ahorita. Elige otro para regalar.";
-        else if (!para) err = "Dinos el nombre de la persona a quien se lo regalas.";
-        else if (!relacion) err = "Elige qué es de ti esa persona.";
-        else if (!mensaje) err = "Elige una frase o escribe unas palabras para esa persona.";
-        else if (rgModoEntrega === "envio" && !direccion) err = "Escribe la dirección de esa persona para poder enviárselo.";
-        var eR = $("err-rg");
-        if (err) { if (eR) { eR.textContent = err; eR.classList.remove("hidden"); } return; }
-        if (eR) eR.classList.add("hidden");
-        var btn = $("btn-regalo");
-        btn.disabled = true; btn.textContent = "Registrando…";
-        // El regalo va como marca la carta (tamaño de partida, sin
-        // variables): su detalle lo dice para la barra.
-        var detalleRg = tieneVars(elegido) ? detalleVarsTexto(elegido, varsDefecto(elegido)) : elegido.nombre;
-        crearPedidoRpc("regalo", {
-          cafe: rgCantidad + " × " + detalleRg,
-          direccion_envio: direccion,
-          modo_entrega: rgModoEntrega === "envio" ? "otra" : "recolecto",
-          es_regalo: true, regalo_para: para, regalo_relacion: relacion, regalo_mensaje: mensaje,
-          descuento: 0, noticia_id: null,
-          // El precio exacto del café elegido, guardado en el pedido
-          // para que su ticket no cambie si la carta cambia después.
-          detalle_precios: [{ id: String(elegido.id), nombre: elegido.nombre, detalle: detalleRg, categoria: elegido.categoria || "", cantidad: rgCantidad, precio: precioRegalar(elegido), gratis: false }]
-        }).then(function (resRg) {
-          var filaRg = resRg.pedido || {};
-          var folioRg = String(filaRg.folio || "").trim();
-          var totalRg = dinero2(precioRegalar(elegido) * rgCantidad);
-          var pagoPendienteRg = confirmacionPagoPendienteHtml(filaRg, true);
-          if (pagoPendienteRg) {
-            rgOk = "";
-            rgOkPagoHtml = '<p style="font-weight:700;margin:0">¡Listo! Tu regalo para ' + esc(para) + ' quedó registrado.</p>' +
-              pagoPendienteRg +
-              '<p style="margin-top:0.5rem;color:rgba(255,244,220,0.92)">Total a pagar: <strong>' + totalRg + '</strong>. Lo pagas tú, como un pedido tuyo; a ' + esc(para) + ' no se le cobra nada.</p>';
-          } else {
-            rgOkPagoHtml = "";
-            rgOk = "¡Listo! Tu regalo para " + para + " quedó registrado: " + (rgModoEntrega === "recolecto" ? "pasa por él a la cafetería, a su nombre." : "se lo enviamos a su dirección.") + (folioRg ? " Su folio es " + folioRg + "." : "") + " Total a pagar: " + totalRg + ". Lo pagas tú, como un pedido tuyo; a " + para + " no se le cobra nada.";
-          }
-          rgParaTxt = ""; rgRelacionTxt = ""; rgMensajeTxt = ""; rgDireccionTxt = ""; rgCantidad = 1; rgModoEntrega = "envio";
-          return cargarMisPedidos();
-        }).then(function () {
-          renderRegalar();
-        }).catch(function (err) {
-          var msg = $("rg-msg");
-          if (msg) msg.innerHTML = '<p class="note note-err" role="alert">' + esc(mensajeErrorPedido(err, "No pudimos registrar tu regalo. Inténtalo de nuevo.")) + '</p>';
-          btn.disabled = false; btn.textContent = "Regalar este café";
+        box.innerHTML = '<button type="button" class="btn btn-cacao" id="btn-ir-regalar">Regalar un café</button>';
+        $("btn-ir-regalar").addEventListener("click", function () {
+          cambiarModoPedido("regalo");
+          var destino = $("pedir");
+          if (destino) destino.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+          if (location.hash !== "#pedir") history.pushState(null, "", "#pedir");
         });
       }
 
@@ -8329,6 +8302,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
       function despuesDeSesion() {
         registroOk = ""; cuentaAviso = "";
+        if (cliente && !soyEquipoSoloTrabajo()) {
+          modoPedido = leerModoGuardado();
+          carrito = carritos[modoPedido];
+          propinaTexto = propinasPorModo[modoPedido] || "";
+        }
         renderNav(); renderCuenta(); renderTipos(); renderNoticiaForm(); renderPedirForm(); renderCuponera(); renderPaneles(); renderEventoForm(); renderCanjeCodigo();
         // Solo trabajo: al entrar, el equipo cae directo en su Panel.
         // El dueño que abrió #admin con sesión guardada también llega
