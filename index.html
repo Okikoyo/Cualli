@@ -1135,20 +1135,20 @@
       .cp-gracias { margin-top: 0.72em; display: flex; justify-content: space-between; align-items: flex-end; gap: 1em; }
       .cp-gracias .gracias { font-family: var(--font-display); font-size: 1.6em; font-weight: 800; line-height: 1.05; }
       .cp-gracias .firma { text-align: right; font-size: 0.72em; font-weight: 800; letter-spacing: 0.13em; text-transform: uppercase; color: var(--cafetal); overflow-wrap: anywhere; }
-      /* Aviso en pantalla (nunca impreso) cuando la cotización es tan
-         larga que ni con la letra más chica legible cabe en una hoja. */
-      .cotiz-imprimir-aviso { flex-basis: 100%; margin: 0; border: 2px solid var(--chile); border-radius: 1rem; padding: 0.75rem 1rem; background: #fff; color: var(--cacao); font-weight: 600; line-height: 1.5; }
+      /* Nota en pantalla (nunca impresa), solo informativa, cuando
+         por su largo la propuesta saldrá en más de una hoja carta.
+         No es advertencia: paginar es lo esperado, no un problema. */
+      .cotiz-imprimir-aviso { flex-basis: 100%; margin: 0; border: 1px solid rgba(47,107,79,0.45); border-radius: 1rem; padding: 0.75rem 1rem; background: rgba(47,107,79,0.1); color: var(--cacao); font-weight: 600; line-height: 1.5; }
       /* Escala de impresión según el largo del contenido: la elige
          escalaImpresionCotiz() y solo se aplica al imprimir, para
-         que en pantalla la vista siga cómoda. La última escala es
-         el mínimo legible (cuerpo 9pt, condiciones 8.5pt); de ahí
-         no baja, y el aviso avisa si pasa a dos hojas. */
-      .cotiz-papel { --cp-cuerpo: 10pt; --cp-interlineado: 1.37; --cp-parrafo: 0.37em; }
+         que en pantalla la vista siga cómoda. La base es cómoda
+         (cuerpo 11pt) y el piso es 10pt: de ahí no baja para
+         intentar que quepa en una hoja; si el contenido pide más,
+         la propuesta pagina limpio en hojas tamaño carta. */
+      .cotiz-papel { --cp-cuerpo: 11pt; --cp-interlineado: 1.42; --cp-parrafo: 0.42em; }
       .cotiz-papel--d0 { --cp-cuerpo: 11pt; --cp-interlineado: 1.42; --cp-parrafo: 0.42em; }
       .cotiz-papel--d1 { --cp-cuerpo: 10.5pt; --cp-interlineado: 1.4; --cp-parrafo: 0.4em; }
       .cotiz-papel--d2 { --cp-cuerpo: 10pt; --cp-interlineado: 1.37; --cp-parrafo: 0.37em; }
-      .cotiz-papel--d3 { --cp-cuerpo: 9.5pt; --cp-interlineado: 1.34; --cp-parrafo: 0.33em; }
-      .cotiz-papel--d4 { --cp-cuerpo: 9pt; --cp-interlineado: 1.3; --cp-parrafo: 0.29em; }
       /* Hoja tamaño carta con márgenes seguros, solo para la
          cotización (página con nombre: no toca ticket ni tarjetas). */
       @page cotizacion-carta { size: Letter portrait; margin: 5mm 6mm; }
@@ -1166,16 +1166,32 @@
         /* Nada se corta: descripciones y montos envuelven en su columna */
         body.imprimiendo-cotizacion .cotiz-papel-tabla td.num { white-space: normal; overflow-wrap: anywhere; }
         body.imprimiendo-cotizacion .cp-total-banda .v { white-space: normal; overflow-wrap: anywhere; text-align: right; }
-        /* La tabla puede seguir en la segunda hoja solo en el caso
-           extremo: el encabezado se repite y ninguna fila se parte. */
-        body.imprimiendo-cotizacion .cp-tabla-wrap { overflow: visible; }
+        /* Paginación limpia en hojas carta cuando el contenido lo
+           pide: la tabla sigue en la hoja siguiente con su
+           encabezado repetido y ninguna fila se parte. */
+        body.imprimiendo-cotizacion .cp-tabla-wrap { overflow: visible; break-inside: auto; }
         body.imprimiendo-cotizacion .cotiz-papel-tabla thead { display: table-header-group; }
         body.imprimiendo-cotizacion .cotiz-papel-tabla tr { break-inside: avoid; }
+        /* Bloques que no se cortan feo entre hojas: cabecera, datos,
+           bebidas, vigencia con totales y el cierre quedan enteros;
+           si no caben en lo que resta de hoja, pasan completos a la
+           siguiente en vez de partirse. */
         body.imprimiendo-cotizacion .cp-cabecera,
         body.imprimiendo-cotizacion .cp-datos,
+        body.imprimiendo-cotizacion .cp-bebidas,
         body.imprimiendo-cotizacion .cp-cierre-cuentas,
+        body.imprimiendo-cotizacion .cp-vigencia,
+        body.imprimiendo-cotizacion .cp-totales,
+        body.imprimiendo-cotizacion .cp-total-banda,
         body.imprimiendo-cotizacion .cp-gracias { break-inside: avoid; }
-        body.imprimiendo-cotizacion .cp-condiciones h3 { break-after: avoid; }
+        /* El título de condiciones va con su primer párrafo, nunca
+           solo al pie de una hoja, y los párrafos no dejan líneas
+           huérfanas ni viudas al cambiar de hoja. */
+        body.imprimiendo-cotizacion .cp-condiciones { break-inside: auto; }
+        body.imprimiendo-cotizacion .cp-condiciones h3 { break-inside: avoid; break-after: avoid; }
+        body.imprimiendo-cotizacion .cp-condiciones p.condicion:first-of-type { break-before: avoid; }
+        body.imprimiendo-cotizacion .cp-intro p,
+        body.imprimiendo-cotizacion .cp-condiciones p.condicion { orphans: 3; widows: 3; }
       }
       footer.site { background: var(--cacao); color: var(--masa); }
       .footer-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 2rem; padding-bottom: 2rem; }
@@ -12543,22 +12559,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         }
         return t.replace(/\r\n?/g, "\n");
       }
-      // Impresión en una hoja tamaño carta (8.5 × 11 in) con
-      // márgenes de 5mm arriba/abajo y 6mm a los lados, y el
-      // relleno de la hoja: quedan unos 562pt de ancho y 746pt de
-      // alto útil. Según el largo de los textos y los conceptos se
-      // elige la escala más holgada que quepa; la última (cuerpo
-      // 9pt, condiciones 8.5pt) es el mínimo legible y no se baja
-      // de ahí. Si ni así cabe, extrema=true y la vista avisa en
-      // pantalla que puede pasar a dos hojas, sin recortar ni
+      // Impresión en hojas tamaño carta (8.5 × 11 in), la hoja de
+      // referencia: no toda la propuesta tiene que venir en una
+      // sola. Con márgenes de 5mm arriba/abajo y 6mm a los lados,
+      // y el relleno de la hoja, quedan unos 562pt de ancho y
+      // 746pt de alto útil por hoja. Según el largo de los textos
+      // y los conceptos se elige la escala más holgada que quepa
+      // en una hoja, con piso de cuerpo 10pt: de ahí no se baja
+      // para forzar una sola página. Si ni a 10pt cabe,
+      // variasHojas=true, se imprime a 10pt y la propuesta pagina
+      // limpio en la siguiente hoja carta, sin recortar ni
       // traslapar nada. Los valores espejan el diseño en em de
       // .cotiz-papel y las variables --cp-* de cada escala.
       var NIVELES_IMPRESION_COTIZ = [
         { cuerpo: 11, condiciones: 10.2, interlineado: 1.42, tabla: 10.1, parrafo: 0.42 },
         { cuerpo: 10.5, condiciones: 9.8, interlineado: 1.4, tabla: 9.7, parrafo: 0.4 },
-        { cuerpo: 10, condiciones: 9.3, interlineado: 1.37, tabla: 9.2, parrafo: 0.37 },
-        { cuerpo: 9.5, condiciones: 8.8, interlineado: 1.34, tabla: 8.7, parrafo: 0.33 },
-        { cuerpo: 9, condiciones: 8.4, interlineado: 1.3, tabla: 8.3, parrafo: 0.29 }
+        { cuerpo: 10, condiciones: 9.3, interlineado: 1.37, tabla: 9.2, parrafo: 0.37 }
       ];
       var ALTO_CARTA_COTIZ = 740; // pt útiles con un respiro de seguridad
       function lineasTextoCotiz(texto, caracteresPorLinea) {
@@ -12652,11 +12668,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         for (var nivel = 0; nivel < NIVELES_IMPRESION_COTIZ.length; nivel++) {
           var alto = alturaImpresionCotiz(d, nivel);
           if (alto <= ALTO_CARTA_COTIZ) {
-            return { nivel: nivel, extrema: false, alto: alto };
+            return { nivel: nivel, variasHojas: false, alto: alto };
           }
         }
+        // Ni a 10pt cabe en una hoja: se queda en 10pt y pagina a
+        // la siguiente hoja carta, sin encoger más la letra.
         return {
-          nivel: NIVELES_IMPRESION_COTIZ.length - 1, extrema: true,
+          nivel: NIVELES_IMPRESION_COTIZ.length - 1, variasHojas: true,
           alto: alturaImpresionCotiz(d, NIVELES_IMPRESION_COTIZ.length - 1)
         };
       }
@@ -13743,9 +13761,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             v: vasos.slice(vasos.indexOf(":") + 1).trim()
           });
         }
-        // Escala para que salga en una hoja tamaño carta: se mide el
-        // largo de textos y conceptos y se elige la más holgada que
-        // quepa (ver escalaImpresionCotiz). En pantalla no cambia.
+        // Escala legible para hojas tamaño carta: se mide el largo
+        // de textos y conceptos y se elige la más holgada que quepa
+        // en una hoja, sin bajar de 10pt; si no cabe, pagina a la
+        // siguiente hoja carta (ver escalaImpresionCotiz). En
+        // pantalla no cambia.
         var escala = escalaImpresionCotiz({
           intro: est.intro, cierre: est.cierre,
           bebidasTxt: bebidasCotizTxt(est),
@@ -13756,16 +13776,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         });
         var avisoImp = $("cotizacion-imprimir-aviso");
         if (avisoImp) {
-          avisoImp.textContent = escala.extrema
-            ? "Ojo: esta cotización es muy larga para una sola hoja carta. Se genera con la letra más chica que sigue siendo legible y puede pasar a dos hojas; si la quieres en una, acorta los textos o los conceptos."
+          avisoImp.textContent = escala.variasHojas
+            ? "Sale en tamaño carta; por su largo, en más de una hoja."
             : "";
-          avisoImp.classList.toggle("hidden", !escala.extrema);
+          avisoImp.classList.toggle("hidden", !escala.variasHojas);
         }
         var instruccionImp = $("cotizacion-imprimir-instruccion");
         if (instruccionImp) {
-          instruccionImp.textContent = escala.extrema
-            ? "Toca Descargar PDF y elige “Guardar como PDF”: sale en tamaño carta. Si no salen los colores, activa “Gráficos de fondo”."
-            : "Toca Descargar PDF y elige “Guardar como PDF”: sale en tamaño carta, en una sola hoja. Si no salen los colores, activa “Gráficos de fondo”.";
+          instruccionImp.textContent =
+            "Toca Descargar PDF y elige “Guardar como PDF”: sale en tamaño carta. Si no salen los colores, activa “Gráficos de fondo”.";
         }
         var folioTxt = est.guardada
           ? est.guardada.folio + " · versión " + est.guardada.version
