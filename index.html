@@ -4390,8 +4390,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
       /* ----- Segundo factor: desafío al entrar ----- */
       function listarFactores() {
-        return authApi("factors", null, "GET").then(function (data) {
-          return Array.isArray(data) ? data : [];
+        return authApi("user", null, "GET").then(function (data) {
+          return (data && Array.isArray(data.factors)) ? data.factors : [];
         });
       }
       function desafiarYVerificar(factorId, codigo) {
